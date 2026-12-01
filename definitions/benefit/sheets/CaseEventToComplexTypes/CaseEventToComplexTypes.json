@@ -1105,8 +1105,7 @@
     "FieldShowCondition": "reasonableAdjustmentChoice = \"alternativeLetterFormat\" AND appeal.appellant.isAppointee != \"Yes\"",
     "DisplayContext": "MANDATORY",
     "LiveFrom": "19/11/2020",
-    "FieldDisplayOrder": 5,
-    "RetainHiddenValue": "Yes"
+    "FieldDisplayOrder": 5
   },
   {
     "CaseEventID": "updateReasonableAdjustment",
@@ -1115,8 +1114,7 @@
     "ID": "appeal",
     "DisplayContext": "MANDATORY",
     "LiveFrom": "19/11/2020",
-    "FieldDisplayOrder": 6,
-    "RetainHiddenValue": "Yes"
+    "FieldDisplayOrder": 6
   },
   {
     "CaseEventID": "updateReasonableAdjustment",
@@ -1126,8 +1124,7 @@
     "FieldShowCondition": "reasonableAdjustmentChoice = \"alternativeLetterFormat\" AND appeal.appellant.isAppointee = \"Yes\"",
     "DisplayContext": "MANDATORY",
     "LiveFrom": "19/11/2020",
-    "FieldDisplayOrder": 7,
-    "RetainHiddenValue": "Yes"
+    "FieldDisplayOrder": 7
   },
   {
     "CaseEventID": "updateReasonableAdjustment",
@@ -1136,8 +1133,7 @@
     "ID": "appeal",
     "DisplayContext": "MANDATORY",
     "LiveFrom": "19/11/2020",
-    "FieldDisplayOrder": 8,
-    "RetainHiddenValue": "Yes"
+    "FieldDisplayOrder": 8
   },
   {
     "CaseEventID": "updateReasonableAdjustment",
@@ -1147,8 +1143,7 @@
     "FieldShowCondition": "reasonableAdjustmentChoice = \"alternativeLetterFormat\" AND appeal.rep.hasRepresentative = \"Yes\"",
     "DisplayContext": "MANDATORY",
     "LiveFrom": "19/11/2020",
-    "FieldDisplayOrder": 9,
-    "RetainHiddenValue": "Yes"
+    "FieldDisplayOrder": 9
   },
   {
     "CaseEventID": "updateReasonableAdjustment",
@@ -1157,8 +1152,7 @@
     "ID": "appeal",
     "DisplayContext": "MANDATORY",
     "LiveFrom": "19/11/2020",
-    "FieldDisplayOrder": 10,
-    "RetainHiddenValue": "Yes"
+    "FieldDisplayOrder": 10
   },
   {
     "CaseEventID": "updateReasonableAdjustment",
@@ -1168,8 +1162,7 @@
     "FieldShowCondition": "reasonableAdjustmentChoice = \"alternativeLetterFormat\" AND jointParty = \"Yes\"",
     "DisplayContext": "MANDATORY",
     "LiveFrom": "19/11/2020",
-    "FieldDisplayOrder": 11,
-    "RetainHiddenValue": "Yes"
+    "FieldDisplayOrder": 11
   },
   {
     "CaseEventID": "updateReasonableAdjustment",
@@ -1178,8 +1171,7 @@
     "ID": "appeal",
     "DisplayContext": "MANDATORY",
     "LiveFrom": "01/01/2018",
-    "FieldDisplayOrder": 12,
-    "RetainHiddenValue": "Yes"
+    "FieldDisplayOrder": 12
   },
   {
     "CaseEventID": "updateReasonableAdjustment",
@@ -1189,8 +1181,7 @@
     "ID": "otherPartyIsAppointee",
     "DisplayContext": "READONLY",
     "LiveFrom": "01/01/2018",
-    "FieldDisplayOrder": 13,
-    "RetainHiddenValue": "Yes"
+    "FieldDisplayOrder": 13
   },
   {
     "CaseEventID": "updateReasonableAdjustment",
@@ -1228,8 +1219,7 @@
     "FieldShowCondition": "isAppointee != \"Yes\"",
     "DisplayContext": "MANDATORY",
     "LiveFrom": "19/11/2020",
-    "FieldDisplayOrder": 17,
-    "RetainHiddenValue": "Yes"
+    "FieldDisplayOrder": 17
   },
   {
     "CaseEventID": "updateReasonableAdjustment",
@@ -1238,8 +1228,7 @@
     "ID": "otherPartyWantsReasonableAdjustment",
     "DisplayContext": "MANDATORY",
     "LiveFrom": "19/11/2020",
-    "FieldDisplayOrder": 18,
-    "RetainHiddenValue": "Yes"
+    "FieldDisplayOrder": 18
   },
   {
     "CaseEventID": "updateReasonableAdjustment",
@@ -1248,8 +1237,7 @@
     "ID": "otherPartyReasonableAdjustmentRequirements",
     "DisplayContext": "MANDATORY",
     "LiveFrom": "01/01/2018",
-    "FieldDisplayOrder": 19,
-    "RetainHiddenValue": "Yes"
+    "FieldDisplayOrder": 19
   },
   {
     "CaseEventID": "updateReasonableAdjustment",
@@ -1259,8 +1247,7 @@
     "ID": "otherPartyAppointee",
     "DisplayContext": "OPTIONAL",
     "LiveFrom": "01/01/2018",
-    "FieldDisplayOrder": 20,
-    "RetainHiddenValue": "Yes"
+    "FieldDisplayOrder": 20
   },
   {
     "CaseEventID": "updateReasonableAdjustment",
@@ -1269,8 +1256,7 @@
     "ID": "otherPartyAppointeeName",
     "DisplayContext": "READONLY",
     "LiveFrom": "01/01/2018",
-    "FieldDisplayOrder": 21,
-    "RetainHiddenValue": "Yes"
+    "FieldDisplayOrder": 21
   },
   {
     "CaseEventID": "updateReasonableAdjustment",
@@ -1298,8 +1284,7 @@
     "FieldShowCondition": "isAppointee = \"Yes\"",
     "DisplayContext": "MANDATORY",
     "LiveFrom": "19/11/2020",
-    "FieldDisplayOrder": 24,
-    "RetainHiddenValue": "Yes"
+    "FieldDisplayOrder": 24
   },
   {
     "CaseEventID": "updateReasonableAdjustment",
@@ -1308,8 +1293,7 @@
     "ID": "otherPartyAppointeeWantsReasonableAdjustment",
     "DisplayContext": "MANDATORY",
     "LiveFrom": "19/11/2020",
-    "FieldDisplayOrder": 25,
-    "RetainHiddenValue": "Yes"
+    "FieldDisplayOrder": 25
   },
   {
     "CaseEventID": "updateReasonableAdjustment",
@@ -1318,8 +1302,7 @@
     "ID": "otherPartyAppointeeReasonableAdjustmentRequirements",
     "DisplayContext": "MANDATORY",
     "LiveFrom": "01/01/2018",
-    "FieldDisplayOrder": 26,
-    "RetainHiddenValue": "Yes"
+    "FieldDisplayOrder": 26
   },
   {
     "CaseEventID": "updateReasonableAdjustment",
@@ -1329,8 +1312,7 @@
     "FieldShowCondition": "reasonableAdjustmentChoice = \"DO NOT SHOW\"",
     "DisplayContext": "READONLY",
     "LiveFrom": "19/11/2020",
-    "FieldDisplayOrder": 27,
-    "RetainHiddenValue": "Yes"
+    "FieldDisplayOrder": 27
   },
   {
     "CaseEventID": "updateReasonableAdjustment",
@@ -1340,8 +1322,7 @@
     "FieldShowCondition": "reasonableAdjustmentChoice = \"DO NOT SHOW\"",
     "DisplayContext": "READONLY",
     "LiveFrom": "19/11/2020",
-    "FieldDisplayOrder": 28,
-    "RetainHiddenValue": "Yes"
+    "FieldDisplayOrder": 28
   },
   {
     "CaseEventID": "updateReasonableAdjustment",
@@ -1351,8 +1332,7 @@
     "FieldShowCondition": "otherParties.rep.hasRepresentative = \"Yes\"",
     "DisplayContext": "OPTIONAL",
     "LiveFrom": "01/01/2018",
-    "FieldDisplayOrder": 29,
-    "RetainHiddenValue": "Yes"
+    "FieldDisplayOrder": 29
   },
   {
     "CaseEventID": "updateReasonableAdjustment",
@@ -1361,8 +1341,7 @@
     "ID": "otherPartyRepName",
     "DisplayContext": "READONLY",
     "LiveFrom": "01/01/2018",
-    "FieldDisplayOrder": 30,
-    "RetainHiddenValue": "Yes"
+    "FieldDisplayOrder": 30
   },
   {
     "CaseEventID": "updateReasonableAdjustment",
@@ -1390,8 +1369,7 @@
     "FieldShowCondition": "otherParties.rep.hasRepresentative = \"Yes\"",
     "DisplayContext": "MANDATORY",
     "LiveFrom": "19/11/2020",
-    "FieldDisplayOrder": 33,
-    "RetainHiddenValue": "Yes"
+    "FieldDisplayOrder": 33
   },
   {
     "CaseEventID": "updateReasonableAdjustment",
@@ -1400,8 +1378,7 @@
     "ID": "otherPartyRepWantsReasonableAdjustment",
     "DisplayContext": "MANDATORY",
     "LiveFrom": "19/11/2020",
-    "FieldDisplayOrder": 34,
-    "RetainHiddenValue": "Yes"
+    "FieldDisplayOrder": 34
   },
   {
     "CaseEventID": "updateReasonableAdjustment",
@@ -1410,8 +1387,7 @@
     "ID": "otherPartyRepReasonableAdjustmentRequirements",
     "DisplayContext": "MANDATORY",
     "LiveFrom": "01/01/2018",
-    "FieldDisplayOrder": 35,
-    "RetainHiddenValue": "Yes"
+    "FieldDisplayOrder": 35
   },
   {
     "CaseEventID": "updateReasonableAdjustment",
@@ -1421,8 +1397,7 @@
     "FieldShowCondition": "reasonableAdjustmentChoice = \"DO NOT SHOW\"",
     "DisplayContext": "READONLY",
     "LiveFrom": "19/11/2020",
-    "FieldDisplayOrder": 36,
-    "RetainHiddenValue": "Yes"
+    "FieldDisplayOrder": 36
   },
   {
     "CaseEventID": "updateReasonableAdjustment",
@@ -1432,8 +1407,7 @@
     "FieldShowCondition": "reasonableAdjustmentChoice = \"DO NOT SHOW\"",
     "DisplayContext": "READONLY",
     "LiveFrom": "19/11/2020",
-    "FieldDisplayOrder": 37,
-    "RetainHiddenValue": "Yes"
+    "FieldDisplayOrder": 37
   },
   {
     "CaseEventID": "uploadWelshDocument",
