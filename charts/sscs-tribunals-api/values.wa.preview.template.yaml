@@ -989,7 +989,7 @@ ccd-message-publisher:
 sscs-cron-trigger:
   job:
     kind: CronJob
-    image: 'hmctsprod.azurecr.io/sscs/cron-trigger:pr-5'
+    image: 'hmctsprod.azurecr.io/sscs/cron-trigger:pr-359'
     releaseNameOverride: ${SERVICE_NAME}-sscs-cron-trigger
     name: ${SERVICE_NAME}-sscs-cron-trigger
     schedule: "0 10-17 * * *"
