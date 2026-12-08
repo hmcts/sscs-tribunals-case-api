@@ -102,9 +102,9 @@ export class WebAction {
   }
 
   async clickSubmitButton(): Promise<void> {
-    await this.verifyElementVisibility('//*[@class=\'button\']');
-    await expect(this.page.locator('//*[@class=\'button\']').first()).toBeEnabled();
-    await this.page.locator('//*[@class=\'button\']').first().click();
+    await this.verifyElementVisibility("//form[contains(@class,'event-trigger')]/button");
+    await expect(this.page.locator("//form[contains(@class,'event-trigger')]/button").first()).toBeEnabled();
+    await this.page.locator("//form[contains(@class,'event-trigger')]/button").first().click();
   }
 
   async clickRadioButton(elementLocator: string): Promise<void> {
