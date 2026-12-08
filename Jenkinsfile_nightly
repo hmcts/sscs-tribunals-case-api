@@ -129,12 +129,12 @@ withNightlyPipeline(type, product, component) {
                 allowMissing         : true,
                 alwaysLinkToLastBuild: true,
                 keepAll              : true,
-                reportDir            : "playwright-report",
+                reportDir            : "definitions/test/ui-functional-report",
                 reportFiles          : 'index.html',
                 reportName           : 'SSCS E2E Test Report'
         ])
         archiveArtifacts(
-            artifacts: '**/definitions/test/playwright-report/**', 
+            artifacts: 'definitions/test/ui-functional-report/**',
             allowEmptyArchive: true
         )
 
@@ -143,7 +143,7 @@ withNightlyPipeline(type, product, component) {
                 allowMissing         : true,
                 alwaysLinkToLastBuild: true,
                 keepAll              : true,
-                reportDir            : "accessibility-report",
+                reportDir            : "definitions/test/accessibility-report",
                 reportFiles          : 'index.html',
                 reportName           : 'SSCS Accessibility Test Report'
         ])
@@ -158,11 +158,12 @@ withNightlyPipeline(type, product, component) {
 def runE2eTestsNightly(gradleBuilder) {
     stage('Playwright tests') {
         try {
+            env.PW_HTML_REPORT_DIR = 'ui-functional-report'
             gradleBuilder.gradle('runE2eTestsNightly')
         } catch (Error) {
             unstable(message: "${STAGE_NAME} is unstable: " + Error.toString())
         } finally {
-            steps.archiveArtifacts allowEmptyArchive: true, artifacts: '**/definitions/test/playwright-report/**'
+            steps.archiveArtifacts allowEmptyArchive: true, artifacts: 'definitions/test/ui-functional-report/**'
         }
     }
 }
@@ -170,11 +171,12 @@ def runE2eTestsNightly(gradleBuilder) {
 def runAccessibilityTestsNightly(gradleBuilder) {
     stage('Accessibility tests') {
         try {
+            env.PW_HTML_REPORT_DIR = 'accessibility-report'
             gradleBuilder.gradle('runAccessibilityTestsNightly')
         } catch (Error) {
             unstable(message: "${STAGE_NAME} is unstable: " + Error.toString())
         } finally {
-            steps.archiveArtifacts allowEmptyArchive: true, artifacts: '**/definitions/test/accessibility-report/**'
+            steps.archiveArtifacts allowEmptyArchive: true, artifacts: 'definitions/test/accessibility-report/**'
         }
     }
 }
