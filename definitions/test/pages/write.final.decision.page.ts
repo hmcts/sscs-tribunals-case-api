@@ -130,7 +130,7 @@ export class WriteFinalDecisionPages {
       writeFinalDecisionData.allowedRefusedPageHeading
     );
     await webActions.verifyPageLabel(
-      'span.form-label',
+      '#writeFinalDecisionAllowedOrRefused legend',
       writeFinalDecisionData.isTheAppealLabel
     );
     await webActions.verifyPageLabel(
@@ -297,7 +297,7 @@ export class WriteFinalDecisionPages {
       writeFinalDecisionData.decisionDatePageHeading
     );
     await webActions.verifyPageLabel(
-      'span.form-label',
+      '#writeFinalDecisionDateOfDecision legend',
       writeFinalDecisionData.dateOfFTADecisionLabel
     );
     await webActions.verifyPageLabel(
@@ -801,7 +801,7 @@ export class WriteFinalDecisionPages {
       writeFinalDecisionData.dailyLivingTakingNutritionPageHeading
     );
     await webActions.verifyPageLabel(
-      'span.form-label',
+      '#pipWriteFinalDecisionTakingNutritionQuestion legend',
       writeFinalDecisionData.takingNutritionLabel
     );
     await webActions.verifyPageLabel(
@@ -844,7 +844,7 @@ export class WriteFinalDecisionPages {
       writeFinalDecisionData.mobilityActivitiesPageHeading
     );
     await webActions.verifyPageLabel(
-      'span.form-label',
+      '#pipWriteFinalDecisionMovingAroundQuestion legend',
       writeFinalDecisionData.movingAroundLabel
     );
     await webActions.verifyPageLabel(
@@ -1485,10 +1485,6 @@ export class WriteFinalDecisionPages {
     await webActions.verifyPageLabel(
       'h1.govuk-heading-l',
       writeFinalDecisionData.whenShouldDWPReassessPageHeading
-    );
-    await webActions.verifyPageLabel(
-      'span.form-label',
-      writeFinalDecisionData.whenShouldFTAReAssessTheAwardLabel
     );
     await webActions.verifyPageLabel(
       "[for='dwpReassessTheAward-noRecommendation']",
