@@ -15,6 +15,8 @@ import uk.gov.hmcts.reform.sscs.ccd.domain.RequestOutcome;
 import uk.gov.hmcts.reform.sscs.ccd.domain.SscsCaseData;
 import uk.gov.hmcts.reform.sscs.ccd.presubmit.PreSubmitCallbackHandler;
 
+import static uk.gov.hmcts.reform.sscs.ccd.domain.YesNo.isYes;
+
 @Component
 @Slf4j
 public class MakeCaseUrgentAboutToSubmitHandler implements PreSubmitCallbackHandler<SscsCaseData> {
@@ -28,8 +30,7 @@ public class MakeCaseUrgentAboutToSubmitHandler implements PreSubmitCallbackHand
         return callbackType == CallbackType.ABOUT_TO_SUBMIT
             && callback.getEvent() == EventType.MAKE_CASE_URGENT
             && Objects.nonNull(callback.getCaseDetails())
-            && Objects.nonNull(callback.getCaseDetails().getCaseData())
-            && !"Yes".equalsIgnoreCase(callback.getCaseDetails().getCaseData().getUrgentCase());
+            && Objects.nonNull(callback.getCaseDetails().getCaseData());
     }
 
     @Override
@@ -40,10 +41,13 @@ public class MakeCaseUrgentAboutToSubmitHandler implements PreSubmitCallbackHand
 
         SscsCaseData sscsCaseData = callback.getCaseDetails().getCaseData();
 
-        sscsCaseData.setUrgentCase("Yes");
+        if (!isYes(sscsCaseData.getUrgentCase())) {
+            sscsCaseData.setUrgentCase("Yes");
+            sscsCaseData.setUrgentHearingRegistered(LocalDateTime.now().format(DateTimeFormatter.ISO_DATE));
+            sscsCaseData.setUrgentHearingOutcome(RequestOutcome.IN_PROGRESS.getValue());
+        }
+
         sscsCaseData.setInterlocReviewState(InterlocReviewState.REVIEW_BY_JUDGE);
-        sscsCaseData.setUrgentHearingRegistered(LocalDateTime.now().format(DateTimeFormatter.ISO_DATE));
-        sscsCaseData.setUrgentHearingOutcome(RequestOutcome.IN_PROGRESS.getValue());
 
         PreSubmitCallbackResponse<SscsCaseData> preSubmitCallbackResponse = new PreSubmitCallbackResponse<>(sscsCaseData);
 
