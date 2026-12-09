@@ -683,15 +683,15 @@ export class WriteFinalDecisionPages {
       writeFinalDecisionData.endDateLabel
     );
     await webActions.verifyPageLabel(
-      "#day-label-writeFinalDecisionEndDate-day",
+      "[for='writeFinalDecisionStartDate-day']",
       writeFinalDecisionData.dayLabel
     );
     await webActions.verifyPageLabel(
-      "#month-label-writeFinalDecisionEndDate-month",
+      "[for='writeFinalDecisionStartDate-month']",
       writeFinalDecisionData.monthLabel
     );
     await webActions.verifyPageLabel(
-      "#year-label-writeFinalDecisionEndDate-year",
+      "[for='writeFinalDecisionStartDate-year']",
       writeFinalDecisionData.yearLabel
     );
   }
@@ -1388,7 +1388,7 @@ export class WriteFinalDecisionPages {
       writeFinalDecisionData.schedule7ActivitiesPageHeading
     );
     await webActions.verifyPageLabel(
-      "[for='ucWriteFinalDecisionSchedule7ActivitiesApply']",
+      "#ucWriteFinalDecisionSchedule7ActivitiesApply legend",
       writeFinalDecisionData.doSchedule7ActivitiesApply
     );
     await webActions.verifyPageLabel(
@@ -1833,7 +1833,7 @@ export class WriteFinalDecisionPages {
 
   async inputPageContentForReassessTheAwardPage() {
     await webActions.clickElementById(
-      '#dwpReassessTheAward div:nth-of-type(2) > .form-control'
+      '#dwpReassessTheAward-reassess3'
     );
   }
 
@@ -1853,7 +1853,7 @@ export class WriteFinalDecisionPages {
 
   async confirmSubmission(): Promise<void> {
     webActions.waitForSpinnerToDisappear();
-    webActions.clickSubmitButton();
+    webActions.clickFDSubmitButton();
     webActions.waitForSpinnerToDisappear();
   }
 
@@ -1867,7 +1867,7 @@ export class WriteFinalDecisionPages {
       writeFinalDecisionData.severeConditionsCriteriaPageHeading
     );
     await webActions.verifyPageLabel(
-      '#writeFinalDecisionSevereCriteriaApply legend',
+      '#writeFinalDecisionSevereCriteriaApply .govuk-fieldset__legend',
       writeFinalDecisionData.doSccApplyLabel
     );
   }
