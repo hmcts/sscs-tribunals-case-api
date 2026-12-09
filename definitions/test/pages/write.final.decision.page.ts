@@ -338,11 +338,11 @@ export class WriteFinalDecisionPages {
       writeFinalDecisionData.bundleSectionPreferenceHeading
     );
     await webActions.verifyPageLabel(
-      '.form-label',
+      '[for="writeFinalDecisionPageSectionReference"]',
       writeFinalDecisionData.whatIsTheLastPageInTheTribunalBundleLabel
     );
     await webActions.verifyPageLabel(
-      '.form-hint',
+      '#writeFinalDecisionPageSectionReference-hint',
       writeFinalDecisionData.whatIsTheLastPageInTheTribunalBundleGuidanceText
     );
   }
@@ -364,7 +364,7 @@ export class WriteFinalDecisionPages {
       writeFinalDecisionData.summaryOfOutcomePageHeading
     );
     await webActions.verifyPageLabel(
-      '.form-label',
+      '[for="writeFinalDecisionDetailsOfDecision"]',
       writeFinalDecisionData.summaryOfOutcomeLabel
     );
   }
@@ -407,7 +407,7 @@ export class WriteFinalDecisionPages {
       writeFinalDecisionData.anythingElsePageHeading
     );
     await webActions.verifyPageLabel(
-      '.form-label',
+      '[for="writeFinalDecisionAnythingElse"]',
       writeFinalDecisionData.anythingElseLabel
     );
   }
@@ -644,23 +644,23 @@ export class WriteFinalDecisionPages {
       writeFinalDecisionData.awardDatesPageHeading
     );
     await webActions.verifyPageLabel(
-      '#writeFinalDecisionStartDate legend > .form-label',
+      '#writeFinalDecisionStartDate legend',
       writeFinalDecisionData.startDateLabel
     );
     await webActions.verifyPageLabel(
-      '#day-label-writeFinalDecisionStartDate-day',
+      '[for="writeFinalDecisionStartDate-day"]',
       writeFinalDecisionData.dayLabel
     );
     await webActions.verifyPageLabel(
-      '#month-label-writeFinalDecisionStartDate-month',
+      '[for="writeFinalDecisionStartDate-month"]',
       writeFinalDecisionData.monthLabel
     );
     await webActions.verifyPageLabel(
-      '#year-label-writeFinalDecisionStartDate-year',
+      '[for="writeFinalDecisionStartDate-year"]',
       writeFinalDecisionData.yearLabel
     );
     await webActions.verifyPageLabel(
-      "[for='writeFinalDecisionEndDateType']",
+      "#writeFinalDecisionEndDateType legend",
       writeFinalDecisionData.doesThisAwardHaveAnEndDateLabel
     );
     await webActions.verifyPageLabel(
@@ -1271,7 +1271,7 @@ export class WriteFinalDecisionPages {
       writeFinalDecisionData.workCapabilitiesAssessmentPageHeading
     );
     await webActions.verifyPageLabel(
-      '#wcaAppeal legend > .form-label',
+      '#wcaAppeal legend',
       writeFinalDecisionData.isThisAWCAAppeal
     );
     await webActions.verifyPageLabel(
@@ -1867,7 +1867,7 @@ export class WriteFinalDecisionPages {
       writeFinalDecisionData.severeConditionsCriteriaPageHeading
     );
     await webActions.verifyPageLabel(
-      '.form-label',
+      '#writeFinalDecisionSevereCriteriaApply legend',
       writeFinalDecisionData.doSccApplyLabel
     );
   }

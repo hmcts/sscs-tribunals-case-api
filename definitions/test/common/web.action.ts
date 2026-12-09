@@ -102,9 +102,9 @@ export class WebAction {
   }
 
   async clickSubmitButton(): Promise<void> {
-    await this.verifyElementVisibility("//form[contains(@class,'event-trigger')]/button");
-    await expect(this.page.locator("//form[contains(@class,'event-trigger')]/button").first()).toBeEnabled();
-    await this.page.locator("//form[contains(@class,'event-trigger')]/button").first().click();
+    await this.verifyElementVisibility("//div[@class='govuk-button-group']/button[@type='submit']");
+    await expect(this.page.locator("//div[@class='govuk-button-group']/button[@type='submit']").first()).toBeEnabled();
+    await this.page.locator("//div[@class='govuk-button-group']/button[@type='submit']").first().click();
   }
 
   async clickRadioButton(elementLocator: string): Promise<void> {
