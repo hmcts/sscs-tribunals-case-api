@@ -7,7 +7,7 @@ let caseId: string;
 
 test.describe(
   'Issue Final Decision - PIP Appeal Type',
-  { tag: '@nightly-pipeline' },
+  { tag: '@nightly-pipeline-wip' },
   async () => {
 
     let date = dateUtilsComponent.formatDateToSpecifiedDateNumberFormat(
@@ -70,7 +70,7 @@ test.describe(
 
 test.describe(
   'Issue Final Decision - Tax Credit Appeal Type',
-  { tag: ['@preview-regression', '@nightly-pipeline'] },
+  { tag: ['@preview-regression', '@nightly-pipeline-wip'] },
   async () => {
     test(
       "Issue Final Decision - Upload Response with Further Information as No - Simple Decision Notice - 'No' notice generated",
@@ -89,7 +89,7 @@ test.describe(
 
 test.describe(
   'Issue Final Decision - Universal Credit Appeal Type',
-  { tag: ['@preview-regression', '@nightly-pipeline'] },
+  { tag: ['@preview-regression', '@nightly-pipeline-wip'] },
   async () => {
     test("Issue Final Decision - Simple Decision Notice - 'Yes' notice generated", async ({
       issueFinalDecisionSteps
@@ -132,7 +132,7 @@ test.describe(
 
 test.describe(
   'Issue Final Decision - ESA Appeal Type',
-  { tag: '@nightly-pipeline' },
+  { tag: '@nightly-pipeline-wip' },
   async () => {
     test(
       "Issue Final Decision - 'Yes' notice generated - 'No' Award Given",
