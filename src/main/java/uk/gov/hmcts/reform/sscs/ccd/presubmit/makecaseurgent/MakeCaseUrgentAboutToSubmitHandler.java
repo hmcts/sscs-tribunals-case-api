@@ -35,7 +35,7 @@ public class MakeCaseUrgentAboutToSubmitHandler implements PreSubmitCallbackHand
     @Override
     public PreSubmitCallbackResponse<SscsCaseData> handle(CallbackType callbackType, Callback<SscsCaseData> callback, String userAuthorisation) {
         if (!canHandle(callbackType, callback)) {
-            throw new IllegalStateException("Cannot handle callback");
+            throw new IllegalStateException("Cannot handle callback xx");
         }
 
         SscsCaseData sscsCaseData = callback.getCaseDetails().getCaseData();

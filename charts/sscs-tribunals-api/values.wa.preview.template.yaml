@@ -184,7 +184,7 @@ em-stitching:
     environment:
       SPRING_DATASOURCE_HOST: '{{ tpl .Values.global.postgresHostname $}}'
       SPRING_DATASOURCE_NAME: "{{ tpl .Values.global.databaseNamePrefix $}}emstitch"
-      SPRING_DATASOURCE_OPTIONS: "?ssl=disable"
+      SPRING_DATASOURCE_OPTIONS: "?sslmode=require"
       SPRING_DATASOURCE_PORT: 5432
       SPRING_DATASOURCE_USERNAME: "{{ tpl .Values.global.postgresUsername $}}"
       IDAM_API_BASE_URI: https://idam-api.aat.platform.hmcts.net
@@ -289,6 +289,8 @@ xui-webapp:
           - mc-idam-client-secret
           - system-user-name
           - system-user-password
+          - appinsights-instrumentationkey-mc
+          - appinsights-connection-string-mc
 
 global:
   ccdApiGatewayIngress: http://${SERVICE_NAME}-ccd-api-gw
@@ -989,7 +991,7 @@ ccd-message-publisher:
 sscs-cron-trigger:
   job:
     kind: CronJob
-    image: 'hmctsprod.azurecr.io/sscs/cron-trigger:pr-5'
+    image: 'hmctsprod.azurecr.io/sscs/cron-trigger:pr-359'
     releaseNameOverride: ${SERVICE_NAME}-sscs-cron-trigger
     name: ${SERVICE_NAME}-sscs-cron-trigger
     schedule: "0 10-17 * * *"
