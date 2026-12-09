@@ -94,7 +94,7 @@ export class CheckYourAnswersPage {
     const pageUrl = this.page.url();
     await webActions.clickButton('Submit');
     await expect(this.page).not.toHaveURL(pageUrl);
-    await webActions.clickElementById('li a.hmcts-header__navigation-link');
+    await webActions.clickElementById('li button.exui-header__account-link');
   }
 
   async verifyPHMEErrorMsg(): Promise<void> {

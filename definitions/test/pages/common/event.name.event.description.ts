@@ -106,7 +106,7 @@ export class EventNameEventDescriptionPage {
     await this.confirmSubmission();
     await expect(this.page).not.toHaveURL(pageUrl);
     pageUrl = this.page.url();
-    await webActions.clickElementById('li a.hmcts-header__navigation-link');
+    await webActions.clickElementById('li button.exui-header__account-link');
     await expect(this.page).not.toHaveURL(pageUrl);
   }
 

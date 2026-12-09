@@ -301,15 +301,15 @@ export class WriteFinalDecisionPages {
       writeFinalDecisionData.dateOfFTADecisionLabel
     );
     await webActions.verifyPageLabel(
-      '#day-label-writeFinalDecisionDateOfDecision-day',
+      '[for="writeFinalDecisionDateOfDecision-day"]',
       writeFinalDecisionData.dayLabel
     );
     await webActions.verifyPageLabel(
-      '#month-label-writeFinalDecisionDateOfDecision-month',
+      '[for="writeFinalDecisionDateOfDecision-month"]',
       writeFinalDecisionData.monthLabel
     );
     await webActions.verifyPageLabel(
-      '#year-label-writeFinalDecisionDateOfDecision-year',
+      '[for="writeFinalDecisionDateOfDecision-year"]',
       writeFinalDecisionData.yearLabel
     );
   }
@@ -438,11 +438,11 @@ export class WriteFinalDecisionPages {
       writeFinalDecisionData.previewDecisionNoticePageHeading
     );
     await webActions.verifyPageLabel(
-      '.form-label',
+      '[for="writeFinalDecisionPreviewDocument"]',
       writeFinalDecisionData.previewDecisionNoticeLabel
     );
     await webActions.verifyPageLabel(
-      '.form-hint',
+      'div.govuk-hint',
       writeFinalDecisionData.previewDecisionNoticeGuidanceText
     );
   }
@@ -554,7 +554,7 @@ export class WriteFinalDecisionPages {
       writeFinalDecisionData.typeOfAwardPageHeading
     );
     await webActions.verifyPageLabel(
-      "[for='pipWriteFinalDecisionDailyLivingQuestion']",
+      "#pipWriteFinalDecisionDailyLivingQuestion legend",
       writeFinalDecisionData.whatAreYouConsideringAwardingForDailyLivingLabel
     );
     await webActions.verifyPageLabel(
@@ -574,7 +574,7 @@ export class WriteFinalDecisionPages {
     );
 
     await webActions.verifyPageLabel(
-      "[for='pipWriteFinalDecisionComparedToDWPDailyLivingQuestion']",
+      "#pipWriteFinalDecisionComparedToDWPDailyLivingQuestion legend",
       writeFinalDecisionData.howWouldThisNewAwardCompareToTheOriginalFTAAwardForDailyLiving
     );
     await webActions.verifyPageLabel(
@@ -594,7 +594,7 @@ export class WriteFinalDecisionPages {
     );
 
     await webActions.verifyPageLabel(
-      "[for='pipWriteFinalDecisionMobilityQuestion']",
+      "#pipWriteFinalDecisionMobilityQuestion legend",
       writeFinalDecisionData.whatAreYouConsideringAwardingForMobilityLabel
     );
     await webActions.verifyPageLabel(
@@ -614,7 +614,7 @@ export class WriteFinalDecisionPages {
     );
 
     await webActions.verifyPageLabel(
-      "[for='pipWriteFinalDecisionComparedToDWPMobilityQuestion']",
+      "#pipWriteFinalDecisionComparedToDWPMobilityQuestion legend",
       writeFinalDecisionData.howWouldThisNewAwardCompareToTheOriginalFTAAwardForMobility
     );
     await webActions.verifyPageLabel(

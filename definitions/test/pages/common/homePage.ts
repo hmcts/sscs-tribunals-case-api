@@ -192,7 +192,7 @@ export class HomePage {
   }
 
   async clickSignOut() {
-    await webActions.clickElementById('li a.hmcts-header__navigation-link');
+    await webActions.clickElementById('li button.exui-header__account-link');
   }
 
   async selectToViewTasksAndCasesIfRequired() {
