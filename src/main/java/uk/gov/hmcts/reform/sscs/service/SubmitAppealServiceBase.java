@@ -183,10 +183,10 @@ public abstract class SubmitAppealServiceBase {
         if (!caseData.isIbcCase()) {
             matchedByNinoCases = getMatchedCases(nino, idamTokens);
             if (!matchedByNinoCases.isEmpty()) {
-                log.info("Found " + matchedByNinoCases.size() + " matching cases for Nino before filtering non exact matches. Idam user id is: {}",
-                    idamTokens.getUserId());
+                log.info("Found {} matching cases for Nino before filtering non exact matches for {}",
+                    matchedByNinoCases.size(), describeCase(caseData.getCcdCaseId()));
             } else {
-                log.info("No matching cases for Nino. Idam user id is: {}", idamTokens.getUserId());
+                log.info("No matching cases for Nino for {}", describeCase(caseData.getCcdCaseId()));
             }
             caseDetails = matchedByNinoCases.stream().filter(createNinoAndBenefitTypeAndMrnDatePredicate(caseData)).findFirst().orElse(null);
         } else {
@@ -230,7 +230,6 @@ public abstract class SubmitAppealServiceBase {
     }
 
     protected List<SscsCaseDetails> getMatchedCases(String nino, IdamTokens idamTokens) {
-        log.info("Find matching cases for using Nino. User Id is: {}", idamTokens.getUserId());
         return isValidNino(nino) ? ccdService.findCaseBy("data.appeal.appellant.identity.nino", nino, idamTokens) : emptyList();
     }
 
@@ -315,13 +314,16 @@ public abstract class SubmitAppealServiceBase {
                 appeal.getCcdCaseId(), processingVenue, venueEpimsId);
         }
 
-        log.info("{} - setting venue name to {}",
-            isIbc
-                ? sscsCaseData.getAppeal().getAppellant().getIdentity().getIbcaReference()
-                : appeal.getCcdCaseId(),
-            sscsCaseData.getProcessingVenue());
+        final String ibcaReference = isIbc ? sscsCaseData.getAppeal().getAppellant().getIdentity().getIbcaReference() : null;
+        log.info("Setting venue name to {} for {}",
+            sscsCaseData.getProcessingVenue(),
+            StringUtils.isNotBlank(ibcaReference) ? ibcaReference : describeCase(appeal.getCcdCaseId()));
 
         return sscsCaseData;
+    }
+
+    protected static String describeCase(final String ccdCaseId) {
+        return StringUtils.isBlank(ccdCaseId) ? "new appeal" : "case id " + ccdCaseId;
     }
 
 }

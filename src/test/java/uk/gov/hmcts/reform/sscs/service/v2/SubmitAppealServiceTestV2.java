@@ -603,7 +603,7 @@ class SubmitAppealServiceTestV2 {
 
         assertSubmitAppealStartLogs("null");
         baseLogs.assertLogContains("Valid appeal to be created", Level.INFO);
-        assertNoNinoMatchLogs();
+        assertNoNinoMatchLogs("null");
         assertCaseCreatedLogs(VALID_APPEAL_CREATED, PIP, 0);
         assertNinoNotLogged();
     }
@@ -680,7 +680,7 @@ class SubmitAppealServiceTestV2 {
 
         assertSubmitAppealStartLogs("999");
         baseLogs.assertLogContains("Valid appeal to be created", Level.INFO);
-        assertNoNinoMatchLogs();
+        assertNoNinoMatchLogs("999");
         assertDraftConvertedLogs(12345678L, DRAFT_TO_VALID_APPEAL_CREATED);
         baseLogs.assertLogContains("Adding 0 associated cases for case id 999", Level.INFO);
         assertNinoNotLogged();
@@ -750,8 +750,8 @@ class SubmitAppealServiceTestV2 {
 
         assertSubmitAppealStartLogs("999");
         baseLogs.assertLogContains("Valid appeal to be created", Level.INFO);
-        assertNinoMatchLogs(1);
-        serviceLogs.assertLogContains("Found 1 matching cases for Nino. User id is system-user-id", Level.INFO);
+        assertNinoMatchLogs("999", 1);
+        serviceLogs.assertLogContains("Found 1 matching cases for Nino for " + caseDescription("999"), Level.INFO);
         assertDraftConvertedLogs(12345678L, DRAFT_TO_VALID_APPEAL_CREATED);
         baseLogs.assertLogContains("Adding 1 associated cases for case id 999", Level.INFO);
         assertNinoNotLogged();
@@ -814,8 +814,8 @@ class SubmitAppealServiceTestV2 {
 
         assertSubmitAppealStartLogs("999");
         baseLogs.assertLogContains("Valid appeal to be created", Level.INFO);
-        assertNinoMatchLogs(1);
-        serviceLogs.assertLogContains("Found 1 matching cases for Nino. User id is system-user-id", Level.INFO);
+        assertNinoMatchLogs("999", 1);
+        serviceLogs.assertLogContains("Found 1 matching cases for Nino for " + caseDescription("999"), Level.INFO);
         assertDraftConvertedLogs(12345678L, DRAFT_TO_VALID_APPEAL_CREATED);
         baseLogs.assertLogContains("Adding 1 associated cases for case id 999", Level.INFO);
         assertNinoNotLogged();
@@ -851,8 +851,8 @@ class SubmitAppealServiceTestV2 {
 
         assertSubmitAppealStartLogs("null");
         baseLogs.assertLogContains("Valid appeal to be created", Level.INFO);
-        assertNinoMatchLogs(1);
-        serviceLogs.assertLogContains("Found 1 matching cases for Nino. User id is system-user-id", Level.INFO);
+        assertNinoMatchLogs("null", 1);
+        serviceLogs.assertLogContains("Found 1 matching cases for Nino for " + caseDescription("null"), Level.INFO);
         assertCaseCreatedLogs(VALID_APPEAL_CREATED, PIP, 1);
         assertNinoNotLogged();
     }
@@ -886,8 +886,8 @@ class SubmitAppealServiceTestV2 {
 
         assertSubmitAppealStartLogs("null");
         baseLogs.assertLogContains("Valid appeal to be created", Level.INFO);
-        assertNinoMatchLogs(1);
-        serviceLogs.assertLogContains("Found 1 matching cases for Nino. User id is system-user-id", Level.INFO);
+        assertNinoMatchLogs("null", 1);
+        serviceLogs.assertLogContains("Found 1 matching cases for Nino for " + caseDescription("null"), Level.INFO);
         assertCaseCreatedLogs(VALID_APPEAL_CREATED, PIP, 1);
         assertNinoNotLogged();
     }
@@ -913,7 +913,7 @@ class SubmitAppealServiceTestV2 {
         assertSubmitAppealStartLogs("null");
         baseLogs.assertLogContains("Moving case to incomplete due to MRN Details  present and MRN Date not present",
             Level.INFO);
-        assertNoNinoMatchLogs();
+        assertNoNinoMatchLogs("null");
         assertCaseCreatedLogs(INCOMPLETE_APPLICATION_RECEIVED, PIP, 0);
         assertNinoNotLogged();
     }
@@ -996,7 +996,7 @@ class SubmitAppealServiceTestV2 {
         assertSubmitAppealStartLogs("999");
         baseLogs.assertLogContains("Moving case to incomplete due to MRN Details  present and MRN Date not present",
             Level.INFO);
-        assertNoNinoMatchLogs();
+        assertNoNinoMatchLogs("999");
         assertDraftConvertedLogs(12345678L, DRAFT_TO_INCOMPLETE_APPLICATION);
         baseLogs.assertLogContains("Adding 0 associated cases for case id 999", Level.INFO);
         assertNinoNotLogged();
@@ -1023,7 +1023,7 @@ class SubmitAppealServiceTestV2 {
         assertSubmitAppealStartLogs("null");
         baseLogs.assertLogContains("Moving case to incomplete due to MRN Details  present and MRN Date not present",
             Level.INFO);
-        assertNoNinoMatchLogs();
+        assertNoNinoMatchLogs("null");
         assertCaseCreatedLogs(INCOMPLETE_APPLICATION_RECEIVED, PIP, 0);
         assertNinoNotLogged();
     }
@@ -1072,7 +1072,7 @@ class SubmitAppealServiceTestV2 {
 
         assertSubmitAppealStartLogs("null");
         baseLogs.assertLogContains("Moving case to non-compliant as MRN Date is older than 13 months", Level.INFO);
-        assertNoNinoMatchLogs();
+        assertNoNinoMatchLogs("null");
         assertCaseCreatedLogs(NON_COMPLIANT, PIP, 0);
         assertNinoNotLogged();
     }
@@ -1126,7 +1126,7 @@ class SubmitAppealServiceTestV2 {
         assertSubmitAppealStartLogs("123");
         baseLogs.assertLogContains("Moving case to incomplete due to MRN Details  present and MRN Date not present",
             Level.INFO);
-        assertNoNinoMatchLogs();
+        assertNoNinoMatchLogs("123");
         assertDraftConvertedLogs(12345678L, DRAFT_TO_INCOMPLETE_APPLICATION);
         baseLogs.assertLogContains("Adding 0 associated cases for case id 123", Level.INFO);
         assertNinoNotLogged();
@@ -1182,7 +1182,7 @@ class SubmitAppealServiceTestV2 {
 
         assertSubmitAppealStartLogs("999");
         baseLogs.assertLogContains("Moving case to non-compliant as MRN Date is older than 13 months", Level.INFO);
-        assertNoNinoMatchLogs();
+        assertNoNinoMatchLogs("999");
         assertDraftConvertedLogs(12345678L, DRAFT_TO_NON_COMPLIANT);
         baseLogs.assertLogContains("Adding 0 associated cases for case id 999", Level.INFO);
         assertNinoNotLogged();
@@ -1199,7 +1199,7 @@ class SubmitAppealServiceTestV2 {
 
         assertSubmitAppealStartLogs("null");
         baseLogs.assertLogContains("Valid appeal to be created", Level.INFO);
-        baseLogs.assertLogContains("Find matching cases for using Nino. User Id is: " + SYSTEM_USER_ID, Level.INFO);
+        baseLogs.assertLogDoesNotContain("matching cases for Nino", Level.INFO);
         serviceLogs.assertLogDoesNotContain("About to attempt creating case", Level.INFO);
         assertNinoNotLogged();
     }
@@ -1219,7 +1219,7 @@ class SubmitAppealServiceTestV2 {
 
         assertSubmitAppealStartLogs("null");
         baseLogs.assertLogContains("Valid appeal to be created", Level.INFO);
-        assertNoNinoMatchLogs();
+        assertNoNinoMatchLogs("null");
         assertAboutToCreateLog(VALID_APPEAL_CREATED, PIP);
         baseLogs.assertLogContains("Adding 0 associated cases for case id null", Level.INFO);
         serviceLogs.assertLogDoesNotContain("successfully created in CCD", Level.INFO);
@@ -1250,7 +1250,7 @@ class SubmitAppealServiceTestV2 {
 
         assertSubmitAppealStartLogs("null");
         baseLogs.assertLogContains("Valid appeal to be created", Level.INFO);
-        assertNinoMatchLogs(1);
+        assertNinoMatchLogs("null", 1);
         serviceLogs.assertLogContains("Duplicate case 12345678 found for benefit type PIP. No need to continue with post create case processing.", Level.INFO);
         serviceLogs.assertLogDoesNotContain("About to attempt creating case", Level.INFO);
         assertNinoNotLogged();
@@ -1298,7 +1298,7 @@ class SubmitAppealServiceTestV2 {
 
         assertSubmitAppealStartLogs("null");
         baseLogs.assertLogContains("Valid appeal to be created", Level.INFO);
-        assertNinoMatchLogs(3);
+        assertNinoMatchLogs("null", 3);
         serviceLogs.assertLogContains("Duplicate case null found for benefit type PIP. No need to continue with post create case processing.", Level.INFO);
         serviceLogs.assertLogDoesNotContain("About to attempt creating case", Level.INFO);
         assertNinoNotLogged();
@@ -1338,7 +1338,7 @@ class SubmitAppealServiceTestV2 {
                 + rpc.getCity()
                 + ", epimsId "
                 + "1234", Level.INFO);
-        baseLogs.assertLogContains("null" + " - setting venue name to " + rpc.getCity(), Level.INFO);
+        baseLogs.assertLogContains("Setting venue name to " + rpc.getCity() + " for new appeal", Level.INFO);
     }
 
     @ParameterizedTest
@@ -1374,7 +1374,7 @@ class SubmitAppealServiceTestV2 {
                 + rpc.getCity()
                 + ", epimsId "
                 + "1234", Level.INFO);
-        baseLogs.assertLogContains("null" + " - setting venue name to " + rpc.getCity(), Level.INFO);
+        baseLogs.assertLogContains("Setting venue name to " + rpc.getCity() + " for new appeal", Level.INFO);
     }
 
     @Test
@@ -1400,7 +1400,7 @@ class SubmitAppealServiceTestV2 {
                 + "Birmingham"
                 + ", epimsId "
                 + "1234", Level.INFO);
-        baseLogs.assertLogContains("null" + " - setting venue name to " + "Birmingham", Level.INFO);
+        baseLogs.assertLogContains("Setting venue name to " + "Birmingham" + " for new appeal", Level.INFO);
     }
 
     @ParameterizedTest
@@ -1414,7 +1414,7 @@ class SubmitAppealServiceTestV2 {
 
         assertThat(caseData.getRegionalProcessingCenter()).isNull();
 
-        baseLogs.assertLogContains("null - setting venue name to null", Level.INFO);
+        baseLogs.assertLogContains("Setting venue name to null for new appeal", Level.INFO);
         baseLogs.assertLogDoesNotContain("Successfully updated case management location", Level.INFO);
     }
 
@@ -1440,7 +1440,7 @@ class SubmitAppealServiceTestV2 {
                 + "Bradford"
                 + ", epimsId "
                 + "1234", Level.INFO);
-        baseLogs.assertLogContains("null" + " - setting venue name to " + "Bradford", Level.INFO);
+        baseLogs.assertLogContains("Setting venue name to " + "Bradford" + " for new appeal", Level.INFO);
     }
 
     @Test
@@ -1456,7 +1456,7 @@ class SubmitAppealServiceTestV2 {
             SscsCaseData.builder().build());
         assertThat(caseData.getCreatedInGapsFrom()).isEqualTo(READY_TO_LIST.getId());
 
-        baseLogs.assertLogContains("null - setting venue name to null", Level.INFO);
+        baseLogs.assertLogContains("Setting venue name to null for new appeal", Level.INFO);
     }
 
     @Test
@@ -1472,7 +1472,7 @@ class SubmitAppealServiceTestV2 {
             SscsCaseData.builder().build());
         assertThat(caseData.getCreatedInGapsFrom()).isEqualTo(READY_TO_LIST.getId());
 
-        baseLogs.assertLogContains("null - setting venue name to null", Level.INFO);
+        baseLogs.assertLogContains("Setting venue name to null for new appeal", Level.INFO);
     }
 
     @Test
@@ -1490,7 +1490,7 @@ class SubmitAppealServiceTestV2 {
         assertThat(caseData.getDwpRegionalCentre()).isEqualTo("RfE");
         assertThat(caseData.getAppeal().getMrnDetails().getDwpIssuingOffice()).isEqualTo("UC Recovery from Estates");
 
-        baseLogs.assertLogContains("null - setting venue name to null", Level.INFO);
+        baseLogs.assertLogContains("Setting venue name to null for new appeal", Level.INFO);
     }
 
     @Test
@@ -1625,7 +1625,7 @@ class SubmitAppealServiceTestV2 {
                 + expectedVenue
                 + ", epimsId "
                 + epimsId, Level.INFO);
-        baseLogs.assertLogContains("null" + " - setting venue name to " + expectedVenue, Level.INFO);
+        baseLogs.assertLogContains("Setting venue name to " + expectedVenue + " for new appeal", Level.INFO);
     }
 
     @Test
@@ -1636,7 +1636,7 @@ class SubmitAppealServiceTestV2 {
 
         assertSubmitAppealStartLogs("null");
         baseLogs.assertLogContains("Valid appeal to be created", Level.INFO);
-        assertNoNinoMatchLogs();
+        assertNoNinoMatchLogs("null");
         assertCaseCreatedLogs(VALID_APPEAL_CREATED, PIP, 0);
         assertNinoNotLogged();
     }
@@ -1657,7 +1657,7 @@ class SubmitAppealServiceTestV2 {
 
         assertSubmitAppealStartLogs("999");
         baseLogs.assertLogContains("Valid appeal to be created", Level.INFO);
-        assertNoNinoMatchLogs();
+        assertNoNinoMatchLogs("999");
         assertDraftConvertedLogs(draftCaseId, DRAFT_TO_VALID_APPEAL_CREATED);
         assertNinoNotLogged();
     }
@@ -1671,7 +1671,7 @@ class SubmitAppealServiceTestV2 {
 
         assertSubmitAppealStartLogs("null");
         baseLogs.assertLogContains("Valid appeal to be created", Level.INFO);
-        assertNoNinoMatchLogs();
+        assertNoNinoMatchLogs("null");
         assertCaseCreatedLogs(VALID_APPEAL_CREATED, PIP, 0);
         assertNinoNotLogged();
     }
@@ -1686,7 +1686,7 @@ class SubmitAppealServiceTestV2 {
 
         assertSubmitAppealStartLogs("null");
         baseLogs.assertLogContains("Valid appeal to be created", Level.INFO);
-        assertNoNinoMatchLogs();
+        assertNoNinoMatchLogs("null");
         assertCaseCreatedLogs(VALID_APPEAL_CREATED, PIP, 0);
         assertNinoNotLogged();
     }
@@ -1719,7 +1719,7 @@ class SubmitAppealServiceTestV2 {
 
         assertSubmitAppealStartLogs("null");
         baseLogs.assertLogContains("Valid appeal to be created", Level.INFO);
-        assertNinoMatchLogs(1);
+        assertNinoMatchLogs("null", 1);
         serviceLogs.assertLogContains("Duplicate case 12345678 found for benefit type PIP. No need to continue with post create case processing.", Level.INFO);
         serviceLogs.assertLogDoesNotContain("About to attempt creating case", Level.INFO);
         assertNinoNotLogged();
@@ -1743,7 +1743,7 @@ class SubmitAppealServiceTestV2 {
 
         assertSubmitAppealStartLogs("null");
         baseLogs.assertLogContains("Valid appeal to be created", Level.INFO);
-        assertNoNinoMatchLogs();
+        assertNoNinoMatchLogs("null");
         assertAboutToCreateLog(VALID_APPEAL_CREATED, PIP);
         baseLogs.assertLogContains("Adding 0 associated cases for case id null", Level.INFO);
         serviceLogs.assertLogDoesNotContain("successfully created in CCD", Level.INFO);
@@ -1766,7 +1766,7 @@ class SubmitAppealServiceTestV2 {
 
         verify(ccdService, never()).findCaseBy(anyString(), anyString(), any());
 
-        assertSubmitAppealStartLogs(ibcaReference);
+        assertSubmitAppealStartLogsForIbc(ibcaReference);
         baseLogs.assertLogContains("Valid appeal to be created", Level.INFO);
         baseLogs.assertLogContains("Case is IBA with reference " + ibcaReference, Level.INFO);
         assertAboutToCreateLog(VALID_APPEAL_CREATED, IBC);
@@ -1780,19 +1780,32 @@ class SubmitAppealServiceTestV2 {
 
     private void assertSubmitAppealStartLogs(final String caseReference) {
         serviceLogs.assertLogContains("Converting sya appeal data to sscs case", Level.INFO);
-        baseLogs.assertLogContains(caseReference + " - setting venue name to null", Level.INFO);
+        baseLogs.assertLogContains("Setting venue name to null for " + caseDescription(caseReference), Level.INFO);
     }
 
-    private void assertNoNinoMatchLogs() {
-        baseLogs.assertLogContains("Find matching cases for using Nino. User Id is: " + SYSTEM_USER_ID, Level.INFO)
-            .assertLogContains("No matching cases for Nino. Idam user id is: " + SYSTEM_USER_ID, Level.INFO);
+    private void assertSubmitAppealStartLogsForIbc(final String ibcaReference) {
+        serviceLogs.assertLogContains("Converting sya appeal data to sscs case", Level.INFO);
+        baseLogs.assertLogContains("Setting venue name to null for " + ibcaReference, Level.INFO);
     }
 
-    private void assertNinoMatchLogs(final int matches) {
-        baseLogs.assertLogContains("Find matching cases for using Nino. User Id is: " + SYSTEM_USER_ID, Level.INFO)
-            .assertLogContains(
-                "Found " + matches + " matching cases for Nino before filtering non exact matches. Idam user id is: "
-                    + SYSTEM_USER_ID, Level.INFO);
+    private void assertNoNinoMatchLogs(final String caseReference) {
+        baseLogs.assertLogContains("No matching cases for Nino for " + caseDescription(caseReference), Level.INFO);
+        assertSystemUserIdNotLogged();
+    }
+
+    private void assertNinoMatchLogs(final String caseReference, final int matches) {
+        baseLogs.assertLogContains("Found " + matches + " matching cases for Nino before filtering non exact matches for "
+            + caseDescription(caseReference), Level.INFO);
+        assertSystemUserIdNotLogged();
+    }
+
+    private void assertSystemUserIdNotLogged() {
+        baseLogs.assertLogDoesNotContain(SYSTEM_USER_ID, Level.INFO);
+        serviceLogs.assertLogDoesNotContain(SYSTEM_USER_ID, Level.INFO);
+    }
+
+    private static String caseDescription(final String caseReference) {
+        return "null".equals(caseReference) ? "new appeal" : "case id " + caseReference;
     }
 
     private void assertAboutToCreateLog(final EventType eventType, final String benefitCode) {

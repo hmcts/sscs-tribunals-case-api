@@ -115,7 +115,18 @@ class SubmitAppealServiceBaseTest {
 
         service.getMatchedNinoCasesAndCaseDetails(buildCaseData(null), IDAM_TOKENS, NINO, null);
 
-        logCapture.assertLogContainsExactly("No matching cases for Nino. Idam user id is: " + USER_ID, Level.INFO);
+        logCapture.assertLogContainsExactly("No matching cases for Nino for new appeal", Level.INFO);
+    }
+
+    @Test
+    void getMatchedNinoCasesAndCaseDetailsShouldLogCaseIdWhenDraftCase() {
+        when(ccdService.findCaseBy(any(), any(), any())).thenReturn(List.of());
+        final SscsCaseData caseData = buildCaseData(null);
+        caseData.setCcdCaseId(CCD_CASE_ID);
+
+        service.getMatchedNinoCasesAndCaseDetails(caseData, IDAM_TOKENS, NINO, null);
+
+        logCapture.assertLogContainsExactly("No matching cases for Nino for case id " + CCD_CASE_ID, Level.INFO);
     }
 
     @Test
@@ -128,15 +139,7 @@ class SubmitAppealServiceBaseTest {
         service.getMatchedNinoCasesAndCaseDetails(buildCaseData(null), IDAM_TOKENS, NINO, null);
 
         logCapture.assertLogContainsExactly(
-            "Found 2 matching cases for Nino before filtering non exact matches. Idam user id is: "
-                + USER_ID, Level.INFO);
-    }
-
-    @Test
-    void getMatchedCasesShouldLogIdamUser() {
-        service.getMatchedCases(NINO, IDAM_TOKENS);
-
-        logCapture.assertLogContainsExactly("Find matching cases for using Nino. User Id is: " + USER_ID, Level.INFO);
+            "Found 2 matching cases for Nino before filtering non exact matches for new appeal", Level.INFO);
     }
 
     @Test
@@ -154,7 +157,19 @@ class SubmitAppealServiceBaseTest {
 
         service.convertAppealToSscsCaseData(buildSyaAppeal(NINO, "PIP"), rpc -> buildCaseData(null));
 
-        logCapture.assertLogContainsExactly(CCD_CASE_ID + " - setting venue name to " + PROCESSING_VENUE, Level.INFO);
+        logCapture.assertLogContainsExactly("Setting venue name to " + PROCESSING_VENUE + " for case id " + CCD_CASE_ID,
+            Level.INFO);
+    }
+
+    @Test
+    void convertAppealToSscsCaseDataShouldLogNewAppealWhenNoCaseId() {
+        when(airLookupService.lookupAirVenueNameByPostCode(any(), any())).thenReturn(PROCESSING_VENUE);
+        final SyaCaseWrapper appeal = buildSyaAppeal(NINO, "PIP");
+        appeal.setCcdCaseId(null);
+
+        service.convertAppealToSscsCaseData(appeal, rpc -> buildCaseData(null));
+
+        logCapture.assertLogContainsExactly("Setting venue name to " + PROCESSING_VENUE + " for new appeal", Level.INFO);
     }
 
     @Test
@@ -164,7 +179,8 @@ class SubmitAppealServiceBaseTest {
         service.convertAppealToSscsCaseData(buildSyaAppeal(NINO, INFECTED_BLOOD_COMPENSATION.getShortName()),
             rpc -> buildIbcCaseData());
 
-        logCapture.assertLogContainsExactly(IBCA_REFERENCE + " - setting venue name to " + PROCESSING_VENUE, Level.INFO);
+        logCapture.assertLogContainsExactly("Setting venue name to " + PROCESSING_VENUE + " for " + IBCA_REFERENCE,
+            Level.INFO);
     }
 
     private static SscsCaseData buildCaseData(final MrnDetails mrnDetails) {

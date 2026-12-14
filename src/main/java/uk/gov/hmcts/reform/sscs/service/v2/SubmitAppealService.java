@@ -192,8 +192,8 @@ public class SubmitAppealService extends SubmitAppealServiceBase {
             caseDetails = matchedByNinoCasesCaseDetails.getRight();
             if (caseDetails == null) {
                 if (!matchedByNinoCases.isEmpty()) {
-                    log.info("Found {} matching cases for Nino. User id is {}", matchedByNinoCases.size(),
-                        idamTokens.getUserId());
+                    log.info("Found {} matching cases for Nino for {}", matchedByNinoCases.size(),
+                        describeCase(caseData.getCcdCaseId()));
                 }
 
                 log.info("About to attempt creating case or updating draft case in CCD with event {} for benefit type {} and event {} and isScottish {} and languagePreference {}",

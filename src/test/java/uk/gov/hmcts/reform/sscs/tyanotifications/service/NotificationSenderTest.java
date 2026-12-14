@@ -137,7 +137,7 @@ class NotificationSenderTest {
         verifyNoInteractions(notificationClient);
         verify(testNotificationClient).sendEmail(templateId, emailAddress, personalisation, reference);
         logCapture
-                .assertLogContainsExactly("Using test GovNotify key null", Level.INFO);
+                .assertLogContainsExactly("Using test GovNotify key", Level.INFO);
 
     }
 
@@ -202,7 +202,7 @@ class NotificationSenderTest {
         verifyNoInteractions(notificationClient);
         verify(testNotificationClient).sendSms(templateId, phoneNumber, personalisation, reference, SMS_SENDER);
         logCapture
-                .assertLogContainsExactly("Using test GovNotify key null", Level.INFO);
+                .assertLogContainsExactly("Using test GovNotify key", Level.INFO);
     }
 
     @Test
@@ -280,7 +280,7 @@ class NotificationSenderTest {
         verifyNoInteractions(notificationClient);
         verify(testNotificationClient).sendLetter(any(), any(), any());
         logCapture
-                .assertLogContainsExactly("Using test GovNotify key null", Level.INFO);
+                .assertLogContainsExactly("Using test GovNotify key", Level.INFO);
     }
 
     @Test

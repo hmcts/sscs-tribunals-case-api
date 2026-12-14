@@ -38,7 +38,7 @@ import uk.gov.service.notify.*;
 @Slf4j
 public class NotificationSender {
 
-    private static final String USING_TEST_GOV_NOTIFY_KEY_FOR = "Using test GovNotify key {}";
+    private static final String USING_TEST_GOV_NOTIFY_KEY = "Using test GovNotify key";
     static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("d MMM y HH:mm");
     static final ZoneId ZONE_ID_LONDON = ZoneId.of("Europe/London");
 
@@ -76,7 +76,7 @@ public class NotificationSender {
 
         if (notificationTestRecipients.getEmails().contains(emailAddress)
             || emailAddress.matches("test[\\d]+@hmcts.net")) {
-            log.info(USING_TEST_GOV_NOTIFY_KEY_FOR, testNotificationClient.getApiKey());
+            log.info(USING_TEST_GOV_NOTIFY_KEY);
             client = testNotificationClient;
         } else {
             client = notificationClient;
@@ -124,7 +124,7 @@ public class NotificationSender {
         NotificationClient client;
 
         if (notificationTestRecipients.getSms().contains(phoneNumber)) {
-            log.info(USING_TEST_GOV_NOTIFY_KEY_FOR, testNotificationClient.getApiKey());
+            log.info(USING_TEST_GOV_NOTIFY_KEY);
             client = testNotificationClient;
         } else {
             client = notificationClient;
@@ -315,7 +315,7 @@ public class NotificationSender {
         NotificationClient client;
         if (notificationTestRecipients.getPostcodes().contains("*")
             || notificationTestRecipients.getPostcodes().contains(postcode)) {
-            log.info(USING_TEST_GOV_NOTIFY_KEY_FOR, testNotificationClient.getApiKey());
+            log.info(USING_TEST_GOV_NOTIFY_KEY);
             client = testNotificationClient;
         } else {
             client = notificationClient;

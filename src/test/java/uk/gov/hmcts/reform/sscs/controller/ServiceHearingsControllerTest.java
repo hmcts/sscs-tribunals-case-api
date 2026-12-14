@@ -1,7 +1,6 @@
 package uk.gov.hmcts.reform.sscs.controller;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.Mockito.when;
 
 import ch.qos.logback.classic.Level;
@@ -149,7 +148,7 @@ class ServiceHearingsControllerTest {
                 .assertLogDoesNotContain("jane.smith@example.com", Level.INFO)
                 .assertLogDoesNotContain("07987654321", Level.INFO);
 
-        assertNotNull(response.getBody());
+        assertThat(response.getBody()).isNotNull();
         assertThat(response.getBody().getHmctsInternalCaseName()).isEqualTo("hmctsInternalCaseNameTest");
         assertThat(response.getBody().getPublicCaseName()).isEqualTo("publicCaseNameTest");
         assertThat(response.getBody().getListingComments()).isEqualTo("listingCommentsTest");
