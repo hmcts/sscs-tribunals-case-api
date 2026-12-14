@@ -108,7 +108,8 @@ class ServiceHearingsControllerTest {
                 .assertLogContains("partyName=" + REDACTED, Level.INFO)
                 .assertLogContains("firstName=" + REDACTED, Level.INFO)
                 .assertLogContains("lastName=" + REDACTED, Level.INFO)
-
+                .assertLogContains("hearingChannelEmail=[" + REDACTED, Level.INFO)
+                .assertLogContains("hearingChannelPhone=[" + REDACTED, Level.INFO)
                 .assertLogDoesNotContain("Internal Case Name", Level.INFO)
                 .assertLogDoesNotContain("Public Case Name", Level.INFO)
                 .assertLogDoesNotContain("Listing Comments", Level.INFO)

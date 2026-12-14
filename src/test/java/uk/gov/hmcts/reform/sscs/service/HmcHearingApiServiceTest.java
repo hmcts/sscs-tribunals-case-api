@@ -214,7 +214,6 @@ class HmcHearingApiServiceTest {
                 .assertLogContains("lastName=" + REDACTED, Level.INFO)
                 .assertLogContains("listingComments=" + REDACTED, Level.INFO)
                 .assertLogContains("hearingChannelEmail=[" + REDACTED, Level.INFO)
-
                 .assertLogDoesNotContain("HMCTS Internal Name", Level.INFO)
                 .assertLogDoesNotContain("Public Case Name", Level.INFO)
                 .assertLogDoesNotContain("Paddington", Level.INFO)

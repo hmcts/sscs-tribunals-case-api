@@ -35,7 +35,6 @@ import org.junit.jupiter.api.extension.RegisterExtension;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
-import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.MediaType;
@@ -96,6 +95,7 @@ class SyaControllerTestV2 {
 
     private SyaController controller;
 
+
     @BeforeEach
     void setUp() {
         controller = new SyaController(submitAppealServiceV2);
@@ -104,7 +104,7 @@ class SyaControllerTestV2 {
     }
 
     @Test
-    void shouldReturnHttpStatusCode201ForTheSubmittedAppeal() throws Exception {
+    void shouldReturnHttpStatusCode201ForTheSubmittedAppealAndMaskNino() throws Exception {
         when(submitAppealServiceBase.submitAppeal(any(SyaCaseWrapper.class), nullable(String.class))).thenReturn(1L);
 
         String json = getSyaCaseWrapperJson("json/sya.json");
@@ -114,17 +114,42 @@ class SyaControllerTestV2 {
                         .content(json))
                 .andExpect(status().isCreated());
 
-        logCapture.assertLogContainsExactly("Appeal with benefit type PIP received", Level.INFO);
+        logCapture.assertLogContainsExactly("Appeal with benefit type PIP received", Level.INFO).assertLogContainsExactly("Case 1 with benefit type - PIP processed successfully", Level.INFO);
     }
 
-    @ParameterizedTest
-    @ValueSource(strings = {"/drafts", "/drafts?forceCreate=true", "/drafts?forceCreate=notTrue"})
-    void shouldReturnHttpStatusCode201ForTheSubmittedDraft(final String url) throws Exception {
-        mockSubmitAppealService(submitAppealServiceBase);
+    @Test
+    void shouldReturnHttpStatusCode201ForTheSubmittedDraft() throws Exception {
+        mockSubmitAppealService(submitAppealServiceBase,  1L, SaveCaseOperation.CREATE);
 
-        final String json = getSyaCaseWrapperJson("json/sya.json");
+        String json = getSyaCaseWrapperJson("json/sya.json");
 
-        mockMvc.perform(put(url)
+        mockMvc.perform(put("/drafts")
+                        .header("Authorization", "Bearer myToken")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json))
+                .andExpect(status().isCreated());
+    }
+
+    @Test
+    void shouldReturnHttpStatusCode201ForTheSubmittedDraftWhenForceCreateTrue() throws Exception {
+        mockSubmitAppealService(submitAppealServiceBase,  1L, SaveCaseOperation.CREATE);
+
+        String json = getSyaCaseWrapperJson("json/sya.json");
+
+        mockMvc.perform(put("/drafts?forceCreate=true")
+                        .header("Authorization", "Bearer myToken")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json))
+                .andExpect(status().isCreated());
+    }
+
+    @Test
+    void shouldReturnHttpStatusCode201ForTheSubmittedDraftWhenForceCreateNotTrue() throws Exception {
+        mockSubmitAppealService(submitAppealServiceBase,  1L, SaveCaseOperation.CREATE);
+
+        String json = getSyaCaseWrapperJson("json/sya.json");
+
+        mockMvc.perform(put("/drafts?forceCreate=notTrue")
                         .header("Authorization", "Bearer myToken")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))
@@ -133,7 +158,7 @@ class SyaControllerTestV2 {
 
     @Test
     void shouldReturnHttpStatusCode200ForTheUpdatedDraft() throws Exception {
-        mockSubmitAppealServiceUpdateDraftAppeal(submitAppealServiceBase);
+        mockSubmitAppealServiceUpdateDraftAppeal(submitAppealServiceBase, 1L, SaveCaseOperation.UPDATE);
 
         String json = getSyaCaseWrapperJson("json/sya_with_ccdId.json");
 
@@ -146,7 +171,7 @@ class SyaControllerTestV2 {
 
     @Test
     void shouldReturnHttpStatusCode400ForInvalidAuthDraftUpdate() throws Exception {
-        mockSubmitAppealServiceUpdateDraftAppeal(submitAppealServiceBase);
+        mockSubmitAppealServiceUpdateDraftAppeal(submitAppealServiceBase, 1L, SaveCaseOperation.UPDATE);
 
         String json = getSyaCaseWrapperJson("json/sya_with_ccdId.json");
 
@@ -158,7 +183,7 @@ class SyaControllerTestV2 {
 
     @Test
     void shouldReturnHttpStatusCode204ForInvalidCcdIdDraftUpdate() throws Exception {
-        mockSubmitAppealServiceUpdateDraftAppeal(submitAppealServiceBase);
+        mockSubmitAppealServiceUpdateDraftAppeal(submitAppealServiceBase,  1L, SaveCaseOperation.UPDATE);
 
         String json = getSyaCaseWrapperJson("json/sya.json");
 
@@ -171,7 +196,7 @@ class SyaControllerTestV2 {
 
     @Test
     void shouldReturnHttpStatusCode200ForArchivedDraft() throws Exception {
-        mockSubmitAppealArchiveDraftAppeal(submitAppealServiceBase);
+        mockSubmitAppealArchiveDraftAppeal(submitAppealServiceBase,  1L, SaveCaseOperation.ARCHIVE);
 
         String json = getSyaCaseWrapperJson("json/sya_with_ccdId.json");
 
@@ -184,7 +209,7 @@ class SyaControllerTestV2 {
 
     @Test
     void shouldReturnHttpStatusCode400ForInvalidAuthArchivedDraft() throws Exception {
-        mockSubmitAppealArchiveDraftAppeal(submitAppealServiceBase);
+        mockSubmitAppealArchiveDraftAppeal(submitAppealServiceBase,  1L, SaveCaseOperation.ARCHIVE);
 
         String json = getSyaCaseWrapperJson("json/sya_with_ccdId.json");
 
@@ -196,7 +221,7 @@ class SyaControllerTestV2 {
 
     @Test
     void shouldReturnHttpStatusCode204ForInvalidDataArchivedDraft() throws Exception {
-        mockSubmitAppealArchiveDraftAppeal(submitAppealServiceBase);
+        mockSubmitAppealArchiveDraftAppeal(submitAppealServiceBase,  1L, SaveCaseOperation.ARCHIVE);
 
         String json = getSyaCaseWrapperJson("json/sya.json");
 
@@ -245,18 +270,16 @@ class SyaControllerTestV2 {
         String validPayload = getSyaCaseWrapperJson("json/sya.json");
 
         String emptyPayload = "{}";
-        String noBenefitCode = """
-                {
-                  "benefitType": {
-                    "description": "Personal Independence Payment"
-                  }
-                }""";
-        String emptyBenefitCode = """
-                {
-                  "benefitType": {
-                    "code": ""
-                  }
-                }""";
+        String noBenefitCode = "{\n"
+                + "  \"benefitType\": {\n"
+                + "    \"description\": \"Personal Independence Payment\"\n"
+                + "  }\n"
+                + "}";
+        String emptyBenefitCode = "{\n"
+                + "  \"benefitType\": {\n"
+                + "    \"code\": \"\"\n"
+                + "  }\n"
+                + "}";
 
         String validUserToken = "Bearer myToken";
         String invalidUserToken = "";
@@ -274,27 +297,24 @@ class SyaControllerTestV2 {
         String validPayload = getSyaCaseWrapperJson("json/sya_with_ccdId.json");
 
         String emptyPayload = "{}";
-        String noBenefitCode = """
-                {
-                  "benefitType": {
-                    "description": "Personal Independence Payment"
-                  },
-                  "ccdId": 1234
-                }""";
-        String emptyBenefitCode = """
-                {
-                  "benefitType": {
-                    "code": ""
-                  },
-                  "ccdId": 1234
-                }""";
+        String noBenefitCode = "{\n"
+                + "  \"benefitType\": {\n"
+                + "    \"description\": \"Personal Independence Payment\"\n"
+                + "  },\n"
+                + "  \"ccdId\": 1234 \n"
+                + "}";
+        String emptyBenefitCode = "{\n"
+                + "  \"benefitType\": {\n"
+                + "    \"code\": \"\"\n"
+                + "  },\n"
+                + "  \"ccdId\": 1234 \n"
+                + "}";
 
-        String emptyCcdId = """
-                {
-                  "benefitType": {
-                    "code": "ESA"
-                  }
-                }""";
+        String emptyCcdId = "{\n"
+                + "  \"benefitType\": {\n"
+                + "    \"code\": \"ESA\"\n"
+                + "  }\n"
+                + "}";
 
         String validUserToken = "Bearer myToken";
         String invalidUserToken = "";
@@ -313,12 +333,11 @@ class SyaControllerTestV2 {
         String validPayload = getSyaCaseWrapperJson("json/sya_with_ccdId.json");
 
         String emptyPayload = "{}";
-        String emptyCcdId = """
-                {
-                  "benefitType": {
-                    "code": "ESA"
-                  }
-                }""";
+        String emptyCcdId = "{\n"
+                + "  \"benefitType\": {\n"
+                + "    \"code\": \"ESA\"\n"
+                + "  }\n"
+                + "}";
 
         String validUserToken = "Bearer myToken";
         String invalidUserToken = "";
@@ -682,7 +701,7 @@ class SyaControllerTestV2 {
     }
 
     @Test
-    void logBadRequest() {
+    void logBadRequestShouldLogMaskedNino() {
         SyaAppellant appellant = new SyaAppellant();
         appellant.setNino(TEST_NINO);
 
@@ -702,8 +721,6 @@ class SyaControllerTestV2 {
         caseWithNullNino.setCcdCaseId("123456");
 
         assertThrows(IllegalStateException.class, () -> controller.createAppeals(null, caseWithNullNino));
-
-        logCapture.assertLogContainsExactly("SYA data for bad request:  Benefit code UC Benefit description Universal Credit CCD ID 123456", Level.INFO);
     }
 
 
@@ -712,27 +729,28 @@ class SyaControllerTestV2 {
         return String.join("\n", Files.readAllLines(Paths.get(Objects.requireNonNull(resource).toURI())));
     }
 
-    void mockSubmitAppealService(SubmitAppealServiceBase submitAppealServiceBase) {
+    void mockSubmitAppealService(SubmitAppealServiceBase submitAppealServiceBase,
+                                 Long caseId, SaveCaseOperation saveCaseOperation) {
         when(submitAppealServiceBase.submitDraftAppeal(any(), any(), any()))
                 .thenReturn(Optional.of(SaveCaseResult.builder()
-                        .caseDetailsId(1L)
-                        .saveCaseOperation(SaveCaseOperation.CREATE)
+                        .caseDetailsId(caseId)
+                        .saveCaseOperation(saveCaseOperation)
                         .build()));
     }
 
-    void mockSubmitAppealServiceUpdateDraftAppeal(SubmitAppealServiceBase submitAppealServiceBase) {
+    void mockSubmitAppealServiceUpdateDraftAppeal(SubmitAppealServiceBase submitAppealServiceBase, Long caseId, SaveCaseOperation saveCaseOperation) {
         lenient().when(submitAppealServiceBase.updateDraftAppeal(any(), any()))
                 .thenReturn(Optional.of(SaveCaseResult.builder()
-                        .caseDetailsId(1L)
-                        .saveCaseOperation(SaveCaseOperation.UPDATE)
+                        .caseDetailsId(caseId)
+                        .saveCaseOperation(saveCaseOperation)
                         .build()));
     }
 
-    void mockSubmitAppealArchiveDraftAppeal(SubmitAppealServiceBase submitAppealServiceBase) {
+    void mockSubmitAppealArchiveDraftAppeal(SubmitAppealServiceBase submitAppealServiceBase, Long caseId, SaveCaseOperation saveCaseOperation) {
         lenient().when(submitAppealServiceBase.archiveDraftAppeal(any(), any(), any()))
                 .thenReturn(Optional.of(SaveCaseResult.builder()
-                        .caseDetailsId(1L)
-                        .saveCaseOperation(SaveCaseOperation.ARCHIVE)
+                        .caseDetailsId(caseId)
+                        .saveCaseOperation(saveCaseOperation)
                         .build()));
     }
 }

@@ -13,6 +13,7 @@ import static uk.gov.hmcts.reform.sscs.ccd.domain.YesNo.isYes;
 import static uk.gov.hmcts.reform.sscs.tyanotifications.config.NotificationEventTypeLists.*;
 import static uk.gov.hmcts.reform.sscs.tyanotifications.config.SubscriptionType.*;
 import static uk.gov.hmcts.reform.sscs.tyanotifications.domain.notify.NotificationEventType.*;
+import static uk.gov.hmcts.reform.sscs.tyanotifications.service.NotificationUtils.getSubscription;
 import static uk.gov.hmcts.reform.sscs.tyanotifications.service.NotificationUtils.isOkToSendNotification;
 import static uk.gov.hmcts.reform.sscs.tyanotifications.service.NotificationValidService.isMandatoryLetterEventType;
 import static uk.gov.hmcts.reform.sscs.util.SscsUtil.isBenefitTypeChildSupportOrUc;
@@ -162,7 +163,7 @@ public class NotificationService {
                 Optional.ofNullable(sub.getEntity()).map(Object::getClass).orElse(null),
                 sub.getPartyId(),
                 sub.getSubscriptionType(),
-                getSubscription(sub.getSubscription())))
+                toLoggableSubscription(sub.getSubscription())))
             .collect(Collectors.joining("\n", "\n", ""));
         log.info("Processing for the Notification Type {} and Case Id {} the following subscriptions: {}",
             notificationWrapper.getNotificationType(),
@@ -249,7 +250,7 @@ public class NotificationService {
     }
 
     private void scrubEmailAndSmsIfSubscribedBefore(NotificationWrapper notificationWrapper, SubscriptionWithType subscriptionWithType) {
-        Subscription oldSubscription = NotificationUtils.getSubscription(notificationWrapper.getOldSscsCaseData(), subscriptionWithType.getSubscriptionType());
+        Subscription oldSubscription = getSubscription(notificationWrapper.getOldSscsCaseData(), subscriptionWithType.getSubscriptionType());
         Subscription newSubscription = subscriptionWithType.getSubscription();
         String email = oldSubscription != null && oldSubscription.isEmailSubscribed() ? null : newSubscription.getEmail();
         String mobile = oldSubscription != null && oldSubscription.isSmsSubscribed() ? null : newSubscription.getMobile();
@@ -489,7 +490,7 @@ public class NotificationService {
             .equals(notificationWrapper.getSscsCaseDataWrapper().getNewSscsCaseData().getCreatedInGapsFrom());
     }
 
-    private Subscription getSubscription(Subscription subscription) {
+    private Subscription toLoggableSubscription(Subscription subscription) {
         if (isNull(subscription)) {
             return null;
         }
@@ -497,6 +498,8 @@ public class NotificationService {
         return Subscription.builder()
                 .wantSmsNotifications(subscription.getWantSmsNotifications())
                 .tya(subscription.getTya())
+                .subscribeEmail(subscription.getSubscribeEmail())
+                .subscribeSms(subscription.getSubscribeSms())
                 .reason(subscription.getReason())
                 .lastLoggedIntoMya(subscription.getLastLoggedIntoMya())
                 .build();
