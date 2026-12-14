@@ -1,10 +1,8 @@
 package uk.gov.hmcts.reform.sscs.controller;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.Mockito.when;
-import static uk.gov.hmcts.reform.sscs.util.SscsUtil.MASKED_STRING_VALUE;
-import static uk.gov.hmcts.reform.sscs.util.SscsUtil.getMaskedEmail;
-import static uk.gov.hmcts.reform.sscs.util.SscsUtil.getMaskedPhone;
 
 import ch.qos.logback.classic.Level;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -12,7 +10,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import java.util.ArrayList;
 import java.util.List;
-import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -29,15 +26,14 @@ import uk.gov.hmcts.reform.sscs.model.single.hearing.IndividualDetails;
 import uk.gov.hmcts.reform.sscs.service.ServiceHearingsService;
 import uk.gov.hmcts.reform.sscs.util.LogCaptureExtension;
 
-
-@Slf4j
 @ExtendWith(MockitoExtension.class)
-public class ServiceHearingsControllerTest {
+class ServiceHearingsControllerTest {
 
+    private static final String REDACTED = "REDACTED";
     @Mock
     ServiceHearingsService serviceHearingsService;
 
-    private ObjectMapper objectMapper = new ObjectMapper().registerModule(new JavaTimeModule());
+    private final ObjectMapper objectMapper = new ObjectMapper().registerModule(new JavaTimeModule());
 
     @RegisterExtension
     private final LogCaptureExtension logCapture =
@@ -87,7 +83,7 @@ public class ServiceHearingsControllerTest {
     }
 
     @Test
-    void getServiceHearingValuesForLoggingMasksMultipleParties() throws Exception {
+    void getServiceHearingValuesForLoggingRedactedMultipleParties() throws Exception {
         IndividualDetails individualDetails1 = IndividualDetails.builder()
                 .firstName("Paddington")
                 .lastName("Bear")
@@ -134,16 +130,16 @@ public class ServiceHearingsControllerTest {
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
 
         logCapture
-                .assertLogContains("hmctsInternalCaseName=" + MASKED_STRING_VALUE, Level.INFO)
-                .assertLogContains("publicCaseName=" + MASKED_STRING_VALUE, Level.INFO)
-                .assertLogContains("listingComments=" + MASKED_STRING_VALUE, Level.INFO)
-                .assertLogContains("partyName=" + MASKED_STRING_VALUE, Level.INFO)
-                .assertLogContains("firstName=" + MASKED_STRING_VALUE, Level.INFO)
-                .assertLogContains("lastName=" + MASKED_STRING_VALUE, Level.INFO)
-                .assertLogContains("hearingChannelEmail=[" + getMaskedEmail("paddington.bear@example.com"), Level.INFO)
-                .assertLogContains("hearingChannelPhone=[" + getMaskedPhone("07123456789"), Level.INFO)
-                .assertLogContains("hearingChannelEmail=[" + getMaskedEmail("jane.smith@example.com"), Level.INFO)
-                .assertLogContains("hearingChannelPhone=[" + getMaskedPhone("07987654321"), Level.INFO)
+                .assertLogContains("hmctsInternalCaseName=" + REDACTED, Level.INFO)
+                .assertLogContains("publicCaseName=" + REDACTED, Level.INFO)
+                .assertLogContains("listingComments=" + REDACTED, Level.INFO)
+                .assertLogContains("partyName=" + REDACTED, Level.INFO)
+                .assertLogContains("firstName=" + REDACTED, Level.INFO)
+                .assertLogContains("lastName=" + REDACTED, Level.INFO)
+                .assertLogContains("hearingChannelEmail=[" + REDACTED, Level.INFO)
+                .assertLogContains("hearingChannelPhone=[" + REDACTED, Level.INFO)
+                .assertLogContains("hearingChannelEmail=[" + REDACTED, Level.INFO)
+                .assertLogContains("hearingChannelPhone=[" + REDACTED, Level.INFO)
 
                 .assertLogDoesNotContain("hmctsInternalCaseNameTest", Level.INFO)
                 .assertLogDoesNotContain("publicCaseNameTest", Level.INFO)
@@ -153,6 +149,7 @@ public class ServiceHearingsControllerTest {
                 .assertLogDoesNotContain("jane.smith@example.com", Level.INFO)
                 .assertLogDoesNotContain("07987654321", Level.INFO);
 
+        assertNotNull(response.getBody());
         assertThat(response.getBody().getHmctsInternalCaseName()).isEqualTo("hmctsInternalCaseNameTest");
         assertThat(response.getBody().getPublicCaseName()).isEqualTo("publicCaseNameTest");
         assertThat(response.getBody().getListingComments()).isEqualTo("listingCommentsTest");

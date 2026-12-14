@@ -6,9 +6,6 @@ import static org.springframework.http.MediaType.APPLICATION_JSON;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-import static uk.gov.hmcts.reform.sscs.util.SscsUtil.MASKED_STRING_VALUE;
-import static uk.gov.hmcts.reform.sscs.util.SscsUtil.getMaskedEmail;
-import static uk.gov.hmcts.reform.sscs.util.SscsUtil.getMaskedPhone;
 
 import ch.qos.logback.classic.Level;
 import com.fasterxml.jackson.core.JsonProcessingException;
@@ -17,14 +14,12 @@ import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.web.servlet.MockMvc;
 import uk.gov.hmcts.reform.sscs.exception.GetCaseException;
 import uk.gov.hmcts.reform.sscs.model.service.ServiceHearingRequest;
@@ -35,7 +30,6 @@ import uk.gov.hmcts.reform.sscs.model.single.hearing.IndividualDetails;
 import uk.gov.hmcts.reform.sscs.service.ServiceHearingsService;
 import uk.gov.hmcts.reform.sscs.util.LogCaptureExtension;
 
-@ExtendWith(SpringExtension.class)
 @SpringBootTest
 @AutoConfigureMockMvc(addFilters = false)
 @ActiveProfiles("integration")
@@ -52,6 +46,7 @@ class ServiceHearingsControllerTest {
     private static final String SERVICE_LINKED_CASES_URL = "/serviceLinkedCases";
 
     private static final ObjectMapper mapper = new ObjectMapper().registerModule(new JavaTimeModule());
+    private static final String REDACTED = "REDACTED";
 
     @Autowired
     private MockMvc mockMvc;
@@ -107,14 +102,12 @@ class ServiceHearingsControllerTest {
                 });
 
         logCapture
-                .assertLogContains("hmctsInternalCaseName=" + MASKED_STRING_VALUE, Level.INFO)
-                .assertLogContains("publicCaseName=" + MASKED_STRING_VALUE, Level.INFO)
-                .assertLogContains("listingComments=" + MASKED_STRING_VALUE, Level.INFO)
-                .assertLogContains("partyName=" + MASKED_STRING_VALUE, Level.INFO)
-                .assertLogContains("firstName=" + MASKED_STRING_VALUE, Level.INFO)
-                .assertLogContains("lastName=" + MASKED_STRING_VALUE, Level.INFO)
-                .assertLogContains("hearingChannelEmail=[" + getMaskedEmail("paddington.bear@example.com"), Level.INFO)
-                .assertLogContains("hearingChannelPhone=[" + getMaskedPhone("07123456789"), Level.INFO)
+                .assertLogContains("hmctsInternalCaseName=" + REDACTED, Level.INFO)
+                .assertLogContains("publicCaseName=" + REDACTED, Level.INFO)
+                .assertLogContains("listingComments=" + REDACTED, Level.INFO)
+                .assertLogContains("partyName=" + REDACTED, Level.INFO)
+                .assertLogContains("firstName=" + REDACTED, Level.INFO)
+                .assertLogContains("lastName=" + REDACTED, Level.INFO)
 
                 .assertLogDoesNotContain("Internal Case Name", Level.INFO)
                 .assertLogDoesNotContain("Public Case Name", Level.INFO)

@@ -4,7 +4,6 @@ import static java.util.Collections.emptyList;
 import static java.util.Objects.requireNonNull;
 import static uk.gov.hmcts.reform.sscs.bulkscan.validators.SscsCaseValidator.isValidNino;
 import static uk.gov.hmcts.reform.sscs.ccd.domain.EventType.ASSOCIATE_CASE;
-import static uk.gov.hmcts.reform.sscs.utility.StringUtils.getMaskedNino;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -76,8 +75,7 @@ public class ReciprocalLinkHandler implements CallbackHandler<SscsCaseData> {
             List<SscsCaseDetails> matchedByNinoCases = getMatchedCases(nino, idamTokens);
 
             if (matchedByNinoCases.size() > 0) {
-                log.info("Found " + matchedByNinoCases.size() + " matching cases for Nino " + getMaskedNino(nino));
-
+                log.info("Found {} matching cases for Nino for case id {}", matchedByNinoCases.size(), callback.getCaseDetails().getId());
                 backLinkAssociatedCases(callback.getCaseDetails().getId(), matchedByNinoCases, idamTokens);
             }
         }

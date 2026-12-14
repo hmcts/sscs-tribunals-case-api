@@ -16,7 +16,6 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static uk.gov.hmcts.reform.sscs.util.DataFixtures.someOnlineHearing;
-import static uk.gov.hmcts.reform.sscs.util.SscsUtil.getMaskedPostcode;
 
 import ch.qos.logback.classic.Level;
 import java.time.LocalDateTime;
@@ -25,6 +24,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Consumer;
+import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -79,7 +79,7 @@ class CitizenLoginServiceV2Test {
     private OnlineHearingService onlineHearingService;
 
     @RegisterExtension
-    private LogCaptureExtension logCapture = new LogCaptureExtension(CitizenLoginService.class);
+    private final LogCaptureExtension logCapture = new LogCaptureExtension(CitizenLoginService.class);
 
     @Captor
     private ArgumentCaptor<Consumer<SscsCaseDetails>> sscsCaseDataCaptor;
@@ -396,10 +396,10 @@ class CitizenLoginServiceV2Test {
         assertThat(sscsCaseDetails.isPresent(), is(true));
         assertThat(sscsCaseDetails.get(), is(expectedOnlineHearing));
         logCapture
-                .assertLogContains("Associate case: Found case to assign id [" + expectedCaseId + "] for tya [" + tya + "] user [" + citizenIdamTokens.getUserId() + "] postcode [" + getMaskedPostcode(APPEAL_POSTCODE) + "]", Level.INFO)
-                .assertLogContains("Associate case: Found case to assign id [" + expectedCaseId + "] for tya [" + tya + "] user [" + citizenIdamTokens.getUserId() + "] postcode [" + getMaskedPostcode(APPEAL_POSTCODE) + "] matches postcode", Level.INFO)
-                .assertLogContains("Found case to assign id [" + expectedCaseId + "] for tya [" + tya + "] user [" + citizenIdamTokens.getUserId() + "] postcode [" + getMaskedPostcode(APPEAL_POSTCODE) + "] has subscription", Level.INFO)
-                .assertLogContains("Updating case with last logged in MYA using V2, case id: " + expectedCaseId + ", for user: " + citizenIdamTokens.getUserId(), Level.INFO);
+                .assertLogContainsExactly("Associate case: Found case to assign id [" + expectedCaseId + "] for tya [" + tya + "] user [" + citizenIdamTokens.getUserId() + "]", Level.INFO)
+                .assertLogContainsExactly("Associate case: Found case to assign id [" + expectedCaseId + "] for tya [" + tya + "] user [" + citizenIdamTokens.getUserId() + "]", Level.INFO)
+                .assertLogContainsExactly("Found case to assign id [" + expectedCaseId + "] for tya [" + tya + "] user [" + citizenIdamTokens.getUserId() + "] has subscription", Level.INFO)
+                .assertLogContainsExactly("Updating case with last logged in MYA using V2, case id: " + expectedCaseId + ", for user: " + citizenIdamTokens.getUserId(), Level.INFO);
 
     }
 
@@ -528,7 +528,26 @@ class CitizenLoginServiceV2Test {
 
         verify(citizenCcdService, never()).addUserToCase(any(IdamTokens.class), any(String.class), anyLong());
         assertThat(sscsCaseDetails.isPresent(), is(false));
-        logCapture.assertLogContains("Associate case: Postcode/Ibca reference does not match id [123456789] for tya [" + tya + "] user [" + citizenIdamTokens.getUserId() + "] postcode [" + getMaskedPostcode(APPEAL_POSTCODE) + "]", Level.INFO);
+        logCapture.assertLogContainsExactly("Associate case: Postcode/Ibca reference does not match id [123456789] for tya [" + tya + "] user [" + citizenIdamTokens.getUserId() + "]", Level.INFO);
+    }
+
+    @Test
+    void cannotAssociateUserWithCaseAsSubscriptionDoesNotMatch() {
+        when(ccdService.findCaseByAppealNumber(tya, serviceIdamTokens))
+                .thenReturn(sscsCaseDetailsWithDifferentTya);
+        final AssociateCaseDetails associateCaseDetails =
+                new AssociateCaseDetails(SUBSCRIPTION_EMAIL_ADDRESS, APPEAL_POSTCODE, IBCA_REFERENCE);
+
+        final Optional<OnlineHearing> onlineHearing =
+                underTest.associateCaseToCitizen(citizenIdamTokens, tya, associateCaseDetails);
+
+        verify(citizenCcdService, never()).addUserToCase(any(IdamTokens.class), any(String.class), anyLong());
+        Assertions.assertThat(onlineHearing).isEmpty();
+        logCapture
+                .assertLogContainsExactly("Associate case: Subscription does not match id ["
+                        + sscsCaseDetailsWithDifferentTya.getId() + "] for tya [" + tya + "] user ["
+                        + citizenIdamTokens.getUserId() + "]",
+                        Level.INFO);
     }
 
     @Test
@@ -577,11 +596,11 @@ class CitizenLoginServiceV2Test {
 
         verify(citizenCcdService, never()).addUserToCase(any(IdamTokens.class), any(String.class), anyLong());
         assertThat(sscsCaseDetails.isPresent(), is(false));
-        logCapture.assertLogContains("Associate case: No case found for tya [" + tya + "] user [" + citizenIdamTokens.getUserId() + "] postcode [" + getMaskedPostcode(someOtherPostcode) + "]", Level.INFO);
+        logCapture.assertLogContainsExactly("Associate case: No case found for tya [" + tya + "] user [" + citizenIdamTokens.getUserId() + "]", Level.INFO);
     }
 
     @Test
-    void verifyPostcodeIsMaskedInLogs() {
+    void verifyPostcodeIsNotLoggedWhenCaseAssociated() {
         SscsCaseDetails expectedCase = createSscsCaseDetailsWithAppointeeSubscription(tya);
         when(ccdService.findCaseByAppealNumber(tya, serviceIdamTokens))
                 .thenReturn(expectedCase);
@@ -594,10 +613,8 @@ class CitizenLoginServiceV2Test {
         underTest.associateCaseToCitizen(citizenIdamTokens, tya, associateCaseDetails);
 
         logCapture
-                .assertLogContains("Found case to assign id [" + expectedCase.getId() + "] for tya [" + tya + "] "
-                        + "user [" + citizenIdamTokens.getUserId() + "] postcode ["
-                        + getMaskedPostcode(APPEAL_POSTCODE) + "] has subscription", Level.INFO)
-                .assertLogDoesNotContain(APPEAL_POSTCODE, Level.INFO);
+                .assertLogContainsExactly("Found case to assign id [" + expectedCase.getId() + "] for tya [" + tya + "] "
+                        + "user [" + citizenIdamTokens.getUserId() + "] has subscription", Level.INFO);
     }
 
     private static Object[] createValidCaseDataSubscriptions() {

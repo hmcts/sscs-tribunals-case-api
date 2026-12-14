@@ -3,9 +3,6 @@ package uk.gov.hmcts.reform.sscs.tyanotifications.service;
 import static java.util.Objects.isNull;
 import static java.util.Objects.nonNull;
 import static uk.gov.hmcts.reform.sscs.tyanotifications.domain.notify.NotificationEventType.ISSUE_FINAL_DECISION;
-import static uk.gov.hmcts.reform.sscs.util.SscsUtil.getMaskedEmail;
-import static uk.gov.hmcts.reform.sscs.util.SscsUtil.getMaskedPhone;
-import static uk.gov.hmcts.reform.sscs.util.SscsUtil.getMaskedPostcode;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -41,7 +38,7 @@ import uk.gov.service.notify.*;
 @Slf4j
 public class NotificationSender {
 
-    private static final String USING_TEST_GOV_NOTIFY_KEY_FOR = "Using test GovNotify key {} for {}";
+    private static final String USING_TEST_GOV_NOTIFY_KEY_FOR = "Using test GovNotify key {}";
     static final DateTimeFormatter DATE_TIME_FORMATTER = DateTimeFormatter.ofPattern("d MMM y HH:mm");
     static final ZoneId ZONE_ID_LONDON = ZoneId.of("Europe/London");
 
@@ -79,7 +76,7 @@ public class NotificationSender {
 
         if (notificationTestRecipients.getEmails().contains(emailAddress)
             || emailAddress.matches("test[\\d]+@hmcts.net")) {
-            log.info(USING_TEST_GOV_NOTIFY_KEY_FOR, testNotificationClient.getApiKey(), getMaskedEmail(emailAddress));
+            log.info(USING_TEST_GOV_NOTIFY_KEY_FOR, testNotificationClient.getApiKey());
             client = testNotificationClient;
         } else {
             client = notificationClient;
@@ -127,7 +124,7 @@ public class NotificationSender {
         NotificationClient client;
 
         if (notificationTestRecipients.getSms().contains(phoneNumber)) {
-            log.info(USING_TEST_GOV_NOTIFY_KEY_FOR, testNotificationClient.getApiKey(), getMaskedPhone(phoneNumber));
+            log.info(USING_TEST_GOV_NOTIFY_KEY_FOR, testNotificationClient.getApiKey());
             client = testNotificationClient;
         } else {
             client = notificationClient;
@@ -318,7 +315,7 @@ public class NotificationSender {
         NotificationClient client;
         if (notificationTestRecipients.getPostcodes().contains("*")
             || notificationTestRecipients.getPostcodes().contains(postcode)) {
-            log.info(USING_TEST_GOV_NOTIFY_KEY_FOR, testNotificationClient.getApiKey(), getMaskedPostcode(postcode));
+            log.info(USING_TEST_GOV_NOTIFY_KEY_FOR, testNotificationClient.getApiKey());
             client = testNotificationClient;
         } else {
             client = notificationClient;

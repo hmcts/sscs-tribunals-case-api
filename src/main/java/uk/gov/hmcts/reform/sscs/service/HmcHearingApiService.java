@@ -2,12 +2,9 @@ package uk.gov.hmcts.reform.sscs.service;
 
 import static java.util.Objects.isNull;
 import static java.util.Objects.nonNull;
-import static uk.gov.hmcts.reform.sscs.util.SscsUtil.getMaskedEmail;
-import static uk.gov.hmcts.reform.sscs.util.SscsUtil.getMaskedPhone;
-import static uk.gov.hmcts.reform.sscs.util.SscsUtil.getMaskedValue;
+import static uk.gov.hmcts.reform.sscs.util.SscsUtil.getRedactedValue;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -21,6 +18,7 @@ import uk.gov.hmcts.reform.sscs.model.single.hearing.HearingCancelRequestPayload
 import uk.gov.hmcts.reform.sscs.model.single.hearing.HearingGetResponse;
 import uk.gov.hmcts.reform.sscs.model.single.hearing.HearingRequestPayload;
 import uk.gov.hmcts.reform.sscs.model.single.hearing.HmcUpdateResponse;
+import uk.gov.hmcts.reform.sscs.util.SscsUtil;
 
 @Slf4j
 @RequiredArgsConstructor
@@ -58,7 +56,7 @@ public class HmcHearingApiService {
                 roleAssignmentUrl,
                 dataStoreUrl,
                 hearingPayload.getCaseDetails().getCaseId(),
-                getMaskedHearingPayload(hearingPayload));
+                getRedactedHearingPayload(hearingPayload));
         return hmcHearingApi.createHearingRequest(
                 getIdamTokens().getIdamOauth2Token(),
                 getIdamTokens().getServiceAuthorization(),
@@ -74,7 +72,7 @@ public class HmcHearingApiService {
                 roleAssignmentUrl,
                 dataStoreUrl,
                 hearingId,
-                getMaskedHearingPayload(hearingPayload));
+                getRedactedHearingPayload(hearingPayload));
         return hmcHearingApi.updateHearingRequest(
                 getIdamTokens().getIdamOauth2Token(),
                 getIdamTokens().getServiceAuthorization(),
@@ -118,33 +116,33 @@ public class HmcHearingApiService {
         return idamService.getIdamTokens();
     }
 
-    private String getMaskedHearingPayload(HearingRequestPayload hearingPayload) {
+    private String getRedactedHearingPayload(HearingRequestPayload hearingPayload) {
         HearingRequestPayload copyOfHearingRequestPayload = objectMapper.convertValue(hearingPayload, HearingRequestPayload.class);
 
         if (nonNull(copyOfHearingRequestPayload.getCaseDetails())) {
-            copyOfHearingRequestPayload.getCaseDetails().setHmctsInternalCaseName(getMaskedValue(copyOfHearingRequestPayload.getCaseDetails().getHmctsInternalCaseName()));
-            copyOfHearingRequestPayload.getCaseDetails().setPublicCaseName(getMaskedValue(copyOfHearingRequestPayload.getCaseDetails().getPublicCaseName()));
+            copyOfHearingRequestPayload.getCaseDetails().setHmctsInternalCaseName(getRedactedValue(copyOfHearingRequestPayload.getCaseDetails().getHmctsInternalCaseName()));
+            copyOfHearingRequestPayload.getCaseDetails().setPublicCaseName(getRedactedValue(copyOfHearingRequestPayload.getCaseDetails().getPublicCaseName()));
         }
 
         if (nonNull(copyOfHearingRequestPayload.getHearingDetails())) {
-            copyOfHearingRequestPayload.getHearingDetails().setListingComments(getMaskedValue(copyOfHearingRequestPayload.getHearingDetails().getListingComments()));
+            copyOfHearingRequestPayload.getHearingDetails().setListingComments(getRedactedValue(copyOfHearingRequestPayload.getHearingDetails().getListingComments()));
         }
 
         if (nonNull(copyOfHearingRequestPayload.getPartiesDetails())) {
             copyOfHearingRequestPayload.getPartiesDetails().forEach(party -> {
                 if (nonNull(party.getIndividualDetails())) {
-                    party.getIndividualDetails().setFirstName(getMaskedValue(party.getIndividualDetails().getFirstName()));
-                    party.getIndividualDetails().setLastName(getMaskedValue(party.getIndividualDetails().getLastName()));
+                    party.getIndividualDetails().setFirstName(getRedactedValue(party.getIndividualDetails().getFirstName()));
+                    party.getIndividualDetails().setLastName(getRedactedValue(party.getIndividualDetails().getLastName()));
                     party.getIndividualDetails().setHearingChannelEmail(
                             nonNull(party.getIndividualDetails().getHearingChannelEmail())
                                     ? party.getIndividualDetails().getHearingChannelEmail().stream()
-                                    .map(email -> getMaskedEmail(email))
-                                    .collect(Collectors.toList()) : null);
+                                    .map(SscsUtil::getRedactedValue)
+                                .toList() : null);
                     party.getIndividualDetails().setHearingChannelPhone(
                             nonNull(party.getIndividualDetails().getHearingChannelPhone())
                                     ? party.getIndividualDetails().getHearingChannelPhone().stream()
-                                    .map(phone -> getMaskedPhone(phone))
-                                    .collect(Collectors.toList()) : null);
+                                    .map(SscsUtil::getRedactedValue)
+                                .toList() : null);
                 }
             });
         }

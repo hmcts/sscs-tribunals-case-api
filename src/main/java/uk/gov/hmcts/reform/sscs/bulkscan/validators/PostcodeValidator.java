@@ -5,7 +5,6 @@ import static java.util.Objects.nonNull;
 import static java.util.stream.Collectors.toList;
 import static org.apache.commons.lang3.StringUtils.contains;
 import static org.apache.commons.lang3.StringUtils.split;
-import static uk.gov.hmcts.reform.sscs.util.SscsUtil.getMaskedPostcode;
 
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
@@ -57,7 +56,7 @@ public class PostcodeValidator {
             return true;
         }
         if (testPostcodes.contains(postcode)) {
-            log.info("PostcodeValidator received a test postcode {}", getMaskedPostcode(postcode));
+            log.info("PostcodeValidator received a test postcode");
             return true;
         }
         HttpHeaders headers = new HttpHeaders();
@@ -73,18 +72,18 @@ public class PostcodeValidator {
                     byte[].class,
                     postcode
                 );
-            logIfNotValidPostCode(postcode, response.getStatusCode().value());
+            logIfNotValidPostCode(response.getStatusCode().value());
             return response.getStatusCode().is2xxSuccessful() && nonNull(response.getBody()) && contains(new String(response.getBody()), POSTCODE_RESULT);
 
         } catch (RestClientResponseException e) {
-            logIfNotValidPostCode(postcode, e.getStatusCode().value());
+            logIfNotValidPostCode(e.getStatusCode().value());
             return false;
         }
     }
 
-    private void logIfNotValidPostCode(String postCode, int statusCode) {
+    private void logIfNotValidPostCode(int statusCode) {
         if (statusCode != 200) {
-            log.info("Post code search returned statusCode {} for postcode {}", statusCode, getMaskedPostcode(postCode));
+            log.info("Post code search returned statusCode {}", statusCode);
         }
     }
 

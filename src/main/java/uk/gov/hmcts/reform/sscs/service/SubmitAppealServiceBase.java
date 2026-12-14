@@ -155,10 +155,6 @@ public abstract class SubmitAppealServiceBase {
                 .toList();
     }
 
-    protected String maskNino(String nino) {
-        return "XXXX" + (nino == null ? "" : nino.substring(4));
-    }
-
     protected EventType findEventType(SscsCaseData caseData, boolean saveAndReturnCase) {
         Appeal appeal = caseData.getAppeal();
         MrnDetails mrnDetails = appeal.getMrnDetails();
@@ -166,12 +162,12 @@ public abstract class SubmitAppealServiceBase {
             LocalDate mrnDate = LocalDate.parse(mrnDetails.getMrnDate());
             boolean moveToNoneCompliant = mrnDate.plusMonths(13L).isBefore(LocalDate.now());
 
-            return handleMoveToNonCompliant(caseData, saveAndReturnCase, moveToNoneCompliant);
+            return handleMoveToNonCompliant(saveAndReturnCase, moveToNoneCompliant);
         } else {
             Identity identity = appeal.getAppellant().getIdentity();
-            log.info("Moving case for {} {} to incomplete due to MRN Details {} present and MRN Date {} present",
-                    caseData.isIbcCase() ? "Ibca Reference" : "NINO",
-                    caseData.isIbcCase() ? identity.getIbcaReference() : maskNino(identity.getNino()),
+            log.info("Moving case{} {}to incomplete due to MRN Details {} present and MRN Date {} present",
+                    caseData.isIbcCase() ? " for Ibca Reference" : "",
+                    caseData.isIbcCase() ? identity.getIbcaReference() + " " : "",
                     (mrnDetails != null ? "" : "not"),
                     (mrnDetails != null && mrnDetails.getMrnDate() != null ? "" : "not"));
             return saveAndReturnCase ? DRAFT_TO_INCOMPLETE_APPLICATION : INCOMPLETE_APPLICATION_RECEIVED;
@@ -187,10 +183,10 @@ public abstract class SubmitAppealServiceBase {
         if (!caseData.isIbcCase()) {
             matchedByNinoCases = getMatchedCases(nino, idamTokens);
             if (!matchedByNinoCases.isEmpty()) {
-                log.info("Found " + matchedByNinoCases.size() + " matching cases for Nino "
-                        + maskNino(nino) + " before filtering non exact matches");
+                log.info("Found " + matchedByNinoCases.size() + " matching cases for Nino before filtering non exact matches. Idam user id is: {}",
+                    idamTokens.getUserId());
             } else {
-                log.info("No matching cases for Nino {}", maskNino(nino));
+                log.info("No matching cases for Nino. Idam user id is: {}", idamTokens.getUserId());
             }
             caseDetails = matchedByNinoCases.stream().filter(createNinoAndBenefitTypeAndMrnDatePredicate(caseData)).findFirst().orElse(null);
         } else {
@@ -223,18 +219,18 @@ public abstract class SubmitAppealServiceBase {
     }
 
     @NotNull
-    private EventType handleMoveToNonCompliant(SscsCaseData caseData, boolean saveAndReturnCase, boolean moveToNoneCompliant) {
+    private EventType handleMoveToNonCompliant(boolean saveAndReturnCase, boolean moveToNoneCompliant) {
         if (moveToNoneCompliant) {
-            log.info("Moving case for NINO {} to non-compliant as MRN Date is older than 13 months", maskNino(caseData.getAppeal().getAppellant().getIdentity().getNino()));
+            log.info("Moving case to non-compliant as MRN Date is older than 13 months");
             return saveAndReturnCase ? DRAFT_TO_NON_COMPLIANT : NON_COMPLIANT;
         } else {
-            log.info("Valid appeal to be created for case with NINO {}", maskNino(caseData.getAppeal().getAppellant().getIdentity().getNino()));
+            log.info("Valid appeal to be created");
             return saveAndReturnCase ? DRAFT_TO_VALID_APPEAL_CREATED : VALID_APPEAL_CREATED;
         }
     }
 
     protected List<SscsCaseDetails> getMatchedCases(String nino, IdamTokens idamTokens) {
-        log.info("Find matching cases for Nino " + maskNino(nino));
+        log.info("Find matching cases for using Nino. User Id is: {}", idamTokens.getUserId());
         return isValidNino(nino) ? ccdService.findCaseBy("data.appeal.appellant.identity.nino", nino, idamTokens) : emptyList();
     }
 
@@ -283,8 +279,7 @@ public abstract class SubmitAppealServiceBase {
 
     protected void logError(SyaCaseWrapper appeal, IdamTokens idamTokens) {
         if (nonNull(appeal.getAppellant().getNino())) {
-            log.error("The case data has been altered outside of this transaction for case with nino {} and idam id {}",
-                    maskNino(appeal.getAppellant().getNino()),
+            log.error("The case data has been altered outside of this transaction for case with idam id {}",
                     idamTokens.getUserId());
         } else {
             log.error("The case data has been altered outside of this transaction for idam id {}",
@@ -323,7 +318,7 @@ public abstract class SubmitAppealServiceBase {
         log.info("{} - setting venue name to {}",
             isIbc
                 ? sscsCaseData.getAppeal().getAppellant().getIdentity().getIbcaReference()
-                : maskNino(sscsCaseData.getAppeal().getAppellant().getIdentity().getNino()),
+                : appeal.getCcdCaseId(),
             sscsCaseData.getProcessingVenue());
 
         return sscsCaseData;

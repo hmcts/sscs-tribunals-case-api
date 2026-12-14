@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
-import static uk.gov.hmcts.reform.sscs.util.SscsUtil.getMaskedPostcode;
 
 import ch.qos.logback.classic.Level;
 import org.junit.jupiter.api.BeforeEach;
@@ -24,7 +23,7 @@ import org.springframework.web.client.RestTemplate;
 import uk.gov.hmcts.reform.sscs.util.LogCaptureExtension;
 
 @ExtendWith(MockitoExtension.class)
-public class PostcodeValidatorTest {
+class PostcodeValidatorTest {
     private static final String URL = "https://api.postcodes.io/postcodes/{postcode}/validate";
     private static final String TEST_POSTCODES = "TS2 2ST, TS1 1ST";
 
@@ -39,7 +38,7 @@ public class PostcodeValidatorTest {
     private PostcodeValidator postcodeValidator;
 
     @BeforeEach
-    public void setup() {
+    void setup() {
         postcodeValidator = new PostcodeValidator(URL, true, TEST_POSTCODES, restTemplate);
     }
 
@@ -114,28 +113,26 @@ public class PostcodeValidatorTest {
     }
 
     @Test
-    void shouldMaskPostcodeInLogsWhenTestPostcodeReceived() {
+    void shouldNotLogPostcodeWhenTestPostcodeReceived() {
         postcodeValidator.isValid("TS1 1ST");
 
         logCapture
-                .assertLogContains(getMaskedPostcode("TS1 1ST"), Level.INFO)
-                .assertLogDoesNotContain("TS1 1ST", Level.INFO);
+                .assertLogContainsExactly("PostcodeValidator received a test postcode", Level.INFO);
     }
 
     @Test
-    void shouldMaskPostcodeInLogsWhenNon200ResponseReceived() {
+    void shouldLogStatusCodeWithoutPostcodeWhenNon200ResponseReceived() {
         setupRestTemplateResponse();
         when(responseEntity.getStatusCode()).thenReturn(HttpStatus.NOT_FOUND);
 
         postcodeValidator.isValid("80202");
 
         logCapture
-                .assertLogContains(getMaskedPostcode("80202"), Level.INFO)
-                .assertLogDoesNotContain("80202", Level.INFO);
+                .assertLogContainsExactly("Post code search returned statusCode 404", Level.INFO);
     }
 
     @Test
-    void shouldMaskPostcodeInLogsWhenRestClientResponseExceptionThrown() {
+    void shouldLogStatusCodeWithoutPostcodeWhenRestClientResponseExceptionThrown() {
         when(restTemplate
             .exchange(
                 any(String.class),
@@ -149,7 +146,6 @@ public class PostcodeValidatorTest {
         postcodeValidator.isValid("70002");
 
         logCapture
-                .assertLogContains(getMaskedPostcode("70002"), Level.INFO)
-                .assertLogDoesNotContain("70002", Level.INFO);
+                .assertLogContainsExactly("Post code search returned statusCode 404", Level.INFO);
     }
 }

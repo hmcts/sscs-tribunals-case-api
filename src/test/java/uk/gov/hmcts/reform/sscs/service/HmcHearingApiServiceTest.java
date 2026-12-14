@@ -4,14 +4,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.lenient;
-import static uk.gov.hmcts.reform.sscs.util.SscsUtil.MASKED_STRING_VALUE;
-import static uk.gov.hmcts.reform.sscs.util.SscsUtil.getMaskedEmail;
 
 import ch.qos.logback.classic.Level;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.ArrayList;
 import java.util.List;
-import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -36,7 +33,6 @@ import uk.gov.hmcts.reform.sscs.model.single.hearing.PartyDetails;
 import uk.gov.hmcts.reform.sscs.model.single.hearing.RequestDetails;
 import uk.gov.hmcts.reform.sscs.util.LogCaptureExtension;
 
-@Slf4j
 @ExtendWith(MockitoExtension.class)
 class HmcHearingApiServiceTest {
 
@@ -46,6 +42,7 @@ class HmcHearingApiServiceTest {
     private static final long CASE_ID = 1625080769409918L;
     private static final String HEARING_ID = "12345";
     private static final long HEARING_REQUEST_ID = 12345;
+    private static final String REDACTED = "REDACTED";
 
     @Mock
     private HmcHearingApi hmcHearingApi;
@@ -183,9 +180,9 @@ class HmcHearingApiServiceTest {
                 .isEqualTo(response);
     }
 
-    @DisplayName("getMaskedHearingPayload should mask sensitive fields in string output")
+    @DisplayName("getRedactedHearingPayload should redact sensitive fields in string output")
     @Test
-    void testGetMaskedHearingPayloadMasksCaseNames() throws Exception {
+    void testGetHearingPayloadRedactCaseNames() {
         IndividualDetails individualDetails = IndividualDetails.builder()
                 .firstName("Paddington")
                 .lastName("Bear")
@@ -211,12 +208,12 @@ class HmcHearingApiServiceTest {
         hmcHearingsService.sendCreateHearingRequest(payload);
 
         logCapture
-                .assertLogContains("hmctsInternalCaseName=" + MASKED_STRING_VALUE, Level.INFO)
-                .assertLogContains("publicCaseName=" + MASKED_STRING_VALUE, Level.INFO)
-                .assertLogContains("firstName=" + MASKED_STRING_VALUE, Level.INFO)
-                .assertLogContains("lastName=" + MASKED_STRING_VALUE, Level.INFO)
-                .assertLogContains("listingComments=" + MASKED_STRING_VALUE, Level.INFO)
-                .assertLogContains("hearingChannelEmail=[" + getMaskedEmail("paddington.bear@example.com"), Level.INFO)
+                .assertLogContains("hmctsInternalCaseName=" + REDACTED, Level.INFO)
+                .assertLogContains("publicCaseName=" + REDACTED, Level.INFO)
+                .assertLogContains("firstName=" + REDACTED, Level.INFO)
+                .assertLogContains("lastName=" + REDACTED, Level.INFO)
+                .assertLogContains("listingComments=" + REDACTED, Level.INFO)
+                .assertLogContains("hearingChannelEmail=[" + REDACTED, Level.INFO)
 
                 .assertLogDoesNotContain("HMCTS Internal Name", Level.INFO)
                 .assertLogDoesNotContain("Public Case Name", Level.INFO)
@@ -226,9 +223,9 @@ class HmcHearingApiServiceTest {
                 .assertLogDoesNotContain("paddington.bear@example.com", Level.INFO);
     }
 
-    @DisplayName("getMaskedHearingPayload should handle null party individual details")
+    @DisplayName("getRedactedHearingPayload should handle null party individual details")
     @Test
-    void testGetMaskedHearingPayloadWithNullIndividualDetails() throws Exception {
+    void testGetRedactedHearingPayloadWithNullIndividualDetails() {
         PartyDetails partyDetails = PartyDetails.builder()
                .individualDetails(null)
                .build();
