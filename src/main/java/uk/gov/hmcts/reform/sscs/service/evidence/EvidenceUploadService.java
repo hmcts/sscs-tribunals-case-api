@@ -313,6 +313,7 @@ public class EvidenceUploadService {
 
         sscsCaseData.setDraftSscsDocument(emptyList());
         sscsCaseData.setEvidenceHandled("No");
+        log.info("Gemma - Evidence Upload Service line 315");
     }
 
     private String getFilenameForTheNextUploadEvidence(SscsCaseData caseData, Long ccdCaseId,
@@ -485,6 +486,7 @@ public class EvidenceUploadService {
         } else {
             updateCaseDataWithNewPdfUpload(sscsCaseData, ldt, draftSscsDocument, idamEmail);
         }
+        log.info("Gemma - Evidence Upload Service line 488");
         setHasUnprocessedAudioVideoEvidenceFlag(sscsCaseData);
     }
 
