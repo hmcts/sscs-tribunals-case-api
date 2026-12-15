@@ -1143,14 +1143,15 @@ public class EvidenceUploadServiceTest {
         return sscsCaseData.getDraftSscsDocument().isEmpty() && sscsCaseData.getEvidenceHandled().equals("No");
     }
 
-    private boolean doesHaveEmptyDraftSscsDocumentsAndEvidenceHandledFlagIsNotSet(SscsCaseData sscsCaseData) {
-        return sscsCaseData.getDraftSscsDocument().isEmpty() && sscsCaseData.getEvidenceHandled() == null;
-    }
-
     private boolean doesHaveEmptyDraftSscsDocumentsAndEvidenceHandledFlagEqualToNo(SscsCaseData sscsCaseData, YesNo hasUnprocessedAudioVideoEvidence) {
         return sscsCaseData.getDraftSscsDocument().isEmpty() && sscsCaseData.getEvidenceHandled().equals("No")
                 && sscsCaseData.getHasUnprocessedAudioVideoEvidence().equals(hasUnprocessedAudioVideoEvidence);
     }
+
+    private boolean doesHaveEmptyDraftSscsDocumentsAndEvidenceHandledFlagIsNotSet(SscsCaseData sscsCaseData) {
+        return sscsCaseData.getDraftSscsDocument().isEmpty() && sscsCaseData.getEvidenceHandled() == null;
+    }
+
 
     private SscsCaseData interlocReviewStateSetToReviewByTcw() {
         return argThat(argument -> argument.getInterlocReviewState().equals(InterlocReviewState.REVIEW_BY_TCW));
