@@ -115,7 +115,6 @@ public class CcdPdfService {
             caseData.setScannedDocuments(ListUtils.union(emptyIfNull(caseData.getScannedDocuments()),
                     buildScannedDocListFromSscsDoc(pdfDocuments)));
             caseData.setEvidenceHandled(NO.getValue());
-            log.info("Gemma - Ccd Pdf Service line 117");
         } else {
             caseData.setSscsDocument(ListUtils.union(emptyIfNull(caseData.getSscsDocument()),
                     emptyIfNull(pdfDocuments)));

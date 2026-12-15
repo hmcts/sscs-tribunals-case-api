@@ -308,16 +308,16 @@ public class EvidenceUploadService {
 
         String filename = getFilenameForTheNextUploadEvidence(sscsCaseData, ccdCaseId, storePdfContext, idamEmail);
 
-        boolean isAudioVideoEvidence = appendEvidenceUploadsToStatementAndStoreIt(sscsCaseData, storePdfContext,
-                filename, idamEmail);
+        List<SscsDocument> audioVideoMedia =
+                pullAudioVideoFilesFromDraft(storePdfContext.getDocument().getData().getDraftSscsDocument());
+
+        appendEvidenceUploadsToStatementAndStoreIt(sscsCaseData, storePdfContext, filename, idamEmail, audioVideoMedia);
 
         sscsCaseData.setDraftSscsDocument(emptyList());
 
-        if (!isAudioVideoEvidence) {
+        if (audioVideoMedia.isEmpty()) {
             sscsCaseData.setEvidenceHandled("No");
         }
-
-        setHasUnprocessedAudioVideoEvidenceFlag(sscsCaseData);
     }
 
     private String getFilenameForTheNextUploadEvidence(SscsCaseData caseData, Long ccdCaseId,
@@ -328,15 +328,14 @@ public class EvidenceUploadService {
         return String.format("%s upload %s - %s.pdf", appellantOrRepsFileNamePrefix, uploadCounter, ccdCaseId);
     }
 
-    private boolean appendEvidenceUploadsToStatementAndStoreIt(SscsCaseData sscsCaseData,
+    private void appendEvidenceUploadsToStatementAndStoreIt(SscsCaseData sscsCaseData,
                                                             MyaEventActionContext storePdfContext,
                                                             String filename,
-                                                            String idamEmail) {
+                                                            String idamEmail,
+                                                            List<SscsDocument> audioVideoMedia) {
         removeStatementDocFromDocumentTab(sscsCaseData, storePdfContext.getDocument().getData().getSscsDocument());
-        List<SscsDocument> audioVideoMedia = pullAudioVideoFilesFromDraft(storePdfContext.getDocument().getData().getDraftSscsDocument());
-        boolean isAudioVideoEvidence = !audioVideoMedia.isEmpty();
 
-        if (isAudioVideoEvidence) {
+        if (!audioVideoMedia.isEmpty()) {
             sscsCaseData.setInterlocReferralReason(InterlocReferralReason.REVIEW_AUDIO_VIDEO_EVIDENCE);
             if (!REVIEW_BY_JUDGE.equals(sscsCaseData.getInterlocReviewState())) {
                 sscsCaseData.setInterlocReviewState(InterlocReviewState.REVIEW_BY_TCW);
@@ -349,7 +348,6 @@ public class EvidenceUploadService {
                 sscsCaseData.getCcdCaseId());
         SscsDocument combinedPdfEvidence = pdfStoreService.store(combinedContent, filename, "Other evidence").get(0);
         buildUploadedDocumentByGivenSscsDoc(sscsCaseData, combinedPdfEvidence, audioVideoMedia, idamEmail);
-        return isAudioVideoEvidence;
     }
 
     private ByteArrayResource getContentFromTheStatement(MyaEventActionContext storePdfContext) {
@@ -492,7 +490,6 @@ public class EvidenceUploadService {
         } else {
             updateCaseDataWithNewPdfUpload(sscsCaseData, ldt, draftSscsDocument, idamEmail);
         }
-        log.info("Gemma - Evidence Upload Service line 488");
         setHasUnprocessedAudioVideoEvidenceFlag(sscsCaseData);
     }
 

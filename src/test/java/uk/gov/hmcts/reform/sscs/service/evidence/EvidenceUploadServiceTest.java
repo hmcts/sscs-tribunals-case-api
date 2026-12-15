@@ -425,7 +425,7 @@ public class EvidenceUploadServiceTest {
 
         SscsCaseData sscsCaseData = sscsCaseDetails.getData();
         assertTrue(hasAudioVideoDocumentAndSscsDocuments(sscsCaseData, avFileName, "http://dm-store/112")
-                && doesHaveEmptyDraftSscsDocumentsAndEvidenceHandledFlagIsNotSet(sscsCaseData)
+                && doesHaveEmptyDraftSscsDocumentsAndEvidenceHandledFlagIsNotChanged(sscsCaseData)
                 && sscsCaseData.getInterlocReviewState().equals(expectedInterlocReviewState)
                 && sscsCaseData.getInterlocReferralReason().equals(InterlocReferralReason.REVIEW_AUDIO_VIDEO_EVIDENCE)
                 && sscsCaseData.getHasUnprocessedAudioVideoEvidence().equals(YesNo.YES));
@@ -1148,10 +1148,9 @@ public class EvidenceUploadServiceTest {
                 && sscsCaseData.getHasUnprocessedAudioVideoEvidence().equals(hasUnprocessedAudioVideoEvidence);
     }
 
-    private boolean doesHaveEmptyDraftSscsDocumentsAndEvidenceHandledFlagIsNotSet(SscsCaseData sscsCaseData) {
+    private boolean doesHaveEmptyDraftSscsDocumentsAndEvidenceHandledFlagIsNotChanged(SscsCaseData sscsCaseData) {
         return sscsCaseData.getDraftSscsDocument().isEmpty() && sscsCaseData.getEvidenceHandled() == null;
     }
-
 
     private SscsCaseData interlocReviewStateSetToReviewByTcw() {
         return argThat(argument -> argument.getInterlocReviewState().equals(InterlocReviewState.REVIEW_BY_TCW));
