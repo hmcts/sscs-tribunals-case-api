@@ -425,7 +425,7 @@ public class EvidenceUploadServiceTest {
 
         SscsCaseData sscsCaseData = sscsCaseDetails.getData();
         assertTrue(hasAudioVideoDocumentAndSscsDocuments(sscsCaseData, avFileName, "http://dm-store/112")
-                && doesHaveEmptyDraftSscsDocumentsAndEvidenceHandledFlagEqualToNo(sscsCaseData)
+                && doesHaveEmptyDraftSscsDocumentsAndEvidenceHandledFlagIsNotSet(sscsCaseData)
                 && sscsCaseData.getInterlocReviewState().equals(expectedInterlocReviewState)
                 && sscsCaseData.getInterlocReferralReason().equals(InterlocReferralReason.REVIEW_AUDIO_VIDEO_EVIDENCE)
                 && sscsCaseData.getHasUnprocessedAudioVideoEvidence().equals(YesNo.YES));
@@ -1141,6 +1141,10 @@ public class EvidenceUploadServiceTest {
 
     private boolean doesHaveEmptyDraftSscsDocumentsAndEvidenceHandledFlagEqualToNo(SscsCaseData sscsCaseData) {
         return sscsCaseData.getDraftSscsDocument().isEmpty() && sscsCaseData.getEvidenceHandled().equals("No");
+    }
+
+    private boolean doesHaveEmptyDraftSscsDocumentsAndEvidenceHandledFlagIsNotSet(SscsCaseData sscsCaseData) {
+        return sscsCaseData.getDraftSscsDocument().isEmpty() && sscsCaseData.getEvidenceHandled() == null;
     }
 
     private boolean doesHaveEmptyDraftSscsDocumentsAndEvidenceHandledFlagEqualToNo(SscsCaseData sscsCaseData, YesNo hasUnprocessedAudioVideoEvidence) {

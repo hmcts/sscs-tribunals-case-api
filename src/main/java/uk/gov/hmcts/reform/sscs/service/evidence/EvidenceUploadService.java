@@ -308,18 +308,16 @@ public class EvidenceUploadService {
 
         String filename = getFilenameForTheNextUploadEvidence(sscsCaseData, ccdCaseId, storePdfContext, idamEmail);
 
-        appendEvidenceUploadsToStatementAndStoreIt(sscsCaseData, storePdfContext,
+        boolean isAudioVideoEvidence = appendEvidenceUploadsToStatementAndStoreIt(sscsCaseData, storePdfContext,
                 filename, idamEmail);
 
         sscsCaseData.setDraftSscsDocument(emptyList());
 
-        if(nonNull(sscsCaseData.getScannedDocuments()) && !sscsCaseData.getScannedDocuments().isEmpty()) {
+        if (!isAudioVideoEvidence) {
             sscsCaseData.setEvidenceHandled("No");
-            log.info("Gemma - Evidence Upload Service line 317");
         }
 
         setHasUnprocessedAudioVideoEvidenceFlag(sscsCaseData);
-        log.info("Gemma - Evidence Upload Service line 320");
     }
 
     private String getFilenameForTheNextUploadEvidence(SscsCaseData caseData, Long ccdCaseId,
@@ -330,14 +328,15 @@ public class EvidenceUploadService {
         return String.format("%s upload %s - %s.pdf", appellantOrRepsFileNamePrefix, uploadCounter, ccdCaseId);
     }
 
-    private void appendEvidenceUploadsToStatementAndStoreIt(SscsCaseData sscsCaseData,
+    private boolean appendEvidenceUploadsToStatementAndStoreIt(SscsCaseData sscsCaseData,
                                                             MyaEventActionContext storePdfContext,
                                                             String filename,
                                                             String idamEmail) {
         removeStatementDocFromDocumentTab(sscsCaseData, storePdfContext.getDocument().getData().getSscsDocument());
         List<SscsDocument> audioVideoMedia = pullAudioVideoFilesFromDraft(storePdfContext.getDocument().getData().getDraftSscsDocument());
+        boolean isAudioVideoEvidence = !audioVideoMedia.isEmpty();
 
-        if (audioVideoMedia.size() > 0) {
+        if (isAudioVideoEvidence) {
             sscsCaseData.setInterlocReferralReason(InterlocReferralReason.REVIEW_AUDIO_VIDEO_EVIDENCE);
             if (!REVIEW_BY_JUDGE.equals(sscsCaseData.getInterlocReviewState())) {
                 sscsCaseData.setInterlocReviewState(InterlocReviewState.REVIEW_BY_TCW);
@@ -350,6 +349,7 @@ public class EvidenceUploadService {
                 sscsCaseData.getCcdCaseId());
         SscsDocument combinedPdfEvidence = pdfStoreService.store(combinedContent, filename, "Other evidence").get(0);
         buildUploadedDocumentByGivenSscsDoc(sscsCaseData, combinedPdfEvidence, audioVideoMedia, idamEmail);
+        return isAudioVideoEvidence;
     }
 
     private ByteArrayResource getContentFromTheStatement(MyaEventActionContext storePdfContext) {
