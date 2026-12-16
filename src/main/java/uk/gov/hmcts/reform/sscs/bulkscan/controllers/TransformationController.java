@@ -2,7 +2,7 @@ package uk.gov.hmcts.reform.sscs.bulkscan.controllers;
 
 import static org.slf4j.LoggerFactory.getLogger;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
