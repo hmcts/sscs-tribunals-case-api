@@ -1,6 +1,6 @@
 package uk.gov.hmcts.reform.sscs.tyanotifications.service.docmosis;
 
-import static org.junit.Assert.assertNotNull;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
@@ -13,16 +13,13 @@ import static uk.gov.hmcts.reform.sscs.ccd.domain.EventType.UPDATE_OTHER_PARTY_D
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.pdfbox.io.IOUtils;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.test.context.junit4.SpringRunner;
 import uk.gov.hmcts.reform.sscs.ccd.domain.Address;
 import uk.gov.hmcts.reform.sscs.ccd.domain.Appeal;
 import uk.gov.hmcts.reform.sscs.ccd.domain.AppealReasons;
@@ -56,12 +53,10 @@ import uk.gov.hmcts.reform.sscs.tyanotifications.factory.CcdNotificationWrapper;
 import uk.gov.hmcts.reform.sscs.tyanotifications.factory.NotificationWrapper;
 
 
-@RunWith(SpringRunner.class)
 @SpringBootTest
 @ActiveProfiles("integration")
 @AutoConfigureMockMvc
-@Slf4j
-public class PdfLetterServiceIt {
+class PdfLetterServiceIt {
     private static final String CASE_ID = "1000001";
     private static final String DATE = "2018-01-01T14:01:18.243";
     private static final String YES = "Yes";
@@ -80,7 +75,7 @@ public class PdfLetterServiceIt {
     private EvidenceProperties evidenceProperties;
 
     @Test
-    public void canGenerateACoversheetOnAppealReceived() throws IOException {
+    void canGenerateACoversheetOnAppealReceived() throws IOException {
         byte[] pdfbytes = IOUtils.toByteArray(getClass().getClassLoader().getResourceAsStream(
                 "pdf/direction-notice-coversheet-sample.pdf"));
         when(docmosisPdfService.createPdf(any(Object.class), anyString())).thenReturn(pdfbytes);
@@ -93,7 +88,7 @@ public class PdfLetterServiceIt {
         NotificationWrapper wrapper = new CcdNotificationWrapper(dataWrapper);
         byte[] bytes = pdfLetterService.buildCoversheet(wrapper, new SubscriptionWithType(EMPTY_SUBSCRIPTION,
             SubscriptionType.APPELLANT, sscsCaseData.getAppeal().getAppellant(), sscsCaseData.getAppeal().getAppellant()));
-        assertNotNull(bytes);
+        assertThat(bytes).isNotNull();
         PdfCoverSheet pdfCoverSheet = new PdfCoverSheet(
                 wrapper.getCaseId(),
                 wrapper.getNewSscsCaseData().getAppeal().getAppellant().getName().getFullNameNoTitle(),
@@ -114,7 +109,7 @@ public class PdfLetterServiceIt {
     }
 
     @Test
-    public void canGenerateACoversheetOnUpdateOtherPartyData() throws IOException {
+    void canGenerateACoversheetOnUpdateOtherPartyData() throws IOException {
         byte[] pdfbytes = IOUtils.toByteArray(getClass().getClassLoader().getResourceAsStream(
                 "pdf/direction-notice-coversheet-sample.pdf"));
         when(docmosisPdfService.createPdf(any(Object.class), anyString())).thenReturn(pdfbytes);
@@ -126,17 +121,17 @@ public class PdfLetterServiceIt {
                 .build();
         NotificationWrapper wrapper = new CcdNotificationWrapper(dataWrapper);
         byte[] bytes = pdfLetterService.buildCoversheet(wrapper, new SubscriptionWithType(EMPTY_SUBSCRIPTION,
-            SubscriptionType.OTHER_PARTY, sscsCaseData.getOtherParties().get(0).getValue(),
-            sscsCaseData.getOtherParties().get(0).getValue(), "1"));
-        assertNotNull(bytes);
+            SubscriptionType.OTHER_PARTY, sscsCaseData.getOtherParties().getFirst().getValue(),
+            sscsCaseData.getOtherParties().getFirst().getValue(), "1"));
+        assertThat(bytes).isNotNull();
         PdfCoverSheet pdfCoverSheet = new PdfCoverSheet(
                 wrapper.getCaseId(),
-                wrapper.getNewSscsCaseData().getOtherParties().get(0).getValue().getName().getFullNameNoTitle(),
-                wrapper.getNewSscsCaseData().getOtherParties().get(0).getValue().getAddress().getLine1(),
-                wrapper.getNewSscsCaseData().getOtherParties().get(0).getValue().getAddress().getLine2(),
-                wrapper.getNewSscsCaseData().getOtherParties().get(0).getValue().getAddress().getTown(),
-                wrapper.getNewSscsCaseData().getOtherParties().get(0).getValue().getAddress().getCounty(),
-                wrapper.getNewSscsCaseData().getOtherParties().get(0).getValue().getAddress().getPostcode(),
+                wrapper.getNewSscsCaseData().getOtherParties().getFirst().getValue().getName().getFullNameNoTitle(),
+                wrapper.getNewSscsCaseData().getOtherParties().getFirst().getValue().getAddress().getLine1(),
+                wrapper.getNewSscsCaseData().getOtherParties().getFirst().getValue().getAddress().getLine2(),
+                wrapper.getNewSscsCaseData().getOtherParties().getFirst().getValue().getAddress().getTown(),
+                wrapper.getNewSscsCaseData().getOtherParties().getFirst().getValue().getAddress().getCounty(),
+                wrapper.getNewSscsCaseData().getOtherParties().getFirst().getValue().getAddress().getPostcode(),
                 evidenceProperties.getAddress().getLine2(),
                 evidenceProperties.getAddress().getLine3(),
                 evidenceProperties.getAddress().getTown(),
@@ -149,7 +144,7 @@ public class PdfLetterServiceIt {
     }
 
     @Test
-    public void willNotGenerateACoversheetOnAppealDormant() {
+    void willNotGenerateACoversheetOnAppealDormant() {
 
         SscsCaseData sscsCaseData = getSscsCaseData();
         NotificationSscsCaseDataWrapper dataWrapper = NotificationSscsCaseDataWrapper.builder()

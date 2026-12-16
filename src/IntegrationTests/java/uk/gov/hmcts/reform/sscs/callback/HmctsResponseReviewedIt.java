@@ -1,6 +1,6 @@
 package uk.gov.hmcts.reform.sscs.callback;
 
-import static org.junit.Assert.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
@@ -14,12 +14,10 @@ import static uk.gov.hmcts.reform.sscs.helper.IntegrationTestHelper.getRequestWi
 
 import java.io.IOException;
 import java.time.LocalDate;
-import java.util.Collections;
-import java.util.function.Consumer;
-import org.junit.Before;
-import org.junit.Test;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpStatus;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -35,7 +33,7 @@ import uk.gov.hmcts.reform.sscs.service.HearingsService;
 
 @SpringBootTest
 @AutoConfigureMockMvc
-public class HmctsResponseReviewedIt extends AbstractEventIt {
+class HmctsResponseReviewedIt extends AbstractEventIt {
 
     @MockitoBean
     private UpdateCcdCaseService updateCcdCaseService;
@@ -46,8 +44,8 @@ public class HmctsResponseReviewedIt extends AbstractEventIt {
     @MockitoBean
     private HearingsService hearingsService;
 
-    @Before
-    public void setup() throws IOException {
+    @BeforeEach
+    void setup() throws IOException {
         CcdCallbackController controller = new CcdCallbackController(authorisationService, deserializer, dispatcher);
         this.mockMvc = MockMvcBuilders.standaloneSetup(controller).build();
         mapper.findAndRegisterModules();
@@ -56,7 +54,7 @@ public class HmctsResponseReviewedIt extends AbstractEventIt {
     }
 
     @Test
-    public void callAboutToStartHandler_willPopulateDropdowns() throws Exception {
+    void callAboutToStartHandler_willPopulateDropdowns() throws Exception {
         MockHttpServletResponse response = getResponse(getRequestWithAuthHeader(json, "/ccdAboutToStart"));
 
         assertHttpStatus(response, HttpStatus.OK);
@@ -65,30 +63,30 @@ public class HmctsResponseReviewedIt extends AbstractEventIt {
 
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(Collections.EMPTY_SET, result.getErrors());
-        assertEquals(11, result.getData().getDwpPresentingOffice().getListItems().size());
-        assertEquals(listItem, result.getData().getDwpPresentingOffice().getValue());
-        assertEquals(11, result.getData().getDwpOriginatingOffice().getListItems().size());
-        assertEquals(listItem, result.getData().getDwpOriginatingOffice().getValue());
+        assertThat(result.getErrors()).isEmpty();
+        assertThat(result.getData().getDwpPresentingOffice().getListItems()).hasSize(11);
+        assertThat(result.getData().getDwpPresentingOffice().getValue()).isEqualTo(listItem);
+        assertThat(result.getData().getDwpOriginatingOffice().getListItems()).hasSize(11);
+        assertThat(result.getData().getDwpOriginatingOffice().getValue()).isEqualTo(listItem);
     }
 
     @Test
-    public void callToAboutToSubmitHandler_willSetCaseCode() throws Exception {
+    void callToAboutToSubmitHandler_willSetCaseCode() throws Exception {
         MockHttpServletResponse response = getResponse(getRequestWithAuthHeader(json, "/ccdAboutToSubmit"));
 
         assertHttpStatus(response, HttpStatus.OK);
 
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(Collections.EMPTY_SET, result.getErrors());
-        assertEquals("002CC", result.getData().getCaseCode());
-        assertEquals(LocalDate.now().toString(), result.getData().getDwpResponseDate());
+        assertThat(result.getErrors()).isEmpty();
+        assertThat(result.getData().getCaseCode()).isEqualTo("002CC");
+        assertThat(result.getData().getDwpResponseDate()).isEqualTo(LocalDate.now().toString());
     }
 
 
     @Test
-    public void callToSubmittedHandler_willTriggerValidSendToInterlocEvent() throws Exception {
-        json = json.replaceAll("IS_INTERLOC_REQUIRED_VALUE", YES.getValue());
+    void callToSubmittedHandler_willTriggerValidSendToInterlocEvent() throws Exception {
+        json = json.replace("IS_INTERLOC_REQUIRED_VALUE", YES.getValue());
 
         MockHttpServletResponse response = getResponse(getRequestWithAuthHeader(json, "/ccdSubmittedEvent"));
 
@@ -96,19 +94,19 @@ public class HmctsResponseReviewedIt extends AbstractEventIt {
 
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(Collections.EMPTY_SET, result.getErrors());
+        assertThat(result.getErrors()).isEmpty();
         verify(updateCcdCaseService).updateCaseV2(
                 eq(12345656789L),
                 eq(VALID_SEND_TO_INTERLOC.getCcdType()),
                 any(String.class),
                 any(String.class),
                 any(IdamTokens.class),
-                any(Consumer.class));
+                any());
     }
 
     @Test
-    public void callToSubmittedHandler_willTriggerReadyToListEvent() throws Exception {
-        json = json.replaceAll("IS_INTERLOC_REQUIRED_VALUE", NO.getValue());
+    void callToSubmittedHandler_willTriggerReadyToListEvent() throws Exception {
+        json = json.replace("IS_INTERLOC_REQUIRED_VALUE", NO.getValue());
 
         MockHttpServletResponse response = getResponse(getRequestWithAuthHeader(json, "/ccdSubmittedEvent"));
 
@@ -116,13 +114,13 @@ public class HmctsResponseReviewedIt extends AbstractEventIt {
 
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(Collections.EMPTY_SET, result.getErrors());
+        assertThat(result.getErrors()).isEmpty();
         verify(updateCcdCaseService).updateCaseV2(
                 eq(12345656789L),
                 eq(READY_TO_LIST.getCcdType()),
                 any(String.class),
                 any(String.class),
                 any(IdamTokens.class),
-                any(Consumer.class));
+                any());
     }
 }

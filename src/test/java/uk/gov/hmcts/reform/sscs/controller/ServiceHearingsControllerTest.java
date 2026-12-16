@@ -12,7 +12,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import java.util.ArrayList;
 import java.util.List;
-import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.extension.RegisterExtension;
@@ -29,15 +28,13 @@ import uk.gov.hmcts.reform.sscs.model.single.hearing.IndividualDetails;
 import uk.gov.hmcts.reform.sscs.service.ServiceHearingsService;
 import uk.gov.hmcts.reform.sscs.util.LogCaptureExtension;
 
-
-@Slf4j
 @ExtendWith(MockitoExtension.class)
-public class ServiceHearingsControllerTest {
+class ServiceHearingsControllerTest {
 
     @Mock
     ServiceHearingsService serviceHearingsService;
 
-    private ObjectMapper objectMapper = new ObjectMapper().registerModule(new JavaTimeModule());
+    private final ObjectMapper objectMapper = new ObjectMapper().registerModule(new JavaTimeModule());
 
     @RegisterExtension
     private final LogCaptureExtension logCapture =

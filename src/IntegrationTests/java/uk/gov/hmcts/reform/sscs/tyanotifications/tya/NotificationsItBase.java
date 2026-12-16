@@ -19,6 +19,7 @@ import java.util.Map;
 import java.util.UUID;
 import org.apache.commons.io.FileUtils;
 import org.apache.pdfbox.io.IOUtils;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
@@ -26,8 +27,8 @@ import org.quartz.Scheduler;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -65,12 +66,12 @@ import uk.gov.service.notify.SendSmsResponse;
 @SpringBootTest
 @ActiveProfiles("integration")
 @AutoConfigureMockMvc
-public class NotificationsItBase {
+class NotificationsItBase {
 
     protected MockMvc mockMvc;
 
     @Mock
-    public NotificationClient notificationClient;
+    NotificationClient notificationClient;
 
     @Mock
     private SendEmailResponse sendEmailResponse;
@@ -150,9 +151,11 @@ public class NotificationsItBase {
 
     protected NotificationService service;
 
+    private AutoCloseable mocks;
+
     @BeforeEach
-    public void setup() throws Exception {
-        openMocks(this);
+    void setup() throws Exception {
+        mocks = openMocks(this);
         NotificationSender sender = new NotificationSender(notificationClient, null, bulkPrintService, notificationTestRecipients, markdownTransformationService, saveCorrespondenceAsyncService, saveCorrespondence);
 
         SendNotificationService sendNotificationService = new SendNotificationService(sender, notificationHandler, notificationValidService, pdfLetterService, pdfStoreService);
@@ -185,22 +188,27 @@ public class NotificationsItBase {
         when(docmosisPdfGenerationService.generatePdf(any())).thenReturn(pdfbytes);
     }
 
+    @AfterEach
+    void closeMocks() throws Exception {
+        mocks.close();
+    }
+
     private void setupNotificationService(SendNotificationService sendNotificationService) {
         service = new NotificationService(factory, reminderService, notificationValidService, notificationHandler, outOfHoursCalculator, notificationConfig, sendNotificationService, false);
     }
 
-    protected NotificationService getNotificationService() {
+    NotificationService getNotificationService() {
         return service;
     }
 
-    protected void setupReminderController(NotificationService service) {
+    void setupReminderController(NotificationService service) {
         ReminderTestController reminderTestController = new ReminderTestController(service, authorisationService, ccdService, deserializer, idamService);
         this.mockMvc = MockMvcBuilders.standaloneSetup(reminderTestController).build();
 
     }
 
-    protected void validateEmailNotifications(List<String> expectedEmailTemplateIds,
-                                              int wantedNumberOfSendEmailInvocations, String expectedName)
+    void validateEmailNotifications(List<String> expectedEmailTemplateIds,
+        int wantedNumberOfSendEmailInvocations, String expectedName)
         throws NotificationClientException {
 
         ArgumentCaptor<String> emailTemplateIdCaptor = ArgumentCaptor.forClass(String.class);
@@ -221,14 +229,15 @@ public class NotificationsItBase {
         }
     }
 
-    protected void validateSmsNotifications(List<String> expectedSmsTemplateIds, int wantedNumberOfSendSmsInvocations) throws NotificationClientException {
+    void validateSmsNotifications(List<String> expectedSmsTemplateIds, int wantedNumberOfSendSmsInvocations) throws NotificationClientException {
         final ArgumentCaptor<String> smsTemplateIdCaptor = ArgumentCaptor.forClass(String.class);
         verify(notificationClient, times(wantedNumberOfSendSmsInvocations))
             .sendSms(smsTemplateIdCaptor.capture(), any(), any(), any(), any());
         assertThat(smsTemplateIdCaptor.getAllValues()).containsExactlyElementsOf(expectedSmsTemplateIds);
     }
 
-    protected void validateLetterNotifications(List<String> expectedLetterTemplateIds, int wantedNumberOfSendLetterInvocations, String expectedName) throws NotificationClientException {
+    void validateLetterNotifications(List<String> expectedLetterTemplateIds, int wantedNumberOfSendLetterInvocations,
+        String expectedName) throws NotificationClientException {
         @SuppressWarnings("unchecked")
         final ArgumentCaptor<Map<String, Object>> letterPersonalisationCaptor = ArgumentCaptor.forClass(Map.class);
         final ArgumentCaptor<String> letterTemplateIdCaptor = ArgumentCaptor.forClass(String.class);
@@ -258,7 +267,7 @@ public class NotificationsItBase {
     }
 
 
-    public MockHttpServletResponse getResponse(MockHttpServletRequestBuilder requestBuilder) throws Exception {
+    MockHttpServletResponse getResponse(MockHttpServletRequestBuilder requestBuilder) throws Exception {
         return mockMvc.perform(requestBuilder).andReturn().getResponse();
     }
 

@@ -1,9 +1,6 @@
 package uk.gov.hmcts.reform.sscs.callback;
 
-import static junit.framework.TestCase.assertNull;
-import static junit.framework.TestCase.assertTrue;
-import static org.hamcrest.MatcherAssert.assertThat;
-import static org.junit.Assert.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
@@ -29,22 +26,18 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import junitparams.JUnitParamsRunner;
-import junitparams.Parameters;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.io.IOUtils;
 import org.apache.pdfbox.Loader;
 import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.text.PDFTextStripper;
-import org.hamcrest.core.StringEndsWith;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpStatus;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -66,15 +59,10 @@ import uk.gov.hmcts.reform.sscs.ccd.domain.InterlocReviewState;
 import uk.gov.hmcts.reform.sscs.ccd.domain.SscsCaseData;
 import uk.gov.hmcts.reform.sscs.ccd.domain.SscsDocument;
 import uk.gov.hmcts.reform.sscs.service.EvidenceManagementService;
-import uk.gov.hmcts.reform.sscs.service.FooterService;
 
 @SpringBootTest
 @AutoConfigureMockMvc
-@RunWith(JUnitParamsRunner.class)
-public class CcdCallbackEndpointIt extends AbstractEventIt {
-
-    @Autowired
-    private FooterService footerService;
+class CcdCallbackEndpointIt extends AbstractEventIt {
 
     @MockitoBean
     private CoreCaseDataApi coreCaseDataApi;
@@ -91,8 +79,9 @@ public class CcdCallbackEndpointIt extends AbstractEventIt {
     @MockitoBean
     UploadResponse uploadResponse;
 
-    @Before
-    public void setup() throws IOException {
+    @Override
+    @BeforeEach
+    void setup() throws IOException {
         setup("callback/actionFurtherEvidenceCallback.json");
     }
 
@@ -106,61 +95,61 @@ public class CcdCallbackEndpointIt extends AbstractEventIt {
         return document;
     }
 
-    @Test
-    @Parameters({"form", "coversheet"})
-    public void shouldHandleActionFurtherEvidenceEventCallback(String documentType) throws Exception {
+    @ParameterizedTest
+    @ValueSource(strings = {"form", "coversheet"})
+    void shouldHandleActionFurtherEvidenceEventCallback(String documentType) throws Exception {
         json = getJson("callback/actionFurtherEvidenceCallback.json");
-        json = json.replaceAll("DOCUMENT_TYPE", documentType);
+        json = json.replace("DOCUMENT_TYPE", documentType);
 
         byte[] pdfBytes = IOUtils.toByteArray(getClass().getClassLoader().getResourceAsStream("pdf/sample.pdf"));
         when(evidenceManagementService.download(any(), anyString())).thenReturn(pdfBytes);
 
-        UploadResponse uploadResponse = createUploadResponse();
-        when(evidenceManagementService.upload(any(), anyString())).thenReturn(uploadResponse);
+        UploadResponse createUploadResponse = createUploadResponse();
+        when(evidenceManagementService.upload(any(), anyString())).thenReturn(createUploadResponse);
 
-        HttpServletResponse response = getResponse(getRequestWithAuthHeader(json, "/ccdAboutToSubmit"));
+        MockHttpServletResponse response = getResponse(getRequestWithAuthHeader(json, "/ccdAboutToSubmit"));
 
         assertHttpStatus(response, HttpStatus.OK);
 
-        PreSubmitCallbackResponse<SscsCaseData> result = deserialize(((MockHttpServletResponse) response).getContentAsString());
+        PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
         List<SscsDocument> documentList = result.getData().getSscsDocument();
         if (documentType.equalsIgnoreCase("coversheet")) {
-            Assert.assertTrue(CollectionUtils.isEmpty(documentList));
-            assertNull(result.getData().getScannedDocuments());
+            assertThat(CollectionUtils.isEmpty(documentList)).isTrue();
+            assertThat(result.getData().getScannedDocuments()).isNull();
         } else {
-            assertEquals(1, documentList.size());
-            assertNull(result.getData().getScannedDocuments());
-            assertEquals("appellantEvidence", documentList.get(0).getValue().getDocumentType());
-            assertEquals("3", documentList.get(0).getValue().getControlNumber());
-            assertEquals("Addition A - Appellant evidence received on 25-10-2010", documentList.get(0).getValue().getDocumentFileName());
-            assertEquals("some location", documentList.get(0).getValue().getDocumentLink().getDocumentUrl());
+            assertThat(documentList).hasSize(1);
+            assertThat(result.getData().getScannedDocuments()).isNull();
+            assertThat(documentList.getFirst().getValue().getDocumentType()).isEqualTo("appellantEvidence");
+            assertThat(documentList.getFirst().getValue().getControlNumber()).isEqualTo("3");
+            assertThat(documentList.getFirst().getValue().getDocumentFileName()).isEqualTo("Addition A - Appellant evidence received on 25-10-2010");
+            assertThat(documentList.getFirst().getValue().getDocumentLink().getDocumentUrl()).isEqualTo("some location");
         }
     }
 
     @Test
-    public void actionFurtherEvidenceDropdownAboutToStartCallback() throws Exception {
+    void actionFurtherEvidenceDropdownAboutToStartCallback() throws Exception {
         json = getJson("callback/actionFurtherEvidenceWithEmptyFurtherEvidenceActionFieldCallback.json");
 
         HttpServletResponse response = getResponse(getRequestWithAuthHeader(json, "/ccdAboutToStart"));
 
         assertHttpStatus(response, HttpStatus.OK);
 
-        @SuppressWarnings({"unchecked", "CastCanBeRemovedNarrowingVariableType"})
+        @SuppressWarnings({"CastCanBeRemovedNarrowingVariableType"})
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(((MockHttpServletResponse) response).getContentAsString());
 
-        assertEquals(4, result.getData().getOriginalSender().getListItems().size());
-        assertEquals(6, result.getData().getFurtherEvidenceAction().getListItems().size());
-        assertEquals(ISSUE_FURTHER_EVIDENCE.getCode(), result.getData().getFurtherEvidenceAction().getListItems().get(0).getCode());
-        assertEquals(OTHER_DOCUMENT_MANUAL.getCode(), result.getData().getFurtherEvidenceAction().getListItems().get(1).getCode());
-        assertEquals(INFORMATION_RECEIVED_FOR_INTERLOC_JUDGE.getCode(), result.getData().getFurtherEvidenceAction().getListItems().get(2).getCode());
-        assertEquals(INFORMATION_RECEIVED_FOR_INTERLOC_TCW.getCode(), result.getData().getFurtherEvidenceAction().getListItems().get(3).getCode());
-        assertEquals(SEND_TO_INTERLOC_REVIEW_BY_JUDGE.getCode(), result.getData().getFurtherEvidenceAction().getListItems().get(4).getCode());
-        assertEquals(SEND_TO_INTERLOC_REVIEW_BY_TCW.getCode(), result.getData().getFurtherEvidenceAction().getListItems().get(5).getCode());
+        assertThat(result.getData().getOriginalSender().getListItems()).hasSize(4);
+        assertThat(result.getData().getFurtherEvidenceAction().getListItems()).hasSize(6);
+        assertThat(result.getData().getFurtherEvidenceAction().getListItems().getFirst().getCode()).isEqualTo(ISSUE_FURTHER_EVIDENCE.getCode());
+        assertThat(result.getData().getFurtherEvidenceAction().getListItems().get(1).getCode()).isEqualTo(OTHER_DOCUMENT_MANUAL.getCode());
+        assertThat(result.getData().getFurtherEvidenceAction().getListItems().get(2).getCode()).isEqualTo(INFORMATION_RECEIVED_FOR_INTERLOC_JUDGE.getCode());
+        assertThat(result.getData().getFurtherEvidenceAction().getListItems().get(3).getCode()).isEqualTo(INFORMATION_RECEIVED_FOR_INTERLOC_TCW.getCode());
+        assertThat(result.getData().getFurtherEvidenceAction().getListItems().get(4).getCode()).isEqualTo(SEND_TO_INTERLOC_REVIEW_BY_JUDGE.getCode());
+        assertThat(result.getData().getFurtherEvidenceAction().getListItems().get(5).getCode()).isEqualTo(SEND_TO_INTERLOC_REVIEW_BY_TCW.getCode());
     }
 
     @Test
-    public void givenFurtherEvidenceIssueToAllParties_shouldUpdateDwpFurtherEvidenceState() throws Exception {
+    void givenFurtherEvidenceIssueToAllParties_shouldUpdateDwpFurtherEvidenceState() throws Exception {
         json = getJson("callback/actionFurtherEvidenceWithInterlocOptionCallback.json");
         json = json.replaceFirst("informationReceivedForInterlocJudge", "issueFurtherEvidence");
         json = json.replaceFirst("Information received for interlocutory review", "Issue further evidence to all parties");
@@ -170,12 +159,12 @@ public class CcdCallbackEndpointIt extends AbstractEventIt {
         assertHttpStatus(response, HttpStatus.OK);
 
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
-        assertNull(result.getData().getInterlocReviewState());
-        assertEquals("furtherEvidenceReceived", result.getData().getDwpFurtherEvidenceStates());
+        assertThat(result.getData().getInterlocReviewState()).isNull();
+        assertThat(result.getData().getDwpFurtherEvidenceStates()).isEqualTo("furtherEvidenceReceived");
     }
 
     @Test
-    public void givenFurtherEvidenceIssueToAllParties_onSubmitted_willStart_IssueFurtherEvidenceEvent() throws Exception {
+    void givenFurtherEvidenceIssueToAllParties_onSubmitted_willStart_IssueFurtherEvidenceEvent() throws Exception {
         mockIdam();
         given(coreCaseDataApi.startEventForCaseWorker(eq("Bearer authToken"), eq("s2s token"),
                 eq("userId"), eq("SSCS"), eq("Benefit"), eq("12345656789"),
@@ -213,14 +202,13 @@ public class CcdCallbackEndpointIt extends AbstractEventIt {
 
         assertHttpStatus(response, HttpStatus.OK);
 
-        PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
         verify(coreCaseDataApi).startEventForCaseWorker(any(), anyString(), anyString(), anyString(),
                 anyString(), eq("12345656789"), eq("issueFurtherEvidence"));
     }
 
     @Test
-    public void givenSubmittedCallbackForActionFurtherEvidence_shouldUpdateFieldAndTriggerEvent() throws Exception {
+    void givenSubmittedCallbackForActionFurtherEvidence_shouldUpdateFieldAndTriggerEvent() throws Exception {
         mockIdam();
 
         mockCcd();
@@ -250,8 +238,8 @@ public class CcdCallbackEndpointIt extends AbstractEventIt {
         assertHttpStatus(response, HttpStatus.OK);
 
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
-        assertEquals(InterlocReviewState.WELSH_TRANSLATION, result.getData().getInterlocReviewState());
-        assertNull(result.getData().getDwpFurtherEvidenceStates());
+        assertThat(result.getData().getInterlocReviewState()).isEqualTo(InterlocReviewState.WELSH_TRANSLATION);
+        assertThat(result.getData().getDwpFurtherEvidenceStates()).isNull();
     }
 
     private void mockCcd() {
@@ -293,83 +281,83 @@ public class CcdCallbackEndpointIt extends AbstractEventIt {
     }
 
     @Test
-    public void coversheetFurtherEvidence_shouldNotAddToDocuments() throws Exception {
+    void coversheetFurtherEvidence_shouldNotAddToDocuments() throws Exception {
         json = getJson("callback/actionFurtherEvidenceWithInterlocOptionCallback.json");
         json = json.replaceFirst("informationReceivedForInterlocJudge", "otherDocumentManual");
         json = json.replaceFirst("Information received for interlocutory review", "Other document type - action manually");
         json = json.replaceFirst("appellantEvidence", "coversheet");
 
-        HttpServletResponse response = getResponse(getRequestWithAuthHeader(json, "/ccdAboutToSubmit"));
+        MockHttpServletResponse response = getResponse(getRequestWithAuthHeader(json, "/ccdAboutToSubmit"));
 
         assertHttpStatus(response, HttpStatus.OK);
 
-        PreSubmitCallbackResponse<SscsCaseData> result = deserialize(((MockHttpServletResponse) response).getContentAsString());
+        PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertNull(result.getData().getInterlocReviewState());
-        assertNull(result.getData().getScannedDocuments());
-        assertNull(result.getData().getSscsDocument());
-        assertEquals("Yes", result.getData().getEvidenceHandled());
+        assertThat(result.getData().getInterlocReviewState()).isNull();
+        assertThat(result.getData().getScannedDocuments()).isNull();
+        assertThat(result.getData().getSscsDocument()).isNull();
+        assertThat(result.getData().getEvidenceHandled()).isEqualTo("Yes");
     }
 
     @Test
-    public void shouldHandleInterlocEventCallback() throws Exception {
+    void shouldHandleInterlocEventCallback() throws Exception {
         mockIdam();
         json = getJson("callback/interlocEventCallback.json");
 
-        HttpServletResponse response = getResponse(getRequestWithAuthHeader(json, "/ccdAboutToSubmit"));
+        MockHttpServletResponse response = getResponse(getRequestWithAuthHeader(json, "/ccdAboutToSubmit"));
 
         assertHttpStatus(response, HttpStatus.OK);
 
-        PreSubmitCallbackResponse<SscsCaseData> result = deserialize(((MockHttpServletResponse) response).getContentAsString());
+        PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals("No", result.getData().getLinkedCasesBoolean());
-        assertNull(result.getData().getDirectionDueDate());
+        assertThat(result.getData().getLinkedCasesBoolean()).isEqualTo("No");
+        assertThat(result.getData().getDirectionDueDate()).isNull();
     }
 
     @Test
-    public void shouldHandleSendToDwpOfflineEventCallback() throws Exception {
+    void shouldHandleSendToDwpOfflineEventCallback() throws Exception {
         json = getJson("callback/sendToDwpOfflineEventCallback.json");
 
-        HttpServletResponse response = getResponse(getRequestWithAuthHeader(json, "/ccdAboutToSubmit"));
+        MockHttpServletResponse response = getResponse(getRequestWithAuthHeader(json, "/ccdAboutToSubmit"));
 
         assertHttpStatus(response, HttpStatus.OK);
 
-        PreSubmitCallbackResponse<SscsCaseData> result = deserialize(((MockHttpServletResponse) response).getContentAsString());
+        PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertNull(result.getData().getHmctsDwpState());
+        assertThat(result.getData().getHmctsDwpState()).isNull();
     }
 
     @Test
-    public void shouldHandleTcwDecisionAppealToProceedEventCallback() throws Exception {
+    void shouldHandleTcwDecisionAppealToProceedEventCallback() throws Exception {
         json = getJson("callback/tcwDecisionAppealToProceedEventCallback.json");
 
-        HttpServletResponse response = getResponse(getRequestWithAuthHeader(json, "/ccdAboutToSubmit"));
+        MockHttpServletResponse response = getResponse(getRequestWithAuthHeader(json, "/ccdAboutToSubmit"));
 
         assertHttpStatus(response, HttpStatus.OK);
 
-        PreSubmitCallbackResponse<SscsCaseData> result = deserialize(((MockHttpServletResponse) response).getContentAsString());
+        PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertTrue(result.getErrors().isEmpty());
+        assertThat(result.getErrors()).isEmpty();
     }
 
     @Test
-    public void shouldHandleJudgeDecisionAppealToProceedEventCallback() throws Exception {
+    void shouldHandleJudgeDecisionAppealToProceedEventCallback() throws Exception {
         json = getJson("callback/judgeDecisionAppealToProceedEventCallback.json");
 
-        HttpServletResponse response = getResponse(getRequestWithAuthHeader(json, "/ccdAboutToSubmit"));
+        MockHttpServletResponse response = getResponse(getRequestWithAuthHeader(json, "/ccdAboutToSubmit"));
 
         assertHttpStatus(response, HttpStatus.OK);
 
-        PreSubmitCallbackResponse<SscsCaseData> result = deserialize(((MockHttpServletResponse) response).getContentAsString());
+        PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertTrue(result.getErrors().isEmpty());
+        assertThat(result.getErrors()).isEmpty();
     }
 
-    @Test
-    @Parameters({"dormantAppealState", "readyToList","responseReceived"})
-    public void shouldAddAppendixToFooterOfPdfOnEventCallback(String state) throws Exception {
+    @ParameterizedTest
+    @ValueSource(strings = {"dormantAppealState", "readyToList", "responseReceived"})
+    void shouldAddAppendixToFooterOfPdfOnEventCallback(String state) throws Exception {
         json = getJson("callback/appealDormantCallback.json");
-        json = json.replaceAll("dormantAppealState", state);
+        json = json.replace("dormantAppealState", state);
 
         ArgumentCaptor<List<MultipartFile>> captor = ArgumentCaptor.forClass(List.class);
         byte[] pdfBytes = IOUtils.toByteArray(getClass().getClassLoader().getResourceAsStream("pdf/sample.pdf"));
@@ -381,49 +369,49 @@ public class CcdCallbackEndpointIt extends AbstractEventIt {
         when(uploadResponse.getEmbedded()).thenReturn(embedded);
         when(evidenceManagementService.upload(captor.capture(), anyString())).thenReturn(uploadResponse);
 
-        HttpServletResponse response = getResponse(getRequestWithAuthHeader(json, "/ccdAboutToSubmit"));
+        MockHttpServletResponse response = getResponse(getRequestWithAuthHeader(json, "/ccdAboutToSubmit"));
 
         assertHttpStatus(response, HttpStatus.OK);
 
-        PreSubmitCallbackResponse<SscsCaseData> result = deserialize(((MockHttpServletResponse) response).getContentAsString());
+        PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertNull(result.getData().getScannedDocuments());
-        assertEquals(1, result.getData().getSscsDocument().size());
-        byte[] newBytes = captor.getValue().get(0).getBytes();
+        assertThat(result.getData().getScannedDocuments()).isNull();
+        assertThat(result.getData().getSscsDocument()).hasSize(1);
+        byte[] newBytes = captor.getValue().getFirst().getBytes();
         PDDocument newPdf = Loader.loadPDF(newBytes);
         String text = new PDFTextStripper().getText(newPdf);
-        assertThat(text, StringEndsWith.endsWith(String.format("Appellant evidence Addition A | Page 1%n")));
+        assertThat(text).endsWith(String.format("Appellant evidence Addition A | Page 1%n"));
     }
 
-    @Test
-    @Parameters({"appealCreated", "incompleteApplication", "validAppeal"})
-    public void shouldNotAddAppendixToFooterOfPdfOnEventCallback(String state) throws Exception {
+    @ParameterizedTest
+    @ValueSource(strings = {"appealCreated", "incompleteApplication", "validAppeal"})
+    void shouldNotAddAppendixToFooterOfPdfOnEventCallback(String state) throws Exception {
         json = getJson("callback/appealDormantCallback.json");
-        json = json.replaceAll("dormantAppealState", state);
-        HttpServletResponse response = getResponse(getRequestWithAuthHeader(json, "/ccdAboutToSubmit"));
+        json = json.replace("dormantAppealState", state);
+        MockHttpServletResponse response = getResponse(getRequestWithAuthHeader(json, "/ccdAboutToSubmit"));
 
         assertHttpStatus(response, HttpStatus.OK);
 
-        PreSubmitCallbackResponse<SscsCaseData> result = deserialize(((MockHttpServletResponse) response).getContentAsString());
+        PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertNull(result.getData().getScannedDocuments());
-        assertEquals(1, result.getData().getSscsDocument().size());
+        assertThat(result.getData().getScannedDocuments()).isNull();
+        assertThat(result.getData().getSscsDocument()).hasSize(1);
         verifyNoMoreInteractions(evidenceManagementService);
     }
 
     @Test
-    public void shouldNotAddAppendixToFooterOfPdfOnIfNotIssuingFurtherEvidenceToAllPartiesEventCallback() throws Exception {
+    void shouldNotAddAppendixToFooterOfPdfOnIfNotIssuingFurtherEvidenceToAllPartiesEventCallback() throws Exception {
         json = getJson("callback/appealDormantCallback.json");
         json = json.replaceFirst("issueFurtherEvidence", "otherDocumentManual");
-        json = json.replaceFirst("Issue further evidence to all parties", "Other document type - action manually");
-        HttpServletResponse response = getResponse(getRequestWithAuthHeader(json, "/ccdAboutToSubmit"));
+        json = json.replaceFirst("Issue further evidence to all parties", "Other document type - action manually");
+        MockHttpServletResponse response = getResponse(getRequestWithAuthHeader(json, "/ccdAboutToSubmit"));
 
         assertHttpStatus(response, HttpStatus.OK);
 
-        PreSubmitCallbackResponse<SscsCaseData> result = deserialize(((MockHttpServletResponse) response).getContentAsString());
+        PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertNull(result.getData().getScannedDocuments());
-        assertEquals(1, result.getData().getSscsDocument().size());
+        assertThat(result.getData().getScannedDocuments()).isNull();
+        assertThat(result.getData().getSscsDocument()).hasSize(1);
         verifyNoMoreInteractions(evidenceManagementService);
     }
 

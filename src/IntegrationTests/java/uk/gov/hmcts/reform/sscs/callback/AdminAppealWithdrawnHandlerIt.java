@@ -8,10 +8,10 @@ import static uk.gov.hmcts.reform.sscs.ccd.domain.DwpState.WITHDRAWAL_RECEIVED;
 import static uk.gov.hmcts.reform.sscs.helper.IntegrationTestHelper.getRequestWithAuthHeader;
 
 import java.io.IOException;
-import org.junit.Before;
-import org.junit.Test;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import uk.gov.hmcts.reform.idam.client.IdamClient;
@@ -19,17 +19,16 @@ import uk.gov.hmcts.reform.idam.client.models.UserInfo;
 import uk.gov.hmcts.reform.sscs.ccd.callback.PreSubmitCallbackResponse;
 import uk.gov.hmcts.reform.sscs.ccd.domain.SscsCaseData;
 
-
 @SpringBootTest
 @AutoConfigureMockMvc
-public class AdminAppealWithdrawnHandlerIt extends AbstractEventIt {
+class AdminAppealWithdrawnHandlerIt extends AbstractEventIt {
 
     @MockitoBean
     private IdamClient idamClient;
 
     @Override
-    @Before
-    public void setup() throws IOException {
+    @BeforeEach
+    void setup() throws IOException {
         given(idamClient.getUserInfo(anyString())).willReturn(UserInfo.builder()
                                                                       .givenName("Jason").familyName("Hart").build());
 
@@ -37,7 +36,7 @@ public class AdminAppealWithdrawnHandlerIt extends AbstractEventIt {
     }
 
     @Test
-    public void callToAboutToSubmit_willAddWithdrawalDocumentToSscsDocuments_andSetDwpState() throws Exception {
+    void callToAboutToSubmit_willAddWithdrawalDocumentToSscsDocuments_andSetDwpState() throws Exception {
         MockHttpServletResponse response = getResponse(getRequestWithAuthHeader(json, "/ccdAboutToSubmit"));
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 

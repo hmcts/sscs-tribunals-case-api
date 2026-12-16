@@ -1,8 +1,6 @@
 package uk.gov.hmcts.reform.sscs.callback;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -13,12 +11,10 @@ import static uk.gov.hmcts.reform.sscs.helper.IntegrationTestHelper.getRequestWi
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
-import java.util.Collections;
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpStatus;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -37,7 +33,7 @@ import uk.gov.hmcts.reform.sscs.service.EvidenceManagementService;
 
 @SpringBootTest
 @AutoConfigureMockMvc
-public abstract class WriteFinalDecisionItBase extends AbstractEventIt {
+abstract class WriteFinalDecisionItBase extends AbstractEventIt {
 
     @MockitoBean
     protected CoreCaseDataApi coreCaseDataApi;
@@ -61,14 +57,12 @@ public abstract class WriteFinalDecisionItBase extends AbstractEventIt {
 
     protected abstract String getBenefitType();
 
-    @Test
-    public abstract void callToMidEventCallback_willValidateTheDate() throws Exception;
+    abstract void callToMidEventCallback_willValidateTheDate() throws Exception;
+
+    abstract void callToMidEventPreviewFinalDecisionCallback_willPreviewTheDocumentForDescriptorRoute() throws Exception;
 
     @Test
-    public abstract void callToMidEventPreviewFinalDecisionCallback_willPreviewTheDocumentForDescriptorRoute() throws Exception;
-
-    @Test
-    public void callToMidEventPreviewFinalDecisionCallback_willPreviewTheDocumentForNonDescriptorRoute() throws Exception {
+    void callToMidEventPreviewFinalDecisionCallback_willPreviewTheDocumentForNonDescriptorRoute() throws Exception {
         setup();
         setJsonAndReplace("callback/writeFinalDecisionNonDescriptor.json", Arrays.asList("START_DATE_PLACEHOLDER", "BENEFIT_TYPE"), Arrays.asList("2018-10-10", getBenefitType()));
 
@@ -84,49 +78,49 @@ public abstract class WriteFinalDecisionItBase extends AbstractEventIt {
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(Collections.EMPTY_SET, result.getErrors());
+        assertThat(result.getErrors()).isEmpty();
 
-        assertEquals(documentUrl, result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl());
+        assertThat(result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl()).isEqualTo(documentUrl);
 
         ArgumentCaptor<GenerateFileParams> capture = ArgumentCaptor.forClass(GenerateFileParams.class);
         verify(generateFile).assemble(capture.capture());
         final NoticeIssuedTemplateBody parentPayload = (NoticeIssuedTemplateBody) capture.getValue().getFormPayload();
         final WriteFinalDecisionTemplateBody payload = parentPayload.getWriteFinalDecisionTemplateBody();
 
-        assertEquals(AN_Test, parentPayload.getAppellantFullName());
-        assertEquals("12345656789", parentPayload.getCaseId());
-        assertEquals("JT 12 34 56 D", parentPayload.getNino());
-        assertEquals("DRAFT DECISION NOTICE", parentPayload.getNoticeType());
-        assertEquals("Judge Full Name", parentPayload.getUserName());
-        assertEquals(LocalDate.parse("2017-07-17"), payload.getHeldOn());
-        assertEquals("Chester Magistrate's Court", payload.getHeldAt());
-        assertEquals("Tribunal Judge Full Name, Panel Member 1 and Panel Member 2", payload.getHeldBefore());
-        assertEquals(true, payload.isAllowed());
-        assertEquals(true, payload.isSetAside());
-        assertEquals("2018-09-01", payload.getDateOfDecision());
-        assertEquals(AN_Test, payload.getAppellantName());
-        assertNull(payload.getStartDate());
-        assertNull(payload.getEndDate());
-        assertEquals(true, payload.isIndefinite());
-        assertEquals(false, payload.isDailyLivingIsEntited());
-        assertEquals(false, payload.isDailyLivingIsSeverelyLimited());
-        assertNull(payload.getDailyLivingAwardRate());
-        assertNull(payload.getDailyLivingDescriptors());
-        Assert.assertNull(payload.getDailyLivingNumberOfPoints());
-        assertEquals(false, payload.isMobilityIsEntited());
-        assertEquals(false, payload.isMobilityIsSeverelyLimited());
-        assertNull(payload.getMobilityAwardRate());
-        assertNull(payload.getMobilityDescriptors());
-        assertNotNull(payload.getReasonsForDecision());
-        assertEquals(1, payload.getReasonsForDecision().size());
-        Assert.assertEquals("My reasons for decision", payload.getReasonsForDecision().get(0));
-        assertNotNull(payload.getDetailsOfDecision());
-        Assert.assertEquals("The details of the decision", payload.getDetailsOfDecision());
-        assertEquals("Something else.", payload.getAnythingElse());
+        assertThat(parentPayload.getAppellantFullName()).isEqualTo(AN_TEST);
+        assertThat(parentPayload.getCaseId()).isEqualTo("12345656789");
+        assertThat(parentPayload.getNino()).isEqualTo("JT 12 34 56 D");
+        assertThat(parentPayload.getNoticeType()).isEqualTo("DRAFT DECISION NOTICE");
+        assertThat(parentPayload.getUserName()).isEqualTo("Judge Full Name");
+        assertThat(payload.getHeldOn()).isEqualTo(LocalDate.parse("2017-07-17"));
+        assertThat(payload.getHeldAt()).isEqualTo("Chester Magistrate's Court");
+        assertThat(payload.getHeldBefore()).isEqualTo("Tribunal Judge Full Name, Panel Member 1 and Panel Member 2");
+        assertThat(payload.isAllowed()).isTrue();
+        assertThat(payload.isSetAside()).isTrue();
+        assertThat(payload.getDateOfDecision()).isEqualTo("2018-09-01");
+        assertThat(payload.getAppellantName()).isEqualTo(AN_TEST);
+        assertThat(payload.getStartDate()).isNull();
+        assertThat(payload.getEndDate()).isNull();
+        assertThat(payload.isIndefinite()).isTrue();
+        assertThat(payload.isDailyLivingIsEntited()).isFalse();
+        assertThat(payload.isDailyLivingIsSeverelyLimited()).isFalse();
+        assertThat(payload.getDailyLivingAwardRate()).isNull();
+        assertThat(payload.getDailyLivingDescriptors()).isNull();
+        assertThat(payload.getDailyLivingNumberOfPoints()).isNull();
+        assertThat(payload.isMobilityIsEntited()).isFalse();
+        assertThat(payload.isMobilityIsSeverelyLimited()).isFalse();
+        assertThat(payload.getMobilityAwardRate()).isNull();
+        assertThat(payload.getMobilityDescriptors()).isNull();
+        assertThat(payload.getReasonsForDecision()).isNotNull();
+        assertThat(payload.getReasonsForDecision()).hasSize(1);
+        assertThat(payload.getReasonsForDecision().getFirst()).isEqualTo("My reasons for decision");
+        assertThat(payload.getDetailsOfDecision()).isNotNull();
+        assertThat(payload.getDetailsOfDecision()).isEqualTo("The details of the decision");
+        assertThat(payload.getAnythingElse()).isEqualTo("Something else.");
     }
 
     @Test
-    public void callToAboutToSubmitHandler_willWriteDraftFinalDecisionToCase() throws Exception {
+    void callToAboutToSubmitHandler_willWriteDraftFinalDecisionToCase() throws Exception {
         setup();
         setJsonAndReplace("callback/writeFinalDecisionDescriptor" + getBenefitType() + ".json", Arrays.asList("START_DATE_PLACEHOLDER", "GENERATED_DATE"), Arrays.asList("2018-10-10", "2018-10-12"));
 
@@ -134,13 +128,13 @@ public abstract class WriteFinalDecisionItBase extends AbstractEventIt {
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(Collections.EMPTY_SET, result.getErrors());
+        assertThat(result.getErrors()).isEmpty();
 
-        assertNull(result.getData().getOutcome());
+        assertThat(result.getData().getOutcome()).isNull();
 
-        assertEquals(DRAFT_DECISION_NOTICE.getValue(), result.getData().getInternalCaseDocumentData().getSscsInternalDocument().getFirst().getValue().getDocumentType());
-        assertEquals(LocalDate.now().toString(), result.getData().getInternalCaseDocumentData().getSscsInternalDocument().getFirst().getValue().getDocumentDateAdded());
-        assertEquals("Draft Decision Notice generated on " + LocalDate.now().format(DateTimeFormatter.ofPattern("dd-MM-YYYY")) + ".pdf", result.getData().getInternalCaseDocumentData().getSscsInternalDocument().getFirst().getValue().getDocumentFileName());
+        assertThat(result.getData().getInternalCaseDocumentData().getSscsInternalDocument().getFirst().getValue().getDocumentType()).isEqualTo(DRAFT_DECISION_NOTICE.getValue());
+        assertThat(result.getData().getInternalCaseDocumentData().getSscsInternalDocument().getFirst().getValue().getDocumentDateAdded()).isEqualTo(LocalDate.now().toString());
+        assertThat(result.getData().getInternalCaseDocumentData().getSscsInternalDocument().getFirst().getValue().getDocumentFileName()).isEqualTo("Draft Decision Notice generated on " + LocalDate.now().format(DateTimeFormatter.ofPattern("dd-MM-YYYY")) + ".pdf");
     }
 
     /**
@@ -156,7 +150,7 @@ public abstract class WriteFinalDecisionItBase extends AbstractEventIt {
      *
      */
     @Test
-    public void callToAboutToSubmitHandler_willWriteDraftFinalDecisionToCaseWithGeneratedDateAsNowWhenSubmittedGeneratedDateIsNull() throws Exception {
+    void callToAboutToSubmitHandler_willWriteDraftFinalDecisionToCaseWithGeneratedDateAsNowWhenSubmittedGeneratedDateIsNull() throws Exception {
         setup();
         setJsonAndReplace("callback/writeFinalDecisionDescriptor" + getBenefitType() + ".json", Arrays.asList("START_DATE_PLACEHOLDER", " \"writeFinalDecisionGeneratedDate\" : \"GENERATED_DATE\","), Arrays.asList("2018-10-10", " \"writeFinalDecisionGeneratedDate\" : null,"));
 
@@ -164,17 +158,17 @@ public abstract class WriteFinalDecisionItBase extends AbstractEventIt {
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(Collections.EMPTY_SET, result.getErrors());
+        assertThat(result.getErrors()).isEmpty();
 
-        assertNull(result.getData().getOutcome());
+        assertThat(result.getData().getOutcome()).isNull();
 
 
-        assertNotNull(result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionGeneratedDate());
-        assertEquals(LocalDate.now().toString(), result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionGeneratedDate());
+        assertThat(result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionGeneratedDate()).isNotNull();
+        assertThat(result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionGeneratedDate()).isEqualTo(LocalDate.now().toString());
 
-        assertEquals(DRAFT_DECISION_NOTICE.getValue(), result.getData().getInternalCaseDocumentData().getSscsInternalDocument().getFirst().getValue().getDocumentType());
-        assertEquals(LocalDate.now().toString(), result.getData().getInternalCaseDocumentData().getSscsInternalDocument().getFirst().getValue().getDocumentDateAdded());
-        assertEquals("Draft Decision Notice generated on " + LocalDate.now().format(DateTimeFormatter.ofPattern("dd-MM-YYYY")) + ".pdf", result.getData().getInternalCaseDocumentData().getSscsInternalDocument().getFirst().getValue().getDocumentFileName());
+        assertThat(result.getData().getInternalCaseDocumentData().getSscsInternalDocument().getFirst().getValue().getDocumentType()).isEqualTo(DRAFT_DECISION_NOTICE.getValue());
+        assertThat(result.getData().getInternalCaseDocumentData().getSscsInternalDocument().getFirst().getValue().getDocumentDateAdded()).isEqualTo(LocalDate.now().toString());
+        assertThat(result.getData().getInternalCaseDocumentData().getSscsInternalDocument().getFirst().getValue().getDocumentFileName()).isEqualTo("Draft Decision Notice generated on " + LocalDate.now().format(DateTimeFormatter.ofPattern("dd-MM-YYYY")) + ".pdf");
     }
 
     /**
@@ -185,7 +179,7 @@ public abstract class WriteFinalDecisionItBase extends AbstractEventIt {
      *
      */
     @Test
-    public void callToAboutToSubmitHandler_willWriteDraftFinalDecisionToCaseWithGeneratedDateAsNowWhenSubmittedGeneratedDateIsSet() throws Exception {
+    void callToAboutToSubmitHandler_willWriteDraftFinalDecisionToCaseWithGeneratedDateAsNowWhenSubmittedGeneratedDateIsSet() throws Exception {
         setup();
         setJsonAndReplace("callback/writeFinalDecisionDescriptor" + getBenefitType() + ".json", Arrays.asList("START_DATE_PLACEHOLDER", "GENERATED_DATE"), Arrays.asList("2018-10-10", "2018-10-12"));
 
@@ -193,22 +187,22 @@ public abstract class WriteFinalDecisionItBase extends AbstractEventIt {
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(Collections.EMPTY_SET, result.getErrors());
+        assertThat(result.getErrors()).isEmpty();
 
-        assertNull(result.getData().getOutcome());
+        assertThat(result.getData().getOutcome()).isNull();
 
 
-        assertNotNull(result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionGeneratedDate());
+        assertThat(result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionGeneratedDate()).isNotNull();
 
-        assertEquals(LocalDate.now().toString(), result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionGeneratedDate());
+        assertThat(result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionGeneratedDate()).isEqualTo(LocalDate.now().toString());
 
-        assertEquals(DRAFT_DECISION_NOTICE.getValue(), result.getData().getInternalCaseDocumentData().getSscsInternalDocument().getFirst().getValue().getDocumentType());
-        assertEquals(LocalDate.now().toString(), result.getData().getInternalCaseDocumentData().getSscsInternalDocument().getFirst().getValue().getDocumentDateAdded());
-        assertEquals("Draft Decision Notice generated on " + LocalDate.now().format(DateTimeFormatter.ofPattern("dd-MM-YYYY")) + ".pdf", result.getData().getInternalCaseDocumentData().getSscsInternalDocument().getFirst().getValue().getDocumentFileName());
+        assertThat(result.getData().getInternalCaseDocumentData().getSscsInternalDocument().getFirst().getValue().getDocumentType()).isEqualTo(DRAFT_DECISION_NOTICE.getValue());
+        assertThat(result.getData().getInternalCaseDocumentData().getSscsInternalDocument().getFirst().getValue().getDocumentDateAdded()).isEqualTo(LocalDate.now().toString());
+        assertThat(result.getData().getInternalCaseDocumentData().getSscsInternalDocument().getFirst().getValue().getDocumentFileName()).isEqualTo("Draft Decision Notice generated on " + LocalDate.now().format(DateTimeFormatter.ofPattern("dd-MM-YYYY")) + ".pdf");
     }
 
     @Test
-    public void callToAboutToSubmitHandler_willWriteDraftFinalDecisionToCaseForNonDescriptorRoute() throws Exception {
+    void callToAboutToSubmitHandler_willWriteDraftFinalDecisionToCaseForNonDescriptorRoute() throws Exception {
         setup();
         setJsonAndReplace("callback/writeFinalDecisionNonDescriptor.json", Arrays.asList("START_DATE_PLACEHOLDER", "BENEFIT_TYPE"), Arrays.asList("2018-10-10", getBenefitType()));
 
@@ -216,17 +210,17 @@ public abstract class WriteFinalDecisionItBase extends AbstractEventIt {
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(Collections.EMPTY_SET, result.getErrors());
+        assertThat(result.getErrors()).isEmpty();
 
-        assertNull(result.getData().getOutcome());
+        assertThat(result.getData().getOutcome()).isNull();
 
-        assertEquals(DRAFT_DECISION_NOTICE.getValue(), result.getData().getInternalCaseDocumentData().getSscsInternalDocument().getFirst().getValue().getDocumentType());
-        assertEquals(LocalDate.now().toString(), result.getData().getInternalCaseDocumentData().getSscsInternalDocument().getFirst().getValue().getDocumentDateAdded());
-        assertEquals("Draft Decision Notice generated on " + LocalDate.now().format(DateTimeFormatter.ofPattern("dd-MM-YYYY")) + ".pdf", result.getData().getInternalCaseDocumentData().getSscsInternalDocument().getFirst().getValue().getDocumentFileName());
+        assertThat(result.getData().getInternalCaseDocumentData().getSscsInternalDocument().getFirst().getValue().getDocumentType()).isEqualTo(DRAFT_DECISION_NOTICE.getValue());
+        assertThat(result.getData().getInternalCaseDocumentData().getSscsInternalDocument().getFirst().getValue().getDocumentDateAdded()).isEqualTo(LocalDate.now().toString());
+        assertThat(result.getData().getInternalCaseDocumentData().getSscsInternalDocument().getFirst().getValue().getDocumentFileName()).isEqualTo("Draft Decision Notice generated on " + LocalDate.now().format(DateTimeFormatter.ofPattern("dd-MM-YYYY")) + ".pdf");
     }
 
     @Test
-    public void callToAboutToSubmitHandler_willWriteManuallyUploadedFinalDecisionToCaseForNonDescriptorRoute() throws Exception {
+    void callToAboutToSubmitHandler_willWriteManuallyUploadedFinalDecisionToCaseForNonDescriptorRoute() throws Exception {
         setup();
         setJsonAndReplace("callback/writeFinalDecisionManualUploadNonDescriptor.json", Arrays.asList("BENEFIT_TYPE"), Arrays.asList(getBenefitType()));
 
@@ -234,12 +228,12 @@ public abstract class WriteFinalDecisionItBase extends AbstractEventIt {
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(Collections.EMPTY_SET, result.getErrors());
+        assertThat(result.getErrors()).isEmpty();
 
-        assertNull(result.getData().getOutcome());
+        assertThat(result.getData().getOutcome()).isNull();
 
-        assertEquals(DRAFT_DECISION_NOTICE.getValue(), result.getData().getInternalCaseDocumentData().getSscsInternalDocument().getFirst().getValue().getDocumentType());
-        assertEquals(LocalDate.now().toString(), result.getData().getInternalCaseDocumentData().getSscsInternalDocument().get(0).getValue().getDocumentDateAdded());
-        assertEquals("Draft Decision Notice generated on " + LocalDate.now().format(DateTimeFormatter.ofPattern("dd-MM-yyyy")) + ".pdf", result.getData().getInternalCaseDocumentData().getSscsInternalDocument().getFirst().getValue().getDocumentFileName());
+        assertThat(result.getData().getInternalCaseDocumentData().getSscsInternalDocument().getFirst().getValue().getDocumentType()).isEqualTo(DRAFT_DECISION_NOTICE.getValue());
+        assertThat(result.getData().getInternalCaseDocumentData().getSscsInternalDocument().getFirst().getValue().getDocumentDateAdded()).isEqualTo(LocalDate.now().toString());
+        assertThat(result.getData().getInternalCaseDocumentData().getSscsInternalDocument().getFirst().getValue().getDocumentFileName()).isEqualTo("Draft Decision Notice generated on " + LocalDate.now().format(DateTimeFormatter.ofPattern("dd-MM-yyyy")) + ".pdf");
     }
 }

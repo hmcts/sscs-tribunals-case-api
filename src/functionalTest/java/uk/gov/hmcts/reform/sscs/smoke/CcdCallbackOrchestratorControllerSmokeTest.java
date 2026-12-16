@@ -1,22 +1,22 @@
 package uk.gov.hmcts.reform.sscs.smoke;
 
-import static org.junit.Assert.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import org.apache.commons.io.FileUtils;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.cloud.openfeign.EnableFeignClients;
 import org.springframework.core.io.ClassPathResource;
-import org.springframework.http.*;
+import org.springframework.http.HttpStatus;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.test.context.junit4.SpringRunner;
+import org.springframework.test.web.servlet.client.EntityExchangeResult;
+import org.springframework.test.web.servlet.client.RestTestClient;
 import uk.gov.hmcts.reform.ccd.client.CoreCaseDataApi;
 import uk.gov.hmcts.reform.idam.client.IdamApi;
 import uk.gov.hmcts.reform.sscs.TribunalsCaseApiApplication;
@@ -25,12 +25,12 @@ import uk.gov.hmcts.reform.sscs.idam.IdamService;
 import uk.gov.hmcts.reform.sscs.idam.IdamTokens;
 import uk.gov.hmcts.reform.sscs.service.servicebus.SendCallbackHandler;
 
-
-@RunWith(SpringRunner.class)
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@AutoConfigureRestTestClient
 @ContextConfiguration(classes = {TribunalsCaseApiApplication.class})
 @EnableFeignClients(basePackageClasses = {IdamApi.class})
-public class CcdCallbackOrchestratorControllerSmokeTest {
+class CcdCallbackOrchestratorControllerSmokeTest {
+
     @MockitoBean
     private SendCallbackHandler sendCallbackHandler;
 
@@ -40,32 +40,38 @@ public class CcdCallbackOrchestratorControllerSmokeTest {
     @MockitoBean
     private CoreCaseDataApi coreCaseDataApi;
 
-    @Autowired
-    private IdamService idamService;
+    private final IdamService idamService;
 
-    @Autowired
-    private TestRestTemplate restTemplate;
+    private final RestTestClient restTestClient;
 
     private IdamTokens idamTokens;
 
-    @Before
-    public void setUp() {
+    @Autowired
+    CcdCallbackOrchestratorControllerSmokeTest(final IdamService idamService, final RestTestClient restTestClient) {
+        this.idamService = idamService;
+        this.restTestClient = restTestClient;
+    }
+
+    @BeforeEach
+    void setUp() {
         idamTokens = idamService.getIdamTokens();
     }
 
     @Test
-    public void canAuthenticateAndPlaceJsonBodyInAMessageQueue() throws Exception {
+    void canAuthenticateAndPlaceJsonBodyInAMessageQueue() throws Exception {
+        final String jsonCallbackForTest = getJsonCallbackForTest();
 
-        HttpHeaders headers = new HttpHeaders();
-        headers.set("ServiceAuthorization", idamTokens.getServiceAuthorization());
-        String jsonCallbackForTest = getJsonCallbackForTest("interlocutoryReviewStateCallback.json");
-        HttpEntity<String> request = new HttpEntity<String>(jsonCallbackForTest, headers);
-        ResponseEntity<String> response = restTemplate.exchange("/send", HttpMethod.POST, request, String.class);
+        final EntityExchangeResult<String> result = restTestClient.post()
+            .uri("/send")
+            .header("ServiceAuthorization", idamTokens.getServiceAuthorization())
+            .body(jsonCallbackForTest)
+            .exchange()
+            .returnResult(String.class);
 
-        assertEquals(HttpStatus.OK, response.getStatusCode());
+        assertThat(result.getStatus()).isEqualTo(HttpStatus.OK);
     }
 
-    public String getJsonCallbackForTest(String path) throws IOException {
-        return FileUtils.readFileToString(new ClassPathResource(path).getFile(), StandardCharsets.UTF_8.name());
+    private String getJsonCallbackForTest() throws IOException {
+        return FileUtils.readFileToString(new ClassPathResource("interlocutoryReviewStateCallback.json").getFile(), StandardCharsets.UTF_8.name());
     }
 }

@@ -1,6 +1,6 @@
 package uk.gov.hmcts.reform.sscs.callback;
 
-import static org.junit.Assert.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
@@ -14,12 +14,11 @@ import static uk.gov.hmcts.reform.sscs.helper.IntegrationTestHelper.getRequestWi
 import java.io.IOException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
-import java.util.Collections;
 import org.apache.commons.io.IOUtils;
-import org.junit.Before;
-import org.junit.Test;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpStatus;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -32,7 +31,7 @@ import uk.gov.hmcts.reform.sscs.service.EvidenceManagementService;
 
 @SpringBootTest
 @AutoConfigureMockMvc
-public class IssueFinalDecisionIt extends AbstractEventIt {
+class IssueFinalDecisionIt extends AbstractEventIt {
 
     @MockitoBean
     private CoreCaseDataApi coreCaseDataApi;
@@ -43,14 +42,14 @@ public class IssueFinalDecisionIt extends AbstractEventIt {
     @MockitoBean
     private EvidenceManagementService evidenceManagementService;
 
-    @Before
-    public void setup() throws IOException {
+    @BeforeEach
+    void setup() throws IOException {
         json = getJson("callback/issueFinalDecisionDescriptorCallback.json");
         super.setup();
     }
 
     @Test
-    public void callToAboutToSubmitHandlerForDescriptorGenerateRoute_willMoveDraftDecisionToDecisionNotice() throws Exception {
+    void callToAboutToSubmitHandlerForDescriptorGenerateRoute_willMoveDraftDecisionToDecisionNotice() throws Exception {
         byte[] pdfBytes = IOUtils.toByteArray(getClass().getClassLoader().getResourceAsStream("pdf/sample.pdf"));
         when(evidenceManagementService.download(any(), anyString())).thenReturn(pdfBytes);
 
@@ -61,20 +60,20 @@ public class IssueFinalDecisionIt extends AbstractEventIt {
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(Collections.EMPTY_SET, result.getErrors());
-        assertEquals(DECISION_IN_FAVOUR_OF_APPELLANT.getId(), result.getData().getOutcome());
+        assertThat(result.getErrors()).isEmpty();
+        assertThat(result.getData().getOutcome()).isEqualTo(DECISION_IN_FAVOUR_OF_APPELLANT.getId());
 
-        assertEquals(FINAL_DECISION_NOTICE.getValue(), result.getData().getSscsDocument().get(0).getValue().getDocumentType());
-        assertEquals(FINAL_DECISION_ISSUED, result.getData().getDwpState());
-        assertEquals("some location", result.getData().getSscsDocument().get(0).getValue().getDocumentLink().getDocumentUrl());
-        assertEquals("Addition B - Final Decision Notice issued on " + LocalDate.now().format(DateTimeFormatter.ofPattern("dd-MM-YYYY")) + ".pdf", result.getData().getSscsDocument().get(0).getValue().getDocumentFileName());
-        assertEquals("B", result.getData().getSscsDocument().get(0).getValue().getBundleAddition());
-        assertEquals("some location", result.getData().getSscsDocument().get(0).getValue().getDocumentLink().getDocumentUrl());
+        assertThat(result.getData().getSscsDocument().getFirst().getValue().getDocumentType()).isEqualTo(FINAL_DECISION_NOTICE.getValue());
+        assertThat(result.getData().getDwpState()).isEqualTo(FINAL_DECISION_ISSUED);
+        assertThat(result.getData().getSscsDocument().getFirst().getValue().getDocumentLink().getDocumentUrl()).isEqualTo("some location");
+        assertThat(result.getData().getSscsDocument().getFirst().getValue().getDocumentFileName()).isEqualTo("Addition B - Final Decision Notice issued on " + LocalDate.now().format(DateTimeFormatter.ofPattern("dd-MM-YYYY")) + ".pdf");
+        assertThat(result.getData().getSscsDocument().getFirst().getValue().getBundleAddition()).isEqualTo("B");
+        assertThat(result.getData().getSscsDocument().getFirst().getValue().getDocumentLink().getDocumentUrl()).isEqualTo("some location");
 
     }
 
     @Test
-    public void callToAboutToSubmitHandlerForNonDescriptorGenerateRoute_willMoveDraftDecisionToDecisionNotice() throws Exception {
+    void callToAboutToSubmitHandlerForNonDescriptorGenerateRoute_willMoveDraftDecisionToDecisionNotice() throws Exception {
         byte[] pdfBytes = IOUtils.toByteArray(getClass().getClassLoader().getResourceAsStream("pdf/sample.pdf"));
         when(evidenceManagementService.download(any(), anyString())).thenReturn(pdfBytes);
 
@@ -85,20 +84,20 @@ public class IssueFinalDecisionIt extends AbstractEventIt {
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(Collections.EMPTY_SET, result.getErrors());
-        assertEquals(DECISION_IN_FAVOUR_OF_APPELLANT.getId(), result.getData().getOutcome());
+        assertThat(result.getErrors()).isEmpty();
+        assertThat(result.getData().getOutcome()).isEqualTo(DECISION_IN_FAVOUR_OF_APPELLANT.getId());
 
-        assertEquals(FINAL_DECISION_NOTICE.getValue(), result.getData().getSscsDocument().get(0).getValue().getDocumentType());
-        assertEquals(FINAL_DECISION_ISSUED, result.getData().getDwpState());
-        assertEquals("some location", result.getData().getSscsDocument().get(0).getValue().getDocumentLink().getDocumentUrl());
-        assertEquals("Addition B - Final Decision Notice issued on " + LocalDate.now().format(DateTimeFormatter.ofPattern("dd-MM-YYYY")) + ".pdf", result.getData().getSscsDocument().get(0).getValue().getDocumentFileName());
-        assertEquals("B", result.getData().getSscsDocument().get(0).getValue().getBundleAddition());
-        assertEquals("some location", result.getData().getSscsDocument().get(0).getValue().getDocumentLink().getDocumentUrl());
+        assertThat(result.getData().getSscsDocument().getFirst().getValue().getDocumentType()).isEqualTo(FINAL_DECISION_NOTICE.getValue());
+        assertThat(result.getData().getDwpState()).isEqualTo(FINAL_DECISION_ISSUED);
+        assertThat(result.getData().getSscsDocument().getFirst().getValue().getDocumentLink().getDocumentUrl()).isEqualTo("some location");
+        assertThat(result.getData().getSscsDocument().getFirst().getValue().getDocumentFileName()).isEqualTo("Addition B - Final Decision Notice issued on " + LocalDate.now().format(DateTimeFormatter.ofPattern("dd-MM-YYYY")) + ".pdf");
+        assertThat(result.getData().getSscsDocument().getFirst().getValue().getBundleAddition()).isEqualTo("B");
+        assertThat(result.getData().getSscsDocument().getFirst().getValue().getDocumentLink().getDocumentUrl()).isEqualTo("some location");
 
     }
 
     @Test
-    public void callToAboutToSubmitHandlerForNonDescriptorUploadRoute_willMoveDraftDecisionToDecisionNotice() throws Exception {
+    void callToAboutToSubmitHandlerForNonDescriptorUploadRoute_willMoveDraftDecisionToDecisionNotice() throws Exception {
         byte[] pdfBytes = IOUtils.toByteArray(getClass().getClassLoader().getResourceAsStream("pdf/sample.pdf"));
         when(evidenceManagementService.download(any(), anyString())).thenReturn(pdfBytes);
 
@@ -109,20 +108,20 @@ public class IssueFinalDecisionIt extends AbstractEventIt {
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(Collections.EMPTY_SET, result.getErrors());
-        assertEquals(DECISION_IN_FAVOUR_OF_APPELLANT.getId(), result.getData().getOutcome());
+        assertThat(result.getErrors()).isEmpty();
+        assertThat(result.getData().getOutcome()).isEqualTo(DECISION_IN_FAVOUR_OF_APPELLANT.getId());
 
-        assertEquals(FINAL_DECISION_NOTICE.getValue(), result.getData().getSscsDocument().get(0).getValue().getDocumentType());
-        assertEquals(FINAL_DECISION_ISSUED, result.getData().getDwpState());
-        assertEquals("some location", result.getData().getSscsDocument().get(0).getValue().getDocumentLink().getDocumentUrl());
-        assertEquals("Addition B - Final Decision Notice issued on " + LocalDate.now().format(DateTimeFormatter.ofPattern("dd-MM-YYYY")) + ".pdf", result.getData().getSscsDocument().get(0).getValue().getDocumentFileName());
-        assertEquals("B", result.getData().getSscsDocument().get(0).getValue().getBundleAddition());
-        assertEquals("some location", result.getData().getSscsDocument().get(0).getValue().getDocumentLink().getDocumentUrl());
+        assertThat(result.getData().getSscsDocument().getFirst().getValue().getDocumentType()).isEqualTo(FINAL_DECISION_NOTICE.getValue());
+        assertThat(result.getData().getDwpState()).isEqualTo(FINAL_DECISION_ISSUED);
+        assertThat(result.getData().getSscsDocument().getFirst().getValue().getDocumentLink().getDocumentUrl()).isEqualTo("some location");
+        assertThat(result.getData().getSscsDocument().getFirst().getValue().getDocumentFileName()).isEqualTo("Addition B - Final Decision Notice issued on " + LocalDate.now().format(DateTimeFormatter.ofPattern("dd-MM-YYYY")) + ".pdf");
+        assertThat(result.getData().getSscsDocument().getFirst().getValue().getBundleAddition()).isEqualTo("B");
+        assertThat(result.getData().getSscsDocument().getFirst().getValue().getDocumentLink().getDocumentUrl()).isEqualTo("some location");
 
     }
 
     @Test
-    public void callToAboutToSubmitHandlerForDescriptorUploadRoute_willMoveDraftDecisionToDecisionNotice() throws Exception {
+    void callToAboutToSubmitHandlerForDescriptorUploadRoute_willMoveDraftDecisionToDecisionNotice() throws Exception {
         byte[] pdfBytes = IOUtils.toByteArray(getClass().getClassLoader().getResourceAsStream("pdf/sample.pdf"));
         when(evidenceManagementService.download(any(), anyString())).thenReturn(pdfBytes);
 
@@ -133,15 +132,15 @@ public class IssueFinalDecisionIt extends AbstractEventIt {
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(Collections.EMPTY_SET, result.getErrors());
-        assertEquals(DECISION_IN_FAVOUR_OF_APPELLANT.getId(), result.getData().getOutcome());
+        assertThat(result.getErrors()).isEmpty();
+        assertThat(result.getData().getOutcome()).isEqualTo(DECISION_IN_FAVOUR_OF_APPELLANT.getId());
 
-        assertEquals(FINAL_DECISION_NOTICE.getValue(), result.getData().getSscsDocument().get(0).getValue().getDocumentType());
-        assertEquals(FINAL_DECISION_ISSUED, result.getData().getDwpState());
-        assertEquals("some location", result.getData().getSscsDocument().get(0).getValue().getDocumentLink().getDocumentUrl());
-        assertEquals("Addition B - Final Decision Notice issued on " + LocalDate.now().format(DateTimeFormatter.ofPattern("dd-MM-YYYY")) + ".pdf", result.getData().getSscsDocument().get(0).getValue().getDocumentFileName());
-        assertEquals("B", result.getData().getSscsDocument().get(0).getValue().getBundleAddition());
-        assertEquals("some location", result.getData().getSscsDocument().get(0).getValue().getDocumentLink().getDocumentUrl());
+        assertThat(result.getData().getSscsDocument().getFirst().getValue().getDocumentType()).isEqualTo(FINAL_DECISION_NOTICE.getValue());
+        assertThat(result.getData().getDwpState()).isEqualTo(FINAL_DECISION_ISSUED);
+        assertThat(result.getData().getSscsDocument().getFirst().getValue().getDocumentLink().getDocumentUrl()).isEqualTo("some location");
+        assertThat(result.getData().getSscsDocument().getFirst().getValue().getDocumentFileName()).isEqualTo("Addition B - Final Decision Notice issued on " + LocalDate.now().format(DateTimeFormatter.ofPattern("dd-MM-YYYY")) + ".pdf");
+        assertThat(result.getData().getSscsDocument().getFirst().getValue().getBundleAddition()).isEqualTo("B");
+        assertThat(result.getData().getSscsDocument().getFirst().getValue().getDocumentLink().getDocumentUrl()).isEqualTo("some location");
 
     }
 

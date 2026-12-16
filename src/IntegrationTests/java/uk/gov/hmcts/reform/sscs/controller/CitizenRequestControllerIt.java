@@ -1,6 +1,6 @@
 package uk.gov.hmcts.reform.sscs.controller;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -18,15 +18,13 @@ import java.util.Optional;
 import java.util.function.Consumer;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Captor;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.web.servlet.MockMvc;
 import uk.gov.hmcts.reform.sscs.ccd.domain.SscsCaseData;
 import uk.gov.hmcts.reform.sscs.ccd.domain.SscsCaseDetails;
@@ -38,7 +36,6 @@ import uk.gov.hmcts.reform.sscs.idam.UserDetails;
 import uk.gov.hmcts.reform.sscs.service.AirLookupService;
 import uk.gov.hmcts.reform.sscs.service.OnlineHearingService;
 
-@ExtendWith(SpringExtension.class)
 @SpringBootTest
 @AutoConfigureMockMvc(addFilters = false)
 @TestPropertySource(locations = "classpath:config/application_it.properties")
@@ -70,7 +67,7 @@ class CitizenRequestControllerIt {
     private IdamTokens idamTokens;
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         idamTokens = IdamTokens.builder().build();
         caseData = HEARING_RECORDING_CCD.getDeserializeMessage();
         sscsCaseDetails = SscsCaseDetails.builder().id(Long.parseLong(CASE_ID)).data(caseData).build();
@@ -82,7 +79,7 @@ class CitizenRequestControllerIt {
     }
 
     @Test
-    public void testGetHearingRecording() throws Exception {
+    void testGetHearingRecording() throws Exception {
         mockMvc.perform(get("/api/request/" + CASE_ID + "/hearingrecording")
                 .header("Authorization", AUTHORIZATION))
                 .andDo(print())
@@ -92,7 +89,7 @@ class CitizenRequestControllerIt {
     }
 
     @Test
-    public void testRequestHearingRecording() throws Exception {
+    void testRequestHearingRecording() throws Exception {
         mockMvc.perform(post("/api/request/" + CASE_ID + "/recordingrequest")
                         .header("Authorization", AUTHORIZATION)
                         .param("hearingIds","1290312038013"))
@@ -109,6 +106,6 @@ class CitizenRequestControllerIt {
         );
         Consumer<SscsCaseDetails> captorValue = captor.getValue();
         captorValue.accept(sscsCaseDetails);
-        assertEquals(2, caseData.getSscsHearingRecordingCaseData().getRequestedHearings().size());
+        assertThat(caseData.getSscsHearingRecordingCaseData().getRequestedHearings()).hasSize(2);
     }
 }

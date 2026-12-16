@@ -24,7 +24,7 @@ import org.springframework.web.client.RestTemplate;
 import uk.gov.hmcts.reform.sscs.util.LogCaptureExtension;
 
 @ExtendWith(MockitoExtension.class)
-public class PostcodeValidatorTest {
+class PostcodeValidatorTest {
     private static final String URL = "https://api.postcodes.io/postcodes/{postcode}/validate";
     private static final String TEST_POSTCODES = "TS2 2ST, TS1 1ST";
 
@@ -39,7 +39,7 @@ public class PostcodeValidatorTest {
     private PostcodeValidator postcodeValidator;
 
     @BeforeEach
-    public void setup() {
+    void setup() {
         postcodeValidator = new PostcodeValidator(URL, true, TEST_POSTCODES, restTemplate);
     }
 
@@ -82,8 +82,8 @@ public class PostcodeValidatorTest {
 
     @Test
     void shouldReturnTrueWhenNotEnabled() {
-        PostcodeValidator postcodeValidator = new PostcodeValidator(URL, false, TEST_POSTCODES, restTemplate);
-        assertThat(postcodeValidator.isValid("W11 1AA")).isTrue();
+        PostcodeValidator validator = new PostcodeValidator(URL, false, TEST_POSTCODES, restTemplate);
+        assertThat(validator.isValid("W11 1AA")).isTrue();
     }
 
     @ParameterizedTest

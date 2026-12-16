@@ -1,7 +1,6 @@
 package uk.gov.hmcts.reform.sscs.callback;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
@@ -16,13 +15,11 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
-import junitparams.JUnitParamsRunner;
 import org.apache.commons.io.IOUtils;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpStatus;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -41,8 +38,7 @@ import uk.gov.hmcts.reform.sscs.service.UserDetailsService;
 
 @SpringBootTest
 @AutoConfigureMockMvc
-@RunWith(JUnitParamsRunner.class)
-public class ProcessAudioVideoIt extends AbstractEventIt {
+class ProcessAudioVideoIt extends AbstractEventIt {
 
     @MockitoBean
     private CcdService ccdService;
@@ -59,8 +55,8 @@ public class ProcessAudioVideoIt extends AbstractEventIt {
     @MockitoBean
     private UserDetailsService userDetailsService;
 
-    @Before
-    public void setup() throws IOException {
+    @BeforeEach
+    void setup() throws IOException {
         when(generateFile.assemble(any())).thenReturn("document.url");
 
         byte[] pdfBytes = IOUtils.toByteArray(getClass().getClassLoader().getResourceAsStream("pdf/sample.pdf"));
@@ -76,7 +72,7 @@ public class ProcessAudioVideoIt extends AbstractEventIt {
     }
 
     @Test
-    public void shouldHandleProcessAudioVideoEventCallbackWithAdmitEvidenceSelected() throws Exception {
+    void shouldHandleProcessAudioVideoEventCallbackWithAdmitEvidenceSelected() throws Exception {
         setJsonAndReplace("callback/processAudioVideoEvidenceCallback.json", "SELECTED_AUDIO_VIDEO_ACTION_PLACEHOLDER", "admitEvidence");
 
         HttpServletResponse response = getResponse(getRequestWithAuthHeader(json, "/ccdAboutToSubmit"));
@@ -86,21 +82,21 @@ public class ProcessAudioVideoIt extends AbstractEventIt {
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(((MockHttpServletResponse) response).getContentAsString());
         SscsCaseData caseData = result.getData();
 
-        assertNull(caseData.getInterlocReviewState());
-        assertEquals(InterlocReferralReason.NONE, caseData.getInterlocReferralReason());
-        assertEquals(DIRECTION_ACTION_REQUIRED, caseData.getDwpState());
-        assertEquals(2, caseData.getSscsDocument().size());
-        assertEquals("Addition A - Audio/Video evidence direction notice issued on " + LocalDate.now().format(DateTimeFormatter.ofPattern("dd-MM-yyyy")) + ".pdf", caseData.getSscsDocument().getFirst().getValue().getDocumentFileName());
-        assertEquals("A", caseData.getSscsDocument().getFirst().getValue().getBundleAddition());
-        assertEquals("Addition B - Appellant - Statement for A/V file: evidence.mp3", caseData.getSscsDocument().getLast().getValue().getDocumentFileName());
-        assertEquals("evidence.mp3", caseData.getSscsDocument().getLast().getValue().getAvDocumentLink().getDocumentFilename());
-        assertEquals("B", caseData.getSscsDocument().getLast().getValue().getBundleAddition());
+        assertThat(caseData.getInterlocReviewState()).isNull();
+        assertThat(caseData.getInterlocReferralReason()).isEqualTo(InterlocReferralReason.NONE);
+        assertThat(caseData.getDwpState()).isEqualTo(DIRECTION_ACTION_REQUIRED);
+        assertThat(caseData.getSscsDocument()).hasSize(2);
+        assertThat(caseData.getSscsDocument().getFirst().getValue().getDocumentFileName()).isEqualTo("Addition A - Audio/Video evidence direction notice issued on " + LocalDate.now().format(DateTimeFormatter.ofPattern("dd-MM-yyyy")) + ".pdf");
+        assertThat(caseData.getSscsDocument().getFirst().getValue().getBundleAddition()).isEqualTo("A");
+        assertThat(caseData.getSscsDocument().getLast().getValue().getDocumentFileName()).isEqualTo("Addition B - Appellant - Statement for A/V file: evidence.mp3");
+        assertThat(caseData.getSscsDocument().getLast().getValue().getAvDocumentLink().getDocumentFilename()).isEqualTo("evidence.mp3");
+        assertThat(caseData.getSscsDocument().getLast().getValue().getBundleAddition()).isEqualTo("B");
 
-        assertNull(caseData.getAudioVideoEvidence());
+        assertThat(caseData.getAudioVideoEvidence()).isNull();
     }
 
     @Test
-    public void shouldHandleProcessAudioVideoEventCallbackWithAdmitEvidenceSelectedAndRip1Document() throws Exception {
+    void shouldHandleProcessAudioVideoEventCallbackWithAdmitEvidenceSelectedAndRip1Document() throws Exception {
         setJsonAndReplace("callback/processAudioVideoEvidenceWithRip1DocumentCallback.json", "SELECTED_AUDIO_VIDEO_ACTION_PLACEHOLDER", "admitEvidence");
 
         HttpServletResponse response = getResponse(getRequestWithAuthHeader(json, "/ccdAboutToSubmit"));
@@ -110,24 +106,24 @@ public class ProcessAudioVideoIt extends AbstractEventIt {
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(((MockHttpServletResponse) response).getContentAsString());
         SscsCaseData caseData = result.getData();
 
-        assertNull(caseData.getInterlocReviewState());
-        assertEquals(InterlocReferralReason.NONE, caseData.getInterlocReferralReason());
-        assertEquals(DIRECTION_ACTION_REQUIRED, caseData.getDwpState());
-        assertEquals(2, caseData.getSscsDocument().size());
-        assertEquals("Addition A - Audio/Video evidence direction notice issued on " + LocalDate.now().format(DateTimeFormatter.ofPattern("dd-MM-yyyy")) + ".pdf", caseData.getSscsDocument().getFirst().getValue().getDocumentFileName());
-        assertEquals("A", caseData.getSscsDocument().getFirst().getValue().getBundleAddition());
-        assertEquals("Addition B - DWP - RIP 1 document for A/V file: evidence.mp3", caseData.getSscsDocument().getLast().getValue().getDocumentFileName());
-        assertEquals("B", caseData.getSscsDocument().getLast().getValue().getBundleAddition());
-        assertEquals("dwp", caseData.getSscsDocument().getLast().getValue().getPartyUploaded().getValue());
-        assertEquals("evidence.mp3", caseData.getDwpDocuments().getLast().getValue().getDocumentFileName());
-        assertEquals("evidence.mp3", caseData.getDwpDocuments().getLast().getValue().getAvDocumentLink().getDocumentFilename());
-        assertEquals("dwp", caseData.getDwpDocuments().getLast().getValue().getPartyUploaded().getValue());
+        assertThat(caseData.getInterlocReviewState()).isNull();
+        assertThat(caseData.getInterlocReferralReason()).isEqualTo(InterlocReferralReason.NONE);
+        assertThat(caseData.getDwpState()).isEqualTo(DIRECTION_ACTION_REQUIRED);
+        assertThat(caseData.getSscsDocument()).hasSize(2);
+        assertThat(caseData.getSscsDocument().getFirst().getValue().getDocumentFileName()).isEqualTo("Addition A - Audio/Video evidence direction notice issued on " + LocalDate.now().format(DateTimeFormatter.ofPattern("dd-MM-yyyy")) + ".pdf");
+        assertThat(caseData.getSscsDocument().getFirst().getValue().getBundleAddition()).isEqualTo("A");
+        assertThat(caseData.getSscsDocument().getLast().getValue().getDocumentFileName()).isEqualTo("Addition B - DWP - RIP 1 document for A/V file: evidence.mp3");
+        assertThat(caseData.getSscsDocument().getLast().getValue().getBundleAddition()).isEqualTo("B");
+        assertThat(caseData.getSscsDocument().getLast().getValue().getPartyUploaded().getValue()).isEqualTo("dwp");
+        assertThat(caseData.getDwpDocuments().getLast().getValue().getDocumentFileName()).isEqualTo("evidence.mp3");
+        assertThat(caseData.getDwpDocuments().getLast().getValue().getAvDocumentLink().getDocumentFilename()).isEqualTo("evidence.mp3");
+        assertThat(caseData.getDwpDocuments().getLast().getValue().getPartyUploaded().getValue()).isEqualTo("dwp");
 
-        assertNull(caseData.getAudioVideoEvidence());
+        assertThat(caseData.getAudioVideoEvidence()).isNull();
     }
 
     @Test
-    public void shouldHandleProcessAudioVideoEventCallbackWithExcludeEvidenceSelected() throws Exception {
+    void shouldHandleProcessAudioVideoEventCallbackWithExcludeEvidenceSelected() throws Exception {
         setJsonAndReplace("callback/processAudioVideoEvidenceCallback.json", "SELECTED_AUDIO_VIDEO_ACTION_PLACEHOLDER", "excludeEvidence");
 
         HttpServletResponse response = getResponse(getRequestWithAuthHeader(json, "/ccdAboutToSubmit"));
@@ -137,15 +133,15 @@ public class ProcessAudioVideoIt extends AbstractEventIt {
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(((MockHttpServletResponse) response).getContentAsString());
         SscsCaseData caseData = result.getData();
 
-        assertNull(caseData.getInterlocReviewState());
-        assertEquals(InterlocReferralReason.NONE, caseData.getInterlocReferralReason());
-        assertEquals(DIRECTION_ACTION_REQUIRED, caseData.getDwpState());
-        assertEquals(1, caseData.getSscsDocument().size());
-        assertNull(caseData.getAudioVideoEvidence());
+        assertThat(caseData.getInterlocReviewState()).isNull();
+        assertThat(caseData.getInterlocReferralReason()).isEqualTo(InterlocReferralReason.NONE);
+        assertThat(caseData.getDwpState()).isEqualTo(DIRECTION_ACTION_REQUIRED);
+        assertThat(caseData.getSscsDocument()).hasSize(1);
+        assertThat(caseData.getAudioVideoEvidence()).isNull();
     }
 
     @Test
-    public void shouldHandleProcessAudioVideoEventCallbackWithSendToJudgeSelected() throws Exception {
+    void shouldHandleProcessAudioVideoEventCallbackWithSendToJudgeSelected() throws Exception {
         setJsonAndReplace("callback/processAudioVideoEvidenceCallback.json", "SELECTED_AUDIO_VIDEO_ACTION_PLACEHOLDER", "sendToJudge");
 
         HttpServletResponse response = getResponse(getRequestWithAuthHeader(json, "/ccdAboutToSubmit"));
@@ -155,15 +151,15 @@ public class ProcessAudioVideoIt extends AbstractEventIt {
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(((MockHttpServletResponse) response).getContentAsString());
         SscsCaseData caseData = result.getData();
 
-        assertEquals(REVIEW_BY_JUDGE, caseData.getInterlocReviewState());
-        assertEquals(InterlocReferralReason.REVIEW_AUDIO_VIDEO_EVIDENCE, caseData.getInterlocReferralReason());
-        assertEquals(LocalDate.now(), caseData.getInterlocReferralDate());
-        assertEquals(1, caseData.getAppealNotePad().getNotesCollection().size());
-        assertEquals(ProcessedAction.SENT_TO_JUDGE.getValue(), caseData.getAudioVideoEvidence().get(0).getValue().getProcessedAction().getValue());
+        assertThat(caseData.getInterlocReviewState()).isEqualTo(REVIEW_BY_JUDGE);
+        assertThat(caseData.getInterlocReferralReason()).isEqualTo(InterlocReferralReason.REVIEW_AUDIO_VIDEO_EVIDENCE);
+        assertThat(caseData.getInterlocReferralDate()).isEqualTo(LocalDate.now());
+        assertThat(caseData.getAppealNotePad().getNotesCollection()).hasSize(1);
+        assertThat(caseData.getAudioVideoEvidence().getFirst().getValue().getProcessedAction().getValue()).isEqualTo(ProcessedAction.SENT_TO_JUDGE.getValue());
     }
 
     @Test
-    public void shouldHandleProcessAudioVideoEventCallbackWithSendToAdminSelected() throws Exception {
+    void shouldHandleProcessAudioVideoEventCallbackWithSendToAdminSelected() throws Exception {
         setJsonAndReplace("callback/processAudioVideoEvidenceCallback.json", "SELECTED_AUDIO_VIDEO_ACTION_PLACEHOLDER", "sendToAdmin");
 
         HttpServletResponse response = getResponse(getRequestWithAuthHeader(json, "/ccdAboutToSubmit"));
@@ -173,14 +169,14 @@ public class ProcessAudioVideoIt extends AbstractEventIt {
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(((MockHttpServletResponse) response).getContentAsString());
         SscsCaseData caseData = result.getData();
 
-        assertEquals(AWAITING_ADMIN_ACTION, caseData.getInterlocReviewState());
-        assertEquals(InterlocReferralReason.REVIEW_AUDIO_VIDEO_EVIDENCE, caseData.getInterlocReferralReason());
-        assertEquals(1, caseData.getAppealNotePad().getNotesCollection().size());
-        assertEquals(ProcessedAction.SENT_TO_ADMIN.getValue(), caseData.getAudioVideoEvidence().get(0).getValue().getProcessedAction().getValue());
+        assertThat(caseData.getInterlocReviewState()).isEqualTo(AWAITING_ADMIN_ACTION);
+        assertThat(caseData.getInterlocReferralReason()).isEqualTo(InterlocReferralReason.REVIEW_AUDIO_VIDEO_EVIDENCE);
+        assertThat(caseData.getAppealNotePad().getNotesCollection()).hasSize(1);
+        assertThat(caseData.getAudioVideoEvidence().getFirst().getValue().getProcessedAction().getValue()).isEqualTo(ProcessedAction.SENT_TO_ADMIN.getValue());
     }
 
     @Test
-    public void shouldHandleProcessAudioVideoEventCallbackWithIssueDirectionsNoticeSelected() throws Exception {
+    void shouldHandleProcessAudioVideoEventCallbackWithIssueDirectionsNoticeSelected() throws Exception {
         setJsonAndReplace("callback/processAudioVideoEvidenceWithDueDateCallback.json", "SELECTED_AUDIO_VIDEO_ACTION_PLACEHOLDER", "issueDirectionsNotice");
 
         HttpServletResponse response = getResponse(getRequestWithAuthHeader(json, "/ccdAboutToSubmit"));
@@ -190,13 +186,13 @@ public class ProcessAudioVideoIt extends AbstractEventIt {
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(((MockHttpServletResponse) response).getContentAsString());
         SscsCaseData caseData = result.getData();
 
-        assertEquals(AWAITING_INFORMATION, caseData.getInterlocReviewState());
-        assertEquals(InterlocReferralReason.REVIEW_AUDIO_VIDEO_EVIDENCE, caseData.getInterlocReferralReason());
-        assertEquals(DIRECTION_ACTION_REQUIRED, caseData.getDwpState());
-        assertEquals(1, caseData.getSscsDocument().size());
-        assertEquals(InterlocReferralReason.REVIEW_AUDIO_VIDEO_EVIDENCE, caseData.getInterlocReferralReason());
-        assertEquals(LocalDate.now(), caseData.getInterlocReferralDate());
-        assertEquals(ProcessedAction.DIRECTION_ISSUED.getValue(), caseData.getAudioVideoEvidence().get(0).getValue().getProcessedAction().getValue());
-        assertEquals("2120-10-10", caseData.getDirectionDueDate());
+        assertThat(caseData.getInterlocReviewState()).isEqualTo(AWAITING_INFORMATION);
+        assertThat(caseData.getInterlocReferralReason()).isEqualTo(InterlocReferralReason.REVIEW_AUDIO_VIDEO_EVIDENCE);
+        assertThat(caseData.getDwpState()).isEqualTo(DIRECTION_ACTION_REQUIRED);
+        assertThat(caseData.getSscsDocument()).hasSize(1);
+        assertThat(caseData.getInterlocReferralReason()).isEqualTo(InterlocReferralReason.REVIEW_AUDIO_VIDEO_EVIDENCE);
+        assertThat(caseData.getInterlocReferralDate()).isEqualTo(LocalDate.now());
+        assertThat(caseData.getAudioVideoEvidence().getFirst().getValue().getProcessedAction().getValue()).isEqualTo(ProcessedAction.DIRECTION_ISSUED.getValue());
+        assertThat(caseData.getDirectionDueDate()).isEqualTo("2120-10-10");
     }
 }

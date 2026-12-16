@@ -11,7 +11,6 @@ import ch.qos.logback.classic.Level;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.ArrayList;
 import java.util.List;
-import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -36,7 +35,6 @@ import uk.gov.hmcts.reform.sscs.model.single.hearing.PartyDetails;
 import uk.gov.hmcts.reform.sscs.model.single.hearing.RequestDetails;
 import uk.gov.hmcts.reform.sscs.util.LogCaptureExtension;
 
-@Slf4j
 @ExtendWith(MockitoExtension.class)
 class HmcHearingApiServiceTest {
 
@@ -185,7 +183,7 @@ class HmcHearingApiServiceTest {
 
     @DisplayName("getMaskedHearingPayload should mask sensitive fields in string output")
     @Test
-    void testGetMaskedHearingPayloadMasksCaseNames() throws Exception {
+    void testGetMaskedHearingPayloadMasksCaseNames() {
         IndividualDetails individualDetails = IndividualDetails.builder()
                 .firstName("Paddington")
                 .lastName("Bear")
@@ -228,7 +226,7 @@ class HmcHearingApiServiceTest {
 
     @DisplayName("getMaskedHearingPayload should handle null party individual details")
     @Test
-    void testGetMaskedHearingPayloadWithNullIndividualDetails() throws Exception {
+    void testGetMaskedHearingPayloadWithNullIndividualDetails() {
         PartyDetails partyDetails = PartyDetails.builder()
                .individualDetails(null)
                .build();

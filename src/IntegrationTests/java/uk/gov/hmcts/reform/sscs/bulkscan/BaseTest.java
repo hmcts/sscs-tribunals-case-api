@@ -14,19 +14,23 @@ import static uk.gov.hmcts.reform.sscs.bulkscan.helper.TestConstants.SERVICE_AUT
 import static uk.gov.hmcts.reform.sscs.bulkscan.helper.TestConstants.USER_AUTH_TOKEN;
 import static uk.gov.hmcts.reform.sscs.bulkscan.helper.TestConstants.USER_ID;
 
-import com.github.tomakehurst.wiremock.junit.WireMockRule;
+import com.github.tomakehurst.wiremock.WireMockServer;
 import org.elasticsearch.search.builder.SearchSourceBuilder;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Rule;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.ResponseEntity;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.util.TestSocketUtils;
+import org.springframework.test.web.servlet.client.EntityExchangeResult;
+import org.springframework.test.web.servlet.client.RestTestClient;
 import uk.gov.hmcts.reform.authorisation.ServiceAuthorisationApi;
 import uk.gov.hmcts.reform.sscs.ccd.service.SscsQueryBuilder;
 import uk.gov.hmcts.reform.sscs.idam.IdamService;
@@ -35,12 +39,12 @@ import uk.gov.hmcts.reform.sscs.service.RefDataService;
 import uk.gov.hmcts.reform.sscs.service.VenueService;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@AutoConfigureRestTestClient
 @ActiveProfiles("integration")
 @TestPropertySource(locations = "classpath:config/application_it.properties")
 public abstract class BaseTest {
 
-    @Autowired
-    protected TestRestTemplate restTemplate;
+    private final RestTestClient restTestClient;
 
     @LocalServerPort
     protected int randomServerPort;
@@ -57,31 +61,47 @@ public abstract class BaseTest {
     @MockitoBean
     protected VenueService venueService;
 
-    @Rule
-    public WireMockRule ccdServer;
+    protected WireMockServer ccdServer;
 
-    protected static int wiremockPort = 0;
+    private static final int WIREMOCK_PORT = TestSocketUtils.findAvailableTcpPort();
 
     protected String baseUrl;
 
-    protected IdamTokens idamTokens;
+    private IdamTokens idamTokens;
 
-    static {
-        wiremockPort = TestSocketUtils.findAvailableTcpPort();
-        System.setProperty("core_case_data.api.url", "http://localhost:" + wiremockPort);
+    @DynamicPropertySource
+    static void ccdProperties(final DynamicPropertyRegistry registry) {
+        registry.add("core_case_data.api.url", () -> "http://localhost:" + WIREMOCK_PORT);
     }
 
-    @Before
-    public void setUp() {
-        ccdServer = new WireMockRule(wiremockPort);
+    protected BaseTest(final RestTestClient restTestClient) {
+        this.restTestClient = restTestClient;
+    }
+
+    @BeforeEach
+    void setUp() {
+        ccdServer = new WireMockServer(WIREMOCK_PORT);
         ccdServer.start();
         idamTokens = IdamTokens.builder().idamOauth2Token(USER_AUTH_TOKEN).serviceAuthorization(SERVICE_AUTH_TOKEN).userId(USER_ID).build();
         when(idamService.getIdamTokens()).thenReturn(idamTokens);
     }
 
-    @After
-    public void tearDown() {
+    @AfterEach
+    void tearDown() {
         ccdServer.stop();
+    }
+
+    protected <T> ResponseEntity<T> postForEntity(final String url, final HttpEntity<?> request, final Class<T> responseType) {
+        assert request.getBody() != null;
+        final EntityExchangeResult<T> result = restTestClient.post()
+            .uri(url)
+            .headers(headers -> headers.addAll(request.getHeaders()))
+            .body(request.getBody())
+            .exchange()
+            .returnResult(responseType);
+        return ResponseEntity.status(result.getStatus())
+            .headers(result.getResponseHeaders())
+            .body(result.getResponseBody());
     }
 
     protected void findCaseByForCaseworker(String mrnDate, String benefitType, String nino) {

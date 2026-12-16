@@ -1,7 +1,6 @@
 package uk.gov.hmcts.reform.sscs.callback;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
@@ -14,10 +13,10 @@ import java.io.IOException;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
-import org.junit.Before;
-import org.junit.Test;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpStatus;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -36,7 +35,7 @@ import uk.gov.hmcts.reform.sscs.ccd.domain.SscsDocumentTranslationStatus;
 
 @SpringBootTest
 @AutoConfigureMockMvc
-public class UploadWelshDocumentsIt extends AbstractEventIt {
+class UploadWelshDocumentsIt extends AbstractEventIt {
 
     @MockitoBean
     private CoreCaseDataApi coreCaseDataApi;
@@ -47,13 +46,13 @@ public class UploadWelshDocumentsIt extends AbstractEventIt {
     @MockitoBean
     private AuthTokenGenerator authTokenGenerator;
 
-    @Before
-    public void setup() throws IOException {
+    @BeforeEach
+    void setup() throws IOException {
         setup("callback/uploadWelshDocuments.json");
     }
 
     @Test
-    public void callToAboutToStart_willPopulateOriginalDocumentDropdown() throws Exception {
+    void callToAboutToStart_willPopulateOriginalDocumentDropdown() throws Exception {
         MockHttpServletResponse response = getResponse(getRequestWithAuthHeader(json, "/ccdAboutToStart"));
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
@@ -63,20 +62,20 @@ public class UploadWelshDocumentsIt extends AbstractEventIt {
                 Arrays.asList(new DynamicListItem("sscs1.pdf", "sscs1.pdf"),
                     new DynamicListItem("appellantEvidence.pdf", "appellantEvidence.pdf"))
         );
-        assertEquals(expected, result.getData().getOriginalDocuments());
+        assertThat(result.getData().getOriginalDocuments()).isEqualTo(expected);
     }
 
     @Test
-    public void callToAboutToStart_willProgressWelshCase() throws Exception {
+    void callToAboutToStart_willProgressWelshCase() throws Exception {
         MockHttpServletResponse response = getResponse(getRequestWithAuthHeader(json, "/ccdAboutToStart"));
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertTrue(result.getData().isLanguagePreferenceWelsh());
+        assertThat(result.getData().isLanguagePreferenceWelsh()).isTrue();
     }
 
     @Test
-    public void callToAboutToSubmit_willUpdateCaseAndSetNextEvent() throws Exception {
+    void callToAboutToSubmit_willUpdateCaseAndSetNextEvent() throws Exception {
         String json = getJson("callback/uploadWelshDocumentsOriginalDocumentSelected.json");
         MockHttpServletResponse response = getResponse(getRequestWithAuthHeader(json, "/ccdAboutToSubmit"));
         assertHttpStatus(response, HttpStatus.OK);
@@ -87,15 +86,14 @@ public class UploadWelshDocumentsIt extends AbstractEventIt {
                         .equals(sd.getValue().getDocumentTranslationStatus()))
                 .filter(sd -> result.getData().getOriginalDocuments().getValue().getCode()
                         .equals(sd.getValue().getDocumentLink().getDocumentFilename()))
-                .forEach(data -> assertEquals(SscsDocumentTranslationStatus.TRANSLATION_COMPLETE,
-                        data.getValue().getDocumentTranslationStatus()));
+                .forEach(data -> assertThat(data.getValue().getDocumentTranslationStatus()).isEqualTo(SscsDocumentTranslationStatus.TRANSLATION_COMPLETE));
         // As only one document can be processed at a given time
-        assertEquals("Yes", result.getData().getTranslationWorkOutstanding());
-        assertEquals("sendToDwp", result.getData().getSscsWelshPreviewNextEvent());
+        assertThat(result.getData().getTranslationWorkOutstanding()).isEqualTo("Yes");
+        assertThat(result.getData().getSscsWelshPreviewNextEvent()).isEqualTo("sendToDwp");
     }
 
     @Test
-    public void givenSubmittedCallbackForCancelTranslation_shouldUpdateCaseAndTriggerEvent() throws Exception {
+    void givenSubmittedCallbackForCancelTranslation_shouldUpdateCaseAndTriggerEvent() throws Exception {
         mockIdam();
         mockCcd();
 

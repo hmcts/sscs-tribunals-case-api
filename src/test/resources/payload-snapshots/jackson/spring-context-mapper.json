@@ -1,0 +1,26 @@
+{
+  "deserialization" : {
+    "ACCEPT_SINGLE_VALUE_AS_ARRAY" : false,
+    "ADJUST_DATES_TO_CONTEXT_TIME_ZONE" : true,
+    "FAIL_ON_NULL_FOR_PRIMITIVES" : false,
+    "FAIL_ON_UNKNOWN_PROPERTIES" : false,
+    "READ_UNKNOWN_ENUM_VALUES_AS_NULL" : true,
+    "READ_UNKNOWN_ENUM_VALUES_USING_DEFAULT_VALUE" : false,
+    "USE_BIG_DECIMAL_FOR_FLOATS" : false
+  },
+  "mapper" : {
+    "ACCEPT_CASE_INSENSITIVE_ENUMS" : true,
+    "ACCEPT_CASE_INSENSITIVE_PROPERTIES" : true,
+    "DEFAULT_VIEW_INCLUSION" : false,
+    "SORT_PROPERTIES_ALPHABETICALLY" : false
+  },
+  "propertyNamingStrategy" : "none",
+  "registeredModuleIds" : [ "com.fasterxml.jackson.datatype.jdk8.Jdk8Module", "jackson-datatype-jsr310", "jackson-module-parameter-names", "org.springframework.boot.jackson2.JsonComponentModule", "org.springframework.boot.jackson2.JsonMixinModule" ],
+  "serialization" : {
+    "FAIL_ON_EMPTY_BEANS" : true,
+    "WRITE_DATES_AS_TIMESTAMPS" : false,
+    "WRITE_DURATIONS_AS_TIMESTAMPS" : false,
+    "WRITE_ENUMS_USING_TO_STRING" : false
+  },
+  "serializationInclusion" : "USE_DEFAULTS"
+}

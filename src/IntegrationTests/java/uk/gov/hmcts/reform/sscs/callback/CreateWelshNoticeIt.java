@@ -1,9 +1,6 @@
 package uk.gov.hmcts.reform.sscs.callback;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
@@ -13,7 +10,6 @@ import static org.mockito.Mockito.when;
 import static uk.gov.hmcts.reform.sscs.helper.IntegrationTestHelper.assertHttpStatus;
 import static uk.gov.hmcts.reform.sscs.helper.IntegrationTestHelper.getRequestWithAuthHeader;
 
-import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.Collections;
@@ -21,11 +17,10 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import org.apache.commons.io.IOUtils;
-import org.junit.Before;
-import org.junit.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpStatus;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -44,15 +39,11 @@ import uk.gov.hmcts.reform.sscs.ccd.domain.DynamicListItem;
 import uk.gov.hmcts.reform.sscs.ccd.domain.SscsCaseData;
 import uk.gov.hmcts.reform.sscs.ccd.domain.SscsWelshDocument;
 import uk.gov.hmcts.reform.sscs.service.EvidenceManagementService;
-import uk.gov.hmcts.reform.sscs.service.WelshFooterService;
 import uk.gov.hmcts.reform.sscs.thirdparty.pdfservice.DocmosisPdfService;
 
 @SpringBootTest
 @AutoConfigureMockMvc
-public class CreateWelshNoticeIt extends AbstractEventIt {
-
-    @Autowired
-    private WelshFooterService welshFooterService;
+class CreateWelshNoticeIt extends AbstractEventIt {
 
     @MockitoBean
     private DocmosisPdfService docmosisPdfService;
@@ -72,26 +63,25 @@ public class CreateWelshNoticeIt extends AbstractEventIt {
     @MockitoBean
     UploadResponse uploadResponse;
 
-    @Before
-    public void setup() throws IOException {
+    @BeforeEach
+    void setup() throws IOException {
         setup("callback/createWelshNotice.json");
     }
 
     @Test
-    public void callToAboutToStart_willThrowErrorForNonWelshCase() throws Exception {
+    void callToAboutToStart_willThrowErrorForNonWelshCase() throws Exception {
         String json = getJson("callback/createWelshNoticeNonWelsh.json");
         MockHttpServletResponse response = getResponse(getRequestWithAuthHeader(json, "/ccdAboutToStart"));
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        if (result.getErrors().stream().findAny().isPresent()) {
-            assertEquals("Error: This action is only available for Welsh cases.",
-                    result.getErrors().stream().findAny().get());
+        if (!result.getErrors().isEmpty()) {
+            assertThat(result.getErrors().stream().findAny().get()).isEqualTo("Error: This action is only available for Welsh cases.");
         }
     }
 
     @Test
-    public void callToAboutToStart_willProgressCreateWelshNoticeDirection() throws Exception {
+    void callToAboutToStart_willProgressCreateWelshNoticeDirection() throws Exception {
         String json = getJson("callback/createWelshNoticeDirection.json");
         MockHttpServletResponse response = getResponse(getRequestWithAuthHeader(json, "/ccdAboutToStart"));
         assertHttpStatus(response, HttpStatus.OK);
@@ -107,13 +97,13 @@ public class CreateWelshNoticeIt extends AbstractEventIt {
                 Collections.singletonList(new DynamicListItem("Direction Notice", "Directions Notice"))
         );
 
-        assertTrue(result.getData().isLanguagePreferenceWelsh());
-        assertEquals(expectedNoticeType, result.getData().getOriginalNoticeDocuments());
-        assertEquals(expectedDocumentType, result.getData().getDocumentTypes());
+        assertThat(result.getData().isLanguagePreferenceWelsh()).isTrue();
+        assertThat(result.getData().getOriginalNoticeDocuments()).isEqualTo(expectedNoticeType);
+        assertThat(result.getData().getDocumentTypes()).isEqualTo(expectedDocumentType);
     }
 
     @Test
-    public void callToAboutToStart_willProgressCreateWelshNoticeDecision() throws Exception {
+    void callToAboutToStart_willProgressCreateWelshNoticeDecision() throws Exception {
         String json = getJson("callback/createWelshNoticeDecision.json");
         MockHttpServletResponse response = getResponse(getRequestWithAuthHeader(json, "/ccdAboutToStart"));
         assertHttpStatus(response, HttpStatus.OK);
@@ -129,46 +119,46 @@ public class CreateWelshNoticeIt extends AbstractEventIt {
                 Collections.singletonList(new DynamicListItem("Decision Notice", "Decision Notice"))
         );
 
-        assertTrue(result.getData().isLanguagePreferenceWelsh());
-        assertEquals(expectedNoticeType, result.getData().getOriginalNoticeDocuments());
-        assertEquals(expectedDocumentType, result.getData().getDocumentTypes());
+        assertThat(result.getData().isLanguagePreferenceWelsh()).isTrue();
+        assertThat(result.getData().getOriginalNoticeDocuments()).isEqualTo(expectedNoticeType);
+        assertThat(result.getData().getDocumentTypes()).isEqualTo(expectedDocumentType);
     }
 
     @Test
-    public void shouldHandleCreateWelshNoticeAndGenerateBilingualDocumentEventCallback() throws Exception {
+    void shouldHandleCreateWelshNoticeAndGenerateBilingualDocumentEventCallback() throws Exception {
         byte[] pdfBytes = IOUtils.toByteArray(getClass().getClassLoader().getResourceAsStream("pdf/sample.pdf"));
         when(evidenceManagementService.download(any(), anyString())).thenReturn(pdfBytes);
 
-        UploadResponse uploadResponse = createUploadResponse();
-        when(evidenceManagementService.upload(any(), anyString())).thenReturn(uploadResponse);
+        UploadResponse createUploadResponse = createUploadResponse();
+        when(evidenceManagementService.upload(any(), anyString())).thenReturn(createUploadResponse);
 
         when(docmosisPdfService.createPdf(any(),any())).thenReturn(pdfBytes);
 
-        HttpServletResponse response = getResponse(getRequestWithAuthHeader(json, "/ccdAboutToSubmit"));
+        MockHttpServletResponse response = getResponse(getRequestWithAuthHeader(json, "/ccdAboutToSubmit"));
 
         assertHttpStatus(response, HttpStatus.OK);
 
-        PreSubmitCallbackResponse<SscsCaseData> result = deserialize(((MockHttpServletResponse) response).getContentAsString());
+        PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
         List<SscsWelshDocument> documentList = result.getData().getSscsWelshDocuments();
 
-        assertEquals(2, documentList.size());
-        assertEquals("Direction Notice", documentList.get(0).getValue().getDocumentType());
-        assertEquals("22222.pdf", documentList.get(0).getValue().getDocumentFileName());
-        assertEquals("No", result.getData().getTranslationWorkOutstanding());
-        assertEquals("directionIssuedWelsh", result.getData().getSscsWelshPreviewNextEvent());
-        assertEquals("Direction Notice", documentList.get(1).getValue().getDocumentType());
-        assertNotNull(documentList.get(1).getValue().getDocumentFileName());
+        assertThat(documentList).hasSize(2);
+        assertThat(documentList.getFirst().getValue().getDocumentType()).isEqualTo("Direction Notice");
+        assertThat(documentList.getFirst().getValue().getDocumentFileName()).isEqualTo("22222.pdf");
+        assertThat(result.getData().getTranslationWorkOutstanding()).isEqualTo("No");
+        assertThat(result.getData().getSscsWelshPreviewNextEvent()).isEqualTo("directionIssuedWelsh");
+        assertThat(documentList.get(1).getValue().getDocumentType()).isEqualTo("Direction Notice");
+        assertThat(documentList.get(1).getValue().getDocumentFileName()).isNotNull();
     }
 
     @Test
-    public void givenSubmittedCallbackForCreateWelshNotice_shouldUpdateCaseAndTriggerEvent() throws Exception {
+    void givenSubmittedCallbackForCreateWelshNotice_shouldUpdateCaseAndTriggerEvent() throws Exception {
         mockIdam();
         mockCcd();
 
         MockHttpServletResponse response = getResponse(getRequestWithAuthHeader(json, "/ccdSubmittedEvent"));
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
-        assertNull(result.getData().getSscsWelshPreviewNextEvent());
+        assertThat(result.getData().getSscsWelshPreviewNextEvent()).isNull();
     }
 
 

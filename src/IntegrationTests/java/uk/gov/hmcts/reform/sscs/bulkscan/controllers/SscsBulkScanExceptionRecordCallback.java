@@ -42,21 +42,21 @@ import java.util.Map;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import org.elasticsearch.search.builder.SearchSourceBuilder;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
-import org.junit.runner.RunWith;
 import org.skyscreamer.jsonassert.Customization;
 import org.skyscreamer.jsonassert.JSONAssert;
 import org.skyscreamer.jsonassert.JSONCompareMode;
 import org.skyscreamer.jsonassert.comparator.CustomComparator;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.test.context.junit4.SpringRunner;
+import org.springframework.test.web.servlet.client.RestTestClient;
 import uk.gov.hmcts.reform.sscs.bulkscan.BaseTest;
 import uk.gov.hmcts.reform.sscs.bulkscan.bulkscancore.domain.ErrorResponse;
 import uk.gov.hmcts.reform.sscs.bulkscan.bulkscancore.domain.ExceptionRecord;
@@ -68,9 +68,8 @@ import uk.gov.hmcts.reform.sscs.ccd.domain.FormType;
 import uk.gov.hmcts.reform.sscs.ccd.service.SscsQueryBuilder;
 import uk.gov.hmcts.reform.sscs.model.CourtVenue;
 
-@RunWith(SpringRunner.class)
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
-public class SscsBulkScanExceptionRecordCallback extends BaseTest {
+class SscsBulkScanExceptionRecordCallback extends BaseTest {
 
     private static final String TRANSFORM_EXCEPTION_RECORD = "/transform-exception-record/";
     private static final String TRANSFORM_SCANNED_DATA = "/transform-scanned-data/";
@@ -113,19 +112,24 @@ public class SscsBulkScanExceptionRecordCallback extends BaseTest {
 
     private final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
+    @Autowired
+    SscsBulkScanExceptionRecordCallback(final RestTestClient restTestClient) {
+        super(restTestClient);
+    }
+
     private static String loadJson(String fileName) throws IOException {
         URL url = getResource(fileName);
         return Resources.toString(url, StandardCharsets.UTF_8);
     }
 
-    @Before
-    public void setup() {
+    @BeforeEach
+    void setup() {
         baseUrl = URL + randomServerPort;
     }
 
     //FIXME: delete after bulk scan auto case creation is switch on
     @Test
-    public void should_handle_callback_and_return_caseid_and_state_case_created_in_exception_record_data()
+    void should_handle_callback_and_return_caseid_and_state_case_created_in_exception_record_data()
         throws Exception {
         checkForLinkedCases(NINO);
         findCaseByForCaseworker(MRN_DATE_YESTERDAY_YYYY_MM_DD, "ESA", NINO);
@@ -137,15 +141,14 @@ public class SscsBulkScanExceptionRecordCallback extends BaseTest {
             httpHeaders());
 
         ResponseEntity<SuccessfulTransformationResponse> result =
-            this.restTemplate
-                .postForEntity(baseUrl + TRANSFORM_EXCEPTION_RECORD, request, SuccessfulTransformationResponse.class);
+            postForEntity(baseUrl + TRANSFORM_EXCEPTION_RECORD, request, SuccessfulTransformationResponse.class);
 
         verifyResultData(result, "mappings/exception/valid-appeal-response.json", this::getAppellantTya);
     }
 
     //FIXME: delete after bulk scan auto case creation is switch on
     @Test
-    public void should_transform_incomplete_case_when_data_missing() throws Exception {
+    void should_transform_incomplete_case_when_data_missing() throws Exception {
         when(serviceAuthorisationApi.getServiceName(SERVICE_AUTH_TOKEN)).thenReturn(TEST_SERVICE);
 
         HttpEntity<ExceptionRecord> request = new HttpEntity<>(
@@ -154,8 +157,7 @@ public class SscsBulkScanExceptionRecordCallback extends BaseTest {
         );
 
         ResponseEntity<SuccessfulTransformationResponse> result =
-            this.restTemplate
-                .postForEntity(baseUrl + TRANSFORM_EXCEPTION_RECORD, request, SuccessfulTransformationResponse.class);
+            postForEntity(baseUrl + TRANSFORM_EXCEPTION_RECORD, request, SuccessfulTransformationResponse.class);
 
         verifyResultData(result, "mappings/exception/case-incomplete-response.json", this::getAppellantTya);
 
@@ -163,7 +165,7 @@ public class SscsBulkScanExceptionRecordCallback extends BaseTest {
 
     //FIXME: delete after bulk scan auto case creation is switch on
     @Test
-    public void should_create_non_compliant_case_when_mrn_date_greater_than_13_months() throws Exception {
+    void should_create_non_compliant_case_when_mrn_date_greater_than_13_months() throws Exception {
         checkForLinkedCases(NINO);
         findCaseByForCaseworker("2017-01-01", "ESA", NINO);
 
@@ -176,15 +178,14 @@ public class SscsBulkScanExceptionRecordCallback extends BaseTest {
 
         // When
         ResponseEntity<SuccessfulTransformationResponse> result =
-            this.restTemplate
-                .postForEntity(baseUrl + TRANSFORM_EXCEPTION_RECORD, request, SuccessfulTransformationResponse.class);
+            postForEntity(baseUrl + TRANSFORM_EXCEPTION_RECORD, request, SuccessfulTransformationResponse.class);
 
         verifyResultData(result, "mappings/exception/case-non-compliant-response.json", this::getAppellantTya);
     }
 
     //FIXME: delete after bulk scan auto case creation is switch on
     @Test
-    public void should_return_error_list_populated_when_exception_record_transformation_fails() {
+    void should_return_error_list_populated_when_exception_record_transformation_fails() {
         // Given
         when(serviceAuthorisationApi.getServiceName(SERVICE_AUTH_TOKEN)).thenReturn(TEST_SERVICE);
 
@@ -195,10 +196,10 @@ public class SscsBulkScanExceptionRecordCallback extends BaseTest {
 
         // When
         ResponseEntity<ErrorResponse> result =
-            this.restTemplate.postForEntity(baseUrl + TRANSFORM_EXCEPTION_RECORD, request, ErrorResponse.class);
+            postForEntity(baseUrl + TRANSFORM_EXCEPTION_RECORD, request, ErrorResponse.class);
 
         // Then
-        assertThat(result.getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_ENTITY);
+        assertThat(result.getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
         assertThat(result.getBody().errors)
             .containsOnly("is_hearing_type_oral and is_hearing_type_paper have contradicting values");
 
@@ -207,7 +208,7 @@ public class SscsBulkScanExceptionRecordCallback extends BaseTest {
 
     //FIXME: delete after bulk scan auto case creation is switch on
     @Test
-    public void should_return_error_list_populated_when_key_value_pair_validation_fails() {
+    void should_return_error_list_populated_when_key_value_pair_validation_fails() {
         // Given
         when(serviceAuthorisationApi.getServiceName(SERVICE_AUTH_TOKEN)).thenReturn(TEST_SERVICE);
 
@@ -218,10 +219,10 @@ public class SscsBulkScanExceptionRecordCallback extends BaseTest {
 
         // When
         ResponseEntity<ErrorResponse> result =
-            this.restTemplate.postForEntity(baseUrl + TRANSFORM_EXCEPTION_RECORD, request, ErrorResponse.class);
+            postForEntity(baseUrl + TRANSFORM_EXCEPTION_RECORD, request, ErrorResponse.class);
 
         // Then
-        assertThat(result.getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_ENTITY);
+        assertThat(result.getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
         assertThat(result.getBody().errors)
             .containsOnly("$: property 'invalid_key' is not defined in the schema and the schema does not allow additional properties");
 
@@ -230,7 +231,7 @@ public class SscsBulkScanExceptionRecordCallback extends BaseTest {
 
     //FIXME: delete after bulk scan auto case creation is switch on
     @Test
-    public void should_not_create_duplicate_non_compliant_case_when_mrndate_nino_benefit_code_case_exists() throws Exception {
+    void should_not_create_duplicate_non_compliant_case_when_mrndate_nino_benefit_code_case_exists() throws Exception {
         // Given
         checkForLinkedCases(NINO);
         when(serviceAuthorisationApi.getServiceName(SERVICE_AUTH_TOKEN)).thenReturn(TEST_SERVICE);
@@ -244,10 +245,10 @@ public class SscsBulkScanExceptionRecordCallback extends BaseTest {
 
         // When
         ResponseEntity<ErrorResponse> result =
-            this.restTemplate.postForEntity(baseUrl + TRANSFORM_EXCEPTION_RECORD, request, ErrorResponse.class);
+            postForEntity(baseUrl + TRANSFORM_EXCEPTION_RECORD, request, ErrorResponse.class);
 
         // Then
-        assertThat(result.getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_ENTITY);
+        assertThat(result.getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
         assertThat(result.getBody().errors)
             .containsOnly("Duplicate case already exists - please reject this exception record");
 
@@ -255,7 +256,7 @@ public class SscsBulkScanExceptionRecordCallback extends BaseTest {
     }
 
     @Test
-    public void should_not_search_for_or_link_associated_cases_when_nino_is_invalid() {
+    void should_not_search_for_or_link_associated_cases_when_nino_is_invalid() {
 
         Map<String, String> ninosAndExpectedWarnings = Map.of(
             "N/A", "person1_nino is invalid",
@@ -279,8 +280,7 @@ public class SscsBulkScanExceptionRecordCallback extends BaseTest {
 
             // When
             ResponseEntity<SuccessfulTransformationResponse> result =
-                this.restTemplate
-                    .postForEntity(baseUrl + TRANSFORM_EXCEPTION_RECORD, request, SuccessfulTransformationResponse.class);
+                postForEntity(baseUrl + TRANSFORM_EXCEPTION_RECORD, request, SuccessfulTransformationResponse.class);
 
             // Then
             assertThat(result.getStatusCode()).isEqualTo(HttpStatus.OK);
@@ -296,7 +296,7 @@ public class SscsBulkScanExceptionRecordCallback extends BaseTest {
 
     //FIXME: delete after bulk scan auto case creation is switch on
     @Test
-    public void should_return_warnings_when_tell_tribunal_about_dates_is_true_and_no_excluded_dates_provided() {
+    void should_return_warnings_when_tell_tribunal_about_dates_is_true_and_no_excluded_dates_provided() {
         // Given
         when(serviceAuthorisationApi.getServiceName(SERVICE_AUTH_TOKEN)).thenReturn(TEST_SERVICE);
 
@@ -307,8 +307,7 @@ public class SscsBulkScanExceptionRecordCallback extends BaseTest {
 
         // When
         ResponseEntity<SuccessfulTransformationResponse> result =
-            this.restTemplate
-                .postForEntity(baseUrl + TRANSFORM_EXCEPTION_RECORD, request, SuccessfulTransformationResponse.class);
+            postForEntity(baseUrl + TRANSFORM_EXCEPTION_RECORD, request, SuccessfulTransformationResponse.class);
 
         // Then
         assertThat(result.getStatusCode()).isEqualTo(HttpStatus.OK);
@@ -320,7 +319,7 @@ public class SscsBulkScanExceptionRecordCallback extends BaseTest {
 
     @ParameterizedTest
     @MethodSource("endPoints")
-    public void should_return_status_code_401_when_service_auth_token_is_missing(String url, boolean isAuto) {
+    void should_return_status_code_401_when_service_auth_token_is_missing(String url, boolean isAuto) {
         HttpHeaders headers = new HttpHeaders();
         headers.set(AUTHORIZATION, USER_AUTH_TOKEN);
         headers.set(USER_ID_HEADER, USER_ID);
@@ -331,7 +330,7 @@ public class SscsBulkScanExceptionRecordCallback extends BaseTest {
 
         // When
         ResponseEntity<Void> result =
-            this.restTemplate.postForEntity(url, request, Void.class);
+            postForEntity(url, request, Void.class);
 
         // Then
         assertThat(result.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
@@ -339,7 +338,7 @@ public class SscsBulkScanExceptionRecordCallback extends BaseTest {
 
     @ParameterizedTest
     @MethodSource("endPoints")
-    public void should_return_status_code_403_when_service_auth_token_is_missing(String url, boolean isAuto) {
+    void should_return_status_code_403_when_service_auth_token_is_missing(String url, boolean isAuto) {
         // Given
         when(serviceAuthorisationApi.getServiceName(SERVICE_AUTH_TOKEN)).thenReturn("forbidden_service");
 
@@ -349,7 +348,7 @@ public class SscsBulkScanExceptionRecordCallback extends BaseTest {
 
         // When
         ResponseEntity<Void> result =
-            this.restTemplate.postForEntity(url, request, Void.class);
+            postForEntity(url, request, Void.class);
 
         // Then
         assertThat(result.getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
@@ -358,7 +357,7 @@ public class SscsBulkScanExceptionRecordCallback extends BaseTest {
     }
 
     @Test
-    public void auto_scan_should_handle_callback_and_return_caseid_and_state_case_created() throws Exception {
+    void auto_scan_should_handle_callback_and_return_caseid_and_state_case_created() throws Exception {
         checkForLinkedCases(NINO);
         findCaseByForCaseworker(MRN_DATE_YESTERDAY_YYYY_MM_DD, "ESA", NINO);
 
@@ -370,14 +369,13 @@ public class SscsBulkScanExceptionRecordCallback extends BaseTest {
             httpHeaders());
 
         ResponseEntity<SuccessfulTransformationResponse> result =
-            this.restTemplate
-                .postForEntity(baseUrl + TRANSFORM_SCANNED_DATA, request, SuccessfulTransformationResponse.class);
+            postForEntity(baseUrl + TRANSFORM_SCANNED_DATA, request, SuccessfulTransformationResponse.class);
 
         verifyResultData(result, "mappings/exception/auto-valid-appeal-response.json", this::getAppellantTya);
     }
 
     @Test
-    public void auto_scan_should_handle_callback_and_return_caseid_and_state_case_created_Sscs1U() throws Exception {
+    void auto_scan_should_handle_callback_and_return_caseid_and_state_case_created_Sscs1U() throws Exception {
         checkForLinkedCases(NINO);
         findCaseByForCaseworker(MRN_DATE_YESTERDAY_YYYY_MM_DD, "attendanceAllowance", NINO);
 
@@ -389,15 +387,14 @@ public class SscsBulkScanExceptionRecordCallback extends BaseTest {
             httpHeaders());
 
         ResponseEntity<SuccessfulTransformationResponse> result =
-            this.restTemplate
-                .postForEntity(baseUrl + TRANSFORM_SCANNED_DATA, request, SuccessfulTransformationResponse.class);
+            postForEntity(baseUrl + TRANSFORM_SCANNED_DATA, request, SuccessfulTransformationResponse.class);
 
         verifyResultData(result, "mappings/exception/auto-valid-appeal-response-attendance-allowance.json",
             this::getAppellantTya);
     }
 
     @Test
-    public void auto_scan_with_appointee_should_handle_callback_and_return_caseid_and_state_case_created() throws Exception {
+    void auto_scan_with_appointee_should_handle_callback_and_return_caseid_and_state_case_created() throws Exception {
         checkForLinkedCases(NINO);
         findCaseByForCaseworker(MRN_DATE_YESTERDAY_YYYY_MM_DD, "ESA", NINO);
 
@@ -412,8 +409,7 @@ public class SscsBulkScanExceptionRecordCallback extends BaseTest {
             httpHeaders());
 
         ResponseEntity<SuccessfulTransformationResponse> result =
-            this.restTemplate
-                .postForEntity(baseUrl + TRANSFORM_SCANNED_DATA, request, SuccessfulTransformationResponse.class);
+            postForEntity(baseUrl + TRANSFORM_SCANNED_DATA, request, SuccessfulTransformationResponse.class);
 
         //Epims ID on this expectation is wrong due to a mismatch in how the rpc is resolved when an appointee exists.
         //Will be fixed in SSCS-10704
@@ -422,7 +418,7 @@ public class SscsBulkScanExceptionRecordCallback extends BaseTest {
     }
 
     @Test
-    public void auto_scan_should_not_transform_incomplete_case_when_data_missing() {
+    void auto_scan_should_not_transform_incomplete_case_when_data_missing() {
         when(serviceAuthorisationApi.getServiceName(SERVICE_AUTH_TOKEN)).thenReturn(TEST_SERVICE);
 
         HttpEntity<ExceptionRecord> request = new HttpEntity<>(
@@ -431,10 +427,10 @@ public class SscsBulkScanExceptionRecordCallback extends BaseTest {
         );
 
         ResponseEntity<ErrorResponse> result =
-            this.restTemplate.postForEntity(baseUrl + TRANSFORM_SCANNED_DATA, request, ErrorResponse.class);
+            postForEntity(baseUrl + TRANSFORM_SCANNED_DATA, request, ErrorResponse.class);
 
         // Then
-        assertThat(result.getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_ENTITY);
+        assertThat(result.getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
         assertThat(result.getBody().errors)
             .contains("person1_last_name is empty",
                 "person1_address_line1 is empty",
@@ -449,7 +445,7 @@ public class SscsBulkScanExceptionRecordCallback extends BaseTest {
     }
 
     @Test
-    public void auto_scan_should_handle_callback_and_return_caseid_and_state_case_created_and_remove_spaces_and_lower_case_emails() throws Exception {
+    void auto_scan_should_handle_callback_and_return_caseid_and_state_case_created_and_remove_spaces_and_lower_case_emails() throws Exception {
         checkForLinkedCases(NINO);
         findCaseByForCaseworker(MRN_DATE_YESTERDAY_YYYY_MM_DD, "ESA", NINO);
 
@@ -471,14 +467,13 @@ public class SscsBulkScanExceptionRecordCallback extends BaseTest {
         updateOcrDataFieldValues(request.getBody().getOcrDataFields(), Map.of(HEARING_TYPE_VIDEO, "  Yes ", IS_HEARING_TYPE_PAPER, "  false  ", HEARING_VIDEO_EMAIL, "  MY@EMAIL.COM  "));
 
         final ResponseEntity<SuccessfulTransformationResponse> result =
-            this.restTemplate
-                .postForEntity(baseUrl + TRANSFORM_SCANNED_DATA, request, SuccessfulTransformationResponse.class);
+            postForEntity(baseUrl + TRANSFORM_SCANNED_DATA, request, SuccessfulTransformationResponse.class);
 
         verifyResultData(result, "mappings/exception/auto-valid-appeal-with-emails-response.json", this::getAppointeeTya);
     }
 
     @Test
-    public void auto_scan_should_not_transform_case_when_email_addresses_are_invalid() {
+    void auto_scan_should_not_transform_case_when_email_addresses_are_invalid() {
         checkForLinkedCases(NINO);
         findCaseByForCaseworker(MRN_DATE_YESTERDAY_YYYY_MM_DD, "ESA", NINO);
 
@@ -496,9 +491,9 @@ public class SscsBulkScanExceptionRecordCallback extends BaseTest {
         updateOcrDataFieldValues(request.getBody().getOcrDataFields(), Map.of(HEARING_TYPE_VIDEO, "Yes", IS_HEARING_TYPE_PAPER, "false", HEARING_VIDEO_EMAIL, "my@email.com."));
 
         final ResponseEntity<ErrorResponse> result =
-            this.restTemplate.postForEntity(baseUrl + TRANSFORM_SCANNED_DATA, request, ErrorResponse.class);
+            postForEntity(baseUrl + TRANSFORM_SCANNED_DATA, request, ErrorResponse.class);
 
-        assertThat(result.getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_ENTITY);
+        assertThat(result.getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
         assertThat(result.getBody().errors).containsExactlyInAnyOrder(
             "person1_email is invalid",
             "representative_email is invalid",
@@ -508,7 +503,7 @@ public class SscsBulkScanExceptionRecordCallback extends BaseTest {
     }
 
     @Test
-    public void auto_scan_should_not_transform_case_when_tell_tribunal_about_dates_is_true_and_no_excluded_dates_provided() {
+    void auto_scan_should_not_transform_case_when_tell_tribunal_about_dates_is_true_and_no_excluded_dates_provided() {
         // Given
         when(serviceAuthorisationApi.getServiceName(SERVICE_AUTH_TOKEN)).thenReturn(TEST_SERVICE);
 
@@ -519,7 +514,7 @@ public class SscsBulkScanExceptionRecordCallback extends BaseTest {
 
         // When
         ResponseEntity<ErrorResponse> result =
-            this.restTemplate.postForEntity(baseUrl + TRANSFORM_SCANNED_DATA, request, ErrorResponse.class);
+            postForEntity(baseUrl + TRANSFORM_SCANNED_DATA, request, ErrorResponse.class);
 
         // Then
         assertThat(result.getStatusCode()).isEqualTo(HttpStatus.OK);
@@ -530,7 +525,7 @@ public class SscsBulkScanExceptionRecordCallback extends BaseTest {
     }
 
     @Test
-    public void should_handle_sscs2_callback_and_return_caseid_and_state_case_created_in_exception_record_data()
+    void should_handle_sscs2_callback_and_return_caseid_and_state_case_created_in_exception_record_data()
         throws Exception {
         checkForLinkedCases(NINO);
         findCaseByForCaseworker(MRN_DATE_YESTERDAY_YYYY_MM_DD, CHILD_SUPPORT, NINO);
@@ -546,14 +541,13 @@ public class SscsBulkScanExceptionRecordCallback extends BaseTest {
             httpHeaders());
 
         ResponseEntity<SuccessfulTransformationResponse> result =
-            this.restTemplate
-                .postForEntity(baseUrl + TRANSFORM_EXCEPTION_RECORD, request, SuccessfulTransformationResponse.class);
+            postForEntity(baseUrl + TRANSFORM_EXCEPTION_RECORD, request, SuccessfulTransformationResponse.class);
 
         verifyResultData(result, "mappings/exception/sscs2-valid-appeal-response.json", this::getAppellantTya);
     }
 
     @Test
-    public void should_handle_sscs5_callback_and_return_caseid_and_state_case_created_in_exception_record_data()
+    void should_handle_sscs5_callback_and_return_caseid_and_state_case_created_in_exception_record_data()
         throws Exception {
         checkForLinkedCases(NINO);
         findCaseByForCaseworker(MRN_DATE_YESTERDAY_YYYY_MM_DD, "taxFreeChildcare", NINO);
@@ -569,14 +563,13 @@ public class SscsBulkScanExceptionRecordCallback extends BaseTest {
             httpHeaders());
 
         ResponseEntity<SuccessfulTransformationResponse> result =
-            this.restTemplate
-                .postForEntity(baseUrl + TRANSFORM_EXCEPTION_RECORD, request, SuccessfulTransformationResponse.class);
+            postForEntity(baseUrl + TRANSFORM_EXCEPTION_RECORD, request, SuccessfulTransformationResponse.class);
 
         verifyResultData(result, "mappings/exception/sscs5-valid-appeal-response.json", this::getAppellantTya);
     }
 
     @Test
-    public void should_return_error_list_populated_when_sscs2_key_value_pair_validation_fails() {
+    void should_return_error_list_populated_when_sscs2_key_value_pair_validation_fails() {
         when(serviceAuthorisationApi.getServiceName(SERVICE_AUTH_TOKEN)).thenReturn(TEST_SERVICE);
 
         HttpEntity<ExceptionRecord> request = new HttpEntity<>(
@@ -585,9 +578,9 @@ public class SscsBulkScanExceptionRecordCallback extends BaseTest {
         );
 
         ResponseEntity<ErrorResponse> result =
-            this.restTemplate.postForEntity(baseUrl + TRANSFORM_EXCEPTION_RECORD, request, ErrorResponse.class);
+            postForEntity(baseUrl + TRANSFORM_EXCEPTION_RECORD, request, ErrorResponse.class);
 
-        assertThat(result.getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_ENTITY);
+        assertThat(result.getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_CONTENT);
         assertThat(result.getBody().errors)
             .containsOnly("$: property 'invalid_key' is not defined in the schema and the schema does not allow additional properties");
 
@@ -595,7 +588,7 @@ public class SscsBulkScanExceptionRecordCallback extends BaseTest {
     }
 
     @Test
-    public void should_return_warning_list_populated_when_sscs2_missing_data_validation_fails() {
+    void should_return_warning_list_populated_when_sscs2_missing_data_validation_fails() {
         checkForLinkedCases(NINO);
         findCaseByForCaseworker(MRN_DATE_YESTERDAY_YYYY_MM_DD, CHILD_SUPPORT, NINO);
         when(serviceAuthorisationApi.getServiceName(SERVICE_AUTH_TOKEN)).thenReturn(TEST_SERVICE);
@@ -606,7 +599,7 @@ public class SscsBulkScanExceptionRecordCallback extends BaseTest {
         );
 
         ResponseEntity<ErrorResponse> result =
-            this.restTemplate.postForEntity(baseUrl + TRANSFORM_EXCEPTION_RECORD, request, ErrorResponse.class);
+            postForEntity(baseUrl + TRANSFORM_EXCEPTION_RECORD, request, ErrorResponse.class);
 
         assertThat(result.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(result.getBody().warnings)
@@ -619,7 +612,7 @@ public class SscsBulkScanExceptionRecordCallback extends BaseTest {
     }
 
     @Test
-    public void should_return_warning_list_populated_when_sscs2_appellant_role_empty() {
+    void should_return_warning_list_populated_when_sscs2_appellant_role_empty() {
         checkForLinkedCases(NINO);
         findCaseByForCaseworker(MRN_DATE_YESTERDAY_YYYY_MM_DD, CHILD_SUPPORT, NINO);
         when(serviceAuthorisationApi.getServiceName(SERVICE_AUTH_TOKEN)).thenReturn(TEST_SERVICE);
@@ -630,7 +623,7 @@ public class SscsBulkScanExceptionRecordCallback extends BaseTest {
         );
 
         ResponseEntity<ErrorResponse> result =
-            this.restTemplate.postForEntity(baseUrl + TRANSFORM_EXCEPTION_RECORD, request, ErrorResponse.class);
+            postForEntity(baseUrl + TRANSFORM_EXCEPTION_RECORD, request, ErrorResponse.class);
 
         assertThat(result.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(result.getBody().warnings)
@@ -640,7 +633,7 @@ public class SscsBulkScanExceptionRecordCallback extends BaseTest {
     }
 
     @Test
-    public void should_return_no_warning_when_sscs2_appellant_role_empty_ignore_warnings() {
+    void should_return_no_warning_when_sscs2_appellant_role_empty_ignore_warnings() {
         checkForLinkedCases(NINO);
         findCaseByForCaseworker(MRN_DATE_YESTERDAY_YYYY_MM_DD, CHILD_SUPPORT, NINO);
         when(serviceAuthorisationApi.getServiceName(SERVICE_AUTH_TOKEN)).thenReturn(TEST_SERVICE);
@@ -651,7 +644,7 @@ public class SscsBulkScanExceptionRecordCallback extends BaseTest {
         );
 
         ResponseEntity<ErrorResponse> result =
-            this.restTemplate.postForEntity(baseUrl + TRANSFORM_EXCEPTION_RECORD, request, ErrorResponse.class);
+            postForEntity(baseUrl + TRANSFORM_EXCEPTION_RECORD, request, ErrorResponse.class);
 
         assertThat(result.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(result.getBody().warnings).doesNotContain("is_paying_parent, is_receiving_parent, is_another_party and other_party_details fields are empty");
@@ -660,7 +653,7 @@ public class SscsBulkScanExceptionRecordCallback extends BaseTest {
     }
 
     @Test
-    public void should_return_warning_list_populated_when_sscs2_appellant_role_invalid() {
+    void should_return_warning_list_populated_when_sscs2_appellant_role_invalid() {
         checkForLinkedCases(NINO);
         findCaseByForCaseworker(MRN_DATE_YESTERDAY_YYYY_MM_DD, CHILD_SUPPORT, NINO);
         when(serviceAuthorisationApi.getServiceName(SERVICE_AUTH_TOKEN)).thenReturn(TEST_SERVICE);
@@ -671,7 +664,7 @@ public class SscsBulkScanExceptionRecordCallback extends BaseTest {
         );
 
         ResponseEntity<ErrorResponse> result =
-            this.restTemplate.postForEntity(baseUrl + TRANSFORM_EXCEPTION_RECORD, request, ErrorResponse.class);
+            postForEntity(baseUrl + TRANSFORM_EXCEPTION_RECORD, request, ErrorResponse.class);
 
         assertThat(result.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(result.getBody().warnings)
@@ -681,7 +674,7 @@ public class SscsBulkScanExceptionRecordCallback extends BaseTest {
     }
 
     @Test
-    public void should_return_no_warning_sscs2_appellant_role_invalid_ignore_warning() {
+    void should_return_no_warning_sscs2_appellant_role_invalid_ignore_warning() {
         checkForLinkedCases(NINO);
         findCaseByForCaseworker(MRN_DATE_YESTERDAY_YYYY_MM_DD, CHILD_SUPPORT, NINO);
         when(serviceAuthorisationApi.getServiceName(SERVICE_AUTH_TOKEN)).thenReturn(TEST_SERVICE);
@@ -692,7 +685,7 @@ public class SscsBulkScanExceptionRecordCallback extends BaseTest {
         );
 
         ResponseEntity<ErrorResponse> result =
-            this.restTemplate.postForEntity(baseUrl + TRANSFORM_EXCEPTION_RECORD, request, ErrorResponse.class);
+            postForEntity(baseUrl + TRANSFORM_EXCEPTION_RECORD, request, ErrorResponse.class);
 
         assertThat(result.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(result.getBody().warnings)

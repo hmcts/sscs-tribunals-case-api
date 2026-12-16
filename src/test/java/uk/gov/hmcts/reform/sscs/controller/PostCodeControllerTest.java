@@ -20,7 +20,7 @@ import uk.gov.hmcts.reform.sscs.service.AirLookupService;
 import uk.gov.hmcts.reform.sscs.util.LogCaptureExtension;
 
 @ExtendWith(MockitoExtension.class)
-public class PostCodeControllerTest {
+class PostCodeControllerTest {
 
     private static final String POSTCODE = "CM120NS";
 
@@ -34,7 +34,7 @@ public class PostCodeControllerTest {
     private final LogCaptureExtension logCapture = new LogCaptureExtension(PostCodeController.class);
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         ((Logger) LoggerFactory.getLogger(PostCodeController.class)).setLevel(Level.DEBUG);
     }
 

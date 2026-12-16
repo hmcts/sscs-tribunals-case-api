@@ -2,24 +2,19 @@ package uk.gov.hmcts.reform.sscs.callback;
 
 import static java.lang.String.format;
 import static java.util.Collections.singletonList;
-import static org.hamcrest.CoreMatchers.is;
-import static org.hamcrest.MatcherAssert.assertThat;
-import static org.hamcrest.Matchers.nullValue;
-import static org.junit.Assert.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
 import static uk.gov.hmcts.reform.sscs.ccd.callback.CallbackType.ABOUT_TO_SUBMIT;
 import static uk.gov.hmcts.reform.sscs.ccd.domain.EventType.UPLOAD_FURTHER_EVIDENCE;
 import static uk.gov.hmcts.reform.sscs.ccd.domain.InterlocReferralReason.REVIEW_AUDIO_VIDEO_EVIDENCE;
 
 import java.io.IOException;
 import java.util.List;
-import junitparams.JUnitParamsRunner;
-import junitparams.Parameters;
 import org.jetbrains.annotations.NotNull;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import uk.gov.hmcts.reform.sscs.ccd.callback.PreSubmitCallbackResponse;
 import uk.gov.hmcts.reform.sscs.ccd.domain.Appeal;
 import uk.gov.hmcts.reform.sscs.ccd.domain.DocumentLink;
@@ -33,14 +28,13 @@ import uk.gov.hmcts.reform.sscs.ccd.domain.YesNo;
 
 @SpringBootTest
 @AutoConfigureMockMvc
-@RunWith(JUnitParamsRunner.class)
-public class UploadFurtherEvidenceIt extends AbstractEventIt {
+class UploadFurtherEvidenceIt extends AbstractEventIt {
 
-    public static final String JURISDICTION = "Benefit";
+    static final String JURISDICTION = "Benefit";
     private SscsCaseData sscsCaseData;
 
-    @Before
-    public void setup() throws IOException {
+    @BeforeEach
+    void setup() throws IOException {
         super.setup();
         sscsCaseData = SscsCaseData.builder()
                 .ccdCaseId("1")
@@ -51,27 +45,27 @@ public class UploadFurtherEvidenceIt extends AbstractEventIt {
     }
 
 
-    @Test
-    @Parameters({"pdf", "PDF", "mp3", "MP3", "mp4", "MP4"})
-    public void shouldMoveOneDraftUploadsToSscsDocumentsOrAudioVideoEvidence(String fileType) throws Exception {
+    @ParameterizedTest
+    @ValueSource(strings = {"pdf", "PDF", "mp3", "MP3", "mp4", "MP4"})
+    void shouldMoveOneDraftUploadsToSscsDocumentsOrAudioVideoEvidence(String fileType) throws Exception {
         final List<DraftSscsDocument> draftDocs = getDraftSscsDocuments(format("document.%s", fileType));
         sscsCaseData.setDraftFurtherEvidenceDocuments(draftDocs);
         setJson(sscsCaseData, UPLOAD_FURTHER_EVIDENCE);
         
         PreSubmitCallbackResponse<SscsCaseData> result = assertResponseOkAndGetResult(ABOUT_TO_SUBMIT);
 
-        assertThat(result.getErrors().size(), is(0));
-        assertThat(result.getData().getDraftFurtherEvidenceDocuments(), is(nullValue()));
+        assertThat(result.getErrors()).isEmpty();
+        assertThat(result.getData().getDraftFurtherEvidenceDocuments()).isNull();
         if (fileType.equalsIgnoreCase("pdf")) {
-            assertThat(result.getData().getSscsDocument().size(), is(1));
-            assertThat(result.getData().getAudioVideoEvidence(), is(nullValue()));
-            assertEquals(YesNo.NO, result.getData().getHasUnprocessedAudioVideoEvidence());
+            assertThat(result.getData().getSscsDocument()).hasSize(1);
+            assertThat(result.getData().getAudioVideoEvidence()).isNull();
+            assertThat(result.getData().getHasUnprocessedAudioVideoEvidence()).isEqualTo(YesNo.NO);
         } else {
-            assertThat(result.getData().getSscsDocument(), is(nullValue()));
-            assertThat(result.getData().getAudioVideoEvidence().size(), is(1));
-            assertThat(result.getData().getAudioVideoEvidence().get(0).getValue().getPartyUploaded(), is(UploadParty.CTSC));
-            assertEquals(REVIEW_AUDIO_VIDEO_EVIDENCE, result.getData().getInterlocReferralReason());
-            assertEquals(YesNo.YES, result.getData().getHasUnprocessedAudioVideoEvidence());
+            assertThat(result.getData().getSscsDocument()).isNull();
+            assertThat(result.getData().getAudioVideoEvidence()).hasSize(1);
+            assertThat(result.getData().getAudioVideoEvidence().getFirst().getValue().getPartyUploaded()).isEqualTo(UploadParty.CTSC);
+            assertThat(result.getData().getInterlocReferralReason()).isEqualTo(REVIEW_AUDIO_VIDEO_EVIDENCE);
+            assertThat(result.getData().getHasUnprocessedAudioVideoEvidence()).isEqualTo(YesNo.YES);
         }
     }
 

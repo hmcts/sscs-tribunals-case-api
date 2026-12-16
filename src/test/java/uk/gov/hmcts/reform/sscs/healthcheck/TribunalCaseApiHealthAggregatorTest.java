@@ -1,25 +1,24 @@
 package uk.gov.hmcts.reform.sscs.healthcheck;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 import static org.mockito.MockitoAnnotations.openMocks;
 
 import java.util.ArrayList;
 import java.util.List;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
-import org.springframework.boot.actuate.health.Health;
-import org.springframework.boot.actuate.health.HealthContributor;
-import org.springframework.boot.actuate.health.HealthIndicator;
-import org.springframework.boot.actuate.health.NamedContributor;
-import org.springframework.boot.actuate.health.Status;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.health.contributor.Health;
+import org.springframework.boot.health.contributor.HealthContributors;
+import org.springframework.boot.health.contributor.HealthIndicator;
+import org.springframework.boot.health.contributor.Status;
 
 public class TribunalCaseApiHealthAggregatorTest {
 
     private TribunalCaseApiHealthAggregator tribunalCaseApiHealthAggregator;
 
-    @Before
+    @BeforeEach
     public void setUp() {
         openMocks(this);
         tribunalCaseApiHealthAggregator = new TribunalCaseApiHealthAggregator();
@@ -33,15 +32,15 @@ public class TribunalCaseApiHealthAggregatorTest {
         when(mockCoreCaseData.health()).thenReturn(Health.up().build());
         when(mockDocumentManagement.health()).thenReturn(Health.down().build());
 
-        List<NamedContributor<HealthContributor>> namedContributors = new ArrayList<>();
-        namedContributors.add(NamedContributor.of("coreCaseData", mockCoreCaseData));
-        namedContributors.add(NamedContributor.of("documentManagement", mockDocumentManagement));
+        List<HealthContributors.Entry> namedContributors = new ArrayList<>();
+        namedContributors.add(new HealthContributors.Entry("coreCaseData", mockCoreCaseData));
+        namedContributors.add(new HealthContributors.Entry("documentManagement", mockDocumentManagement));
 
         // when
         Status actual = tribunalCaseApiHealthAggregator.getAggregateStatus();
 
         // then
-        Assert.assertEquals(Health.up().build().getStatus(), actual);
+        assertThat(actual).isEqualTo(Health.up().build().getStatus());
     }
 
     @Test
@@ -53,15 +52,15 @@ public class TribunalCaseApiHealthAggregatorTest {
         when(mockCoreCaseData.health()).thenReturn(Health.down().build());
         when(mockDocumentManagement.health()).thenReturn(Health.up().build());
 
-        List<NamedContributor<HealthContributor>> namedContributors = new ArrayList<>();
-        namedContributors.add(NamedContributor.of("coreCaseData", mockCoreCaseData));
-        namedContributors.add(NamedContributor.of("documentManagement", mockDocumentManagement));
+        List<HealthContributors.Entry> namedContributors = new ArrayList<>();
+        namedContributors.add(new HealthContributors.Entry("coreCaseData", mockCoreCaseData));
+        namedContributors.add(new HealthContributors.Entry("documentManagement", mockDocumentManagement));
 
         // when
         Status actual = tribunalCaseApiHealthAggregator.getAggregateStatus();
 
         // then
-        Assert.assertEquals(Health.up().build().getStatus(), actual);
+        assertThat(actual).isEqualTo(Health.up().build().getStatus());
     }
 
 }

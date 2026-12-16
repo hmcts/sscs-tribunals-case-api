@@ -1,7 +1,6 @@
 package uk.gov.hmcts.reform.sscs.bulkscan.helper;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -13,11 +12,13 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
-import org.springframework.test.context.junit4.SpringRunner;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.junit.jupiter.MockitoSettings;
+import org.mockito.quality.Strictness;
 import uk.gov.hmcts.reform.sscs.bulkscan.domain.CaseEvent;
 import uk.gov.hmcts.reform.sscs.ccd.domain.Appeal;
 import uk.gov.hmcts.reform.sscs.ccd.domain.Appellant;
@@ -37,8 +38,9 @@ import uk.gov.hmcts.reform.sscs.model.dwp.OfficeMapping;
 import uk.gov.hmcts.reform.sscs.service.AirLookupService;
 import uk.gov.hmcts.reform.sscs.service.DwpAddressLookupService;
 
-@RunWith(SpringRunner.class)
-public class SscsDataHelperTest {
+@ExtendWith(MockitoExtension.class)
+@MockitoSettings(strictness = Strictness.LENIENT)
+class SscsDataHelperTest {
 
     private static final DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
@@ -50,8 +52,8 @@ public class SscsDataHelperTest {
 
     private SscsDataHelper sscsDataHelper;
 
-    @Before
-    public void setUp() {
+    @BeforeEach
+    void setUp() {
         sscsDataHelper = new SscsDataHelper(
             new CaseEvent(
                 "appealCreated",
@@ -64,7 +66,7 @@ public class SscsDataHelperTest {
     }
 
     @Test
-    public void givenACaseResponseWithWarnings_thenReturnIncompleteCaseEvent() {
+    void givenACaseResponseWithWarnings_thenReturnIncompleteCaseEvent() {
         LocalDate localDate = LocalDate.now();
 
         Appeal appeal = Appeal.builder().mrnDetails(MrnDetails.builder().mrnDate(localDate.format(formatter)).build()).build();
@@ -73,76 +75,75 @@ public class SscsDataHelperTest {
 
         List<String> warnings = new ArrayList<>();
         warnings.add("Warnings");
-        assertEquals("incompleteApplicationReceived",
-            sscsDataHelper.findEventToCreateCase(CaseResponse.builder()
-                .transformedCase(transformedCase)
-                .warnings(warnings)
-                .build()));
+        assertThat(sscsDataHelper.findEventToCreateCase(CaseResponse.builder()
+            .transformedCase(transformedCase)
+            .warnings(warnings)
+            .build())).isEqualTo("incompleteApplicationReceived");
     }
 
     @Test
-    public void givenACaseResponseWithMrnDateGreaterThan13Months_thenReturnIncompleteCaseEvent() {
+    void givenACaseResponseWithMrnDateGreaterThan13Months_thenReturnIncompleteCaseEvent() {
         LocalDate localDate = LocalDate.now().minusMonths(14);
 
         Appeal appeal = Appeal.builder().mrnDetails(MrnDetails.builder().mrnDate(localDate.format(formatter)).build()).build();
         Map<String, Object> transformedCase = new HashMap<>();
         transformedCase.put("appeal", appeal);
 
-        assertEquals("nonCompliant", sscsDataHelper.findEventToCreateCase(CaseResponse.builder().transformedCase(transformedCase).build()));
+        assertThat(sscsDataHelper.findEventToCreateCase(CaseResponse.builder().transformedCase(transformedCase).build())).isEqualTo("nonCompliant");
     }
 
     @Test
-    public void givenACaseResponseWithNoWarningsAndRecentMrnDate_thenReturnCaseCreatedEvent() {
+    void givenACaseResponseWithNoWarningsAndRecentMrnDate_thenReturnCaseCreatedEvent() {
         LocalDate localDate = LocalDate.now();
 
         Appeal appeal = Appeal.builder().mrnDetails(MrnDetails.builder().mrnDate(localDate.format(formatter)).build()).build();
         Map<String, Object> transformedCase = new HashMap<>();
         transformedCase.put("appeal", appeal);
 
-        assertEquals("validAppealCreated", sscsDataHelper.findEventToCreateCase(CaseResponse.builder().transformedCase(transformedCase).build()));
+        assertThat(sscsDataHelper.findEventToCreateCase(CaseResponse.builder().transformedCase(transformedCase).build())).isEqualTo("validAppealCreated");
     }
 
     @Test
-    public void givenEvidenceExists_thenReturnYes() {
+    void givenEvidenceExists_thenReturnYes() {
         List<SscsDocument> evidence = new ArrayList<>();
         evidence.add(SscsDocument.builder().build());
 
-        assertEquals("Yes", sscsDataHelper.hasEvidence(evidence));
+        assertThat(sscsDataHelper.hasEvidence(evidence)).isEqualTo("Yes");
     }
 
     @Test
-    public void givenEvidenceDoesNotExist_thenReturnNo() {
+    void givenEvidenceDoesNotExist_thenReturnNo() {
         List<SscsDocument> evidence = new ArrayList<>();
 
-        assertEquals("No", sscsDataHelper.hasEvidence(evidence));
+        assertThat(sscsDataHelper.hasEvidence(evidence)).isEqualTo("No");
     }
 
     @Test
-    public void givenAppellantExists_andBenefitTypeCodeIsValid_thenReturnProcessingVenue() {
+    void givenAppellantExists_andBenefitTypeCodeIsValid_thenReturnProcessingVenue() {
         BenefitType testBenefitType = BenefitType.builder().code("PIP").build();
         when(airLookupService.lookupAirVenueNameByPostCode("CR2 8YY", testBenefitType)).thenReturn("Cardiff");
 
         String result = sscsDataHelper.findProcessingVenue("CR2 8YY", testBenefitType);
 
-        assertEquals("Cardiff", result);
+        assertThat(result).isEqualTo("Cardiff");
     }
 
     @Test
-    public void givenASscs2CaseResponseWithChildMaintenance_thenReturnSscsDataMapSet() {
+    void givenASscs2CaseResponseWithChildMaintenance_thenReturnSscsDataMapSet() {
         Map<String, Object> transformedCase = new HashMap<>();
         sscsDataHelper.addSscsDataToMap(transformedCase, null, null, null, FormType.SSCS2, "Test1234", null);
-        assertEquals("Test1234", transformedCase.get("childMaintenanceNumber"));
+        assertThat(transformedCase).containsEntry("childMaintenanceNumber", "Test1234");
     }
 
     @Test
-    public void givenASscs1CaseResponseWithChildMaintenance_thenReturnSscsDataMapIgnoresValue() {
+    void givenASscs1CaseResponseWithChildMaintenance_thenReturnSscsDataMapIgnoresValue() {
         Map<String, Object> transformedCase = new HashMap<>();
         sscsDataHelper.addSscsDataToMap(transformedCase, null, null, null, FormType.SSCS1U, "Test1234", null);
-        assertNull(transformedCase.get("childMaintenanceNumber"));
+        assertThat(transformedCase.get("childMaintenanceNumber")).isNull();
     }
 
     @Test
-    public void givenCaseResponseWithNoMrnDetails_thenReturnDefaultDwpHandingOffice() {
+    void givenCaseResponseWithNoMrnDetails_thenReturnDefaultDwpHandingOffice() {
         Map<String, Object> transformedCase = new HashMap<>();
         String expectedPipDwpHandingOffice = "Bellevale";
         Appeal appeal = Appeal.builder().benefitType(BenefitType.builder().code("PIP").build()).build();
@@ -152,13 +153,13 @@ public class SscsDataHelperTest {
 
         sscsDataHelper.addSscsDataToMap(transformedCase, appeal, null, null, FormType.SSCS1U, "", null);
 
-        assertEquals(expectedPipDwpHandingOffice, transformedCase.get("dwpRegionalCentre"));
+        assertThat(transformedCase).containsEntry("dwpRegionalCentre", expectedPipDwpHandingOffice);
         verify(dwpAddressLookupService, times(1)).getDefaultDwpMappingByBenefitType(appeal.getBenefitType().getCode());
         verify(dwpAddressLookupService, times(1)).getDwpRegionalCenterByBenefitTypeAndOffice(appeal.getBenefitType().getCode(), officeMapping.get().getMapping().getCcd());
     }
 
     @Test
-    public void givenCaseResponseWithMrnDetailsAndWithoutOffice_thenReturnDefaultDwpHandingOffice() {
+    void givenCaseResponseWithMrnDetailsAndWithoutOffice_thenReturnDefaultDwpHandingOffice() {
         Map<String, Object> transformedCase = new HashMap<>();
         String expectedPipDwpHandingOffice = "Bellevale";
         Appeal appeal = Appeal.builder().benefitType(BenefitType.builder().code("PIP").build()).mrnDetails(MrnDetails.builder().dwpIssuingOffice(null).build()).build();
@@ -168,13 +169,13 @@ public class SscsDataHelperTest {
 
         sscsDataHelper.addSscsDataToMap(transformedCase, appeal, null, null, FormType.SSCS1U, "", null);
 
-        assertEquals(expectedPipDwpHandingOffice, transformedCase.get("dwpRegionalCentre"));
+        assertThat(transformedCase).containsEntry("dwpRegionalCentre", expectedPipDwpHandingOffice);
         verify(dwpAddressLookupService, times(1)).getDefaultDwpMappingByBenefitType(appeal.getBenefitType().getCode());
         verify(dwpAddressLookupService, times(1)).getDwpRegionalCenterByBenefitTypeAndOffice(appeal.getBenefitType().getCode(), officeMapping.get().getMapping().getCcd());
     }
 
     @Test
-    public void givenCaseResponseWithMrnDetailsAndWithOffice_thenReturnDwpHandingOffice() {
+    void givenCaseResponseWithMrnDetailsAndWithOffice_thenReturnDwpHandingOffice() {
         Map<String, Object> transformedCase = new HashMap<>();
         String expectedPipDwpHandingOffice = "Newcastle";
         Appeal appeal = Appeal.builder().benefitType(BenefitType.builder().code("PIP").build()).mrnDetails(MrnDetails.builder().dwpIssuingOffice("DWP PIP (1)").build()).build();
@@ -182,54 +183,54 @@ public class SscsDataHelperTest {
 
         sscsDataHelper.addSscsDataToMap(transformedCase, appeal, null, null, FormType.SSCS1U, "", null);
 
-        assertEquals(expectedPipDwpHandingOffice, transformedCase.get("dwpRegionalCentre"));
+        assertThat(transformedCase).containsEntry("dwpRegionalCentre", expectedPipDwpHandingOffice);
         verify(dwpAddressLookupService, times(1)).getDwpRegionalCenterByBenefitTypeAndOffice(appeal.getBenefitType().getCode(), appeal.getMrnDetails().getDwpIssuingOffice());
     }
 
     @Test
-    public void givenAppellantRequestsConfidentialityOnSscs2_thenIsConfidentialCase() {
+    void givenAppellantRequestsConfidentialityOnSscs2_thenIsConfidentialCase() {
         Map<String, Object> transformedCase = new HashMap<>();
         Appeal appeal = Appeal.builder().benefitType(BenefitType.builder().code("childSupport").build()).appellant(Appellant.builder().confidentialityRequirement(
             YesNoUndetermined.YES).build()).build();
 
         sscsDataHelper.addSscsDataToMap(transformedCase, appeal, null, null, FormType.SSCS2, "", null);
 
-        assertEquals("Yes", transformedCase.get("isConfidentialCase"));
+        assertThat(transformedCase).containsEntry("isConfidentialCase", "Yes");
     }
 
     @Test
-    public void givenAppellantRequestsConfidentialityOnSscs5_thenIsConfidentialCase() {
+    void givenAppellantRequestsConfidentialityOnSscs5_thenIsConfidentialCase() {
         Map<String, Object> transformedCase = new HashMap<>();
         Appeal appeal = Appeal.builder().benefitType(BenefitType.builder().code("taxCredit").build()).appellant(Appellant.builder().confidentialityRequirement(YesNoUndetermined.YES).build()).build();
 
         sscsDataHelper.addSscsDataToMap(transformedCase, appeal, null, null, FormType.SSCS5, "", null);
 
-        assertEquals("Yes", transformedCase.get("isConfidentialCase"));
+        assertThat(transformedCase).containsEntry("isConfidentialCase", "Yes");
     }
 
     @Test
-    public void givenAppellantDoesNotRequestConfidentialityOnSscs2_thenIsConfidentialCase() {
+    void givenAppellantDoesNotRequestConfidentialityOnSscs2_thenIsConfidentialCase() {
         Map<String, Object> transformedCase = new HashMap<>();
         Appeal appeal = Appeal.builder().benefitType(BenefitType.builder().code("childSupport").build()).appellant(Appellant.builder().confidentialityRequirement(YesNoUndetermined.NO).build()).build();
 
         sscsDataHelper.addSscsDataToMap(transformedCase, appeal, null, null, FormType.SSCS2, "", null);
 
-        assertNull(transformedCase.get("isConfidentialCase"));
+        assertThat(transformedCase.get("isConfidentialCase")).isNull();
     }
 
     @Test
-    public void givenAppellantRequestsConfidentialityOnSscs1_thenIsNotConfidentialCase() {
+    void givenAppellantRequestsConfidentialityOnSscs1_thenIsNotConfidentialCase() {
         Map<String, Object> transformedCase = new HashMap<>();
         Appeal appeal = Appeal.builder().benefitType(BenefitType.builder().code("childSupport").build()).appellant(Appellant.builder().confidentialityRequirement(YesNoUndetermined.YES).build()).build();
 
         sscsDataHelper.addSscsDataToMap(transformedCase, appeal, null, null, FormType.SSCS1PEU, "", null);
 
-        assertNull(transformedCase.get("isConfidentialCase"));
+        assertThat(transformedCase.get("isConfidentialCase")).isNull();
     }
 
     @Test
     @SuppressWarnings("unchecked")
-    public void givenOtherPartiesAndChildMaintenanceOnSscs2_thenSetOtherPartiesAndChildMaintenanceOnCase() {
+    void givenOtherPartiesAndChildMaintenanceOnSscs2_thenSetOtherPartiesAndChildMaintenanceOnCase() {
         Map<String, Object> transformedCase = new HashMap<>();
         Appeal appeal = Appeal.builder().benefitType(BenefitType.builder().code("benefit").build()).appellant(Appellant.builder().confidentialityRequirement(YesNoUndetermined.YES).build()).build();
 
@@ -239,12 +240,12 @@ public class SscsDataHelperTest {
         sscsDataHelper.addSscsDataToMap(transformedCase, appeal, null, null, FormType.SSCS2, "123456", otherParties);
 
         OtherParty otherParty = ((List<CcdValue<OtherParty>>) transformedCase.get("otherParties")).getFirst().getValue();
-        assertEquals("other_party_1", otherParty.getId());
-        assertEquals("123456", transformedCase.get("childMaintenanceNumber"));
+        assertThat(otherParty.getId()).isEqualTo("other_party_1");
+        assertThat(transformedCase).containsEntry("childMaintenanceNumber", "123456");
     }
 
     @Test
-    public void givenAppellantExistsAndCaseAccessManagementFeatureIsTrue_thenCaseAccessManagementFieldsAreSet() {
+    void givenAppellantExistsAndCaseAccessManagementFeatureIsTrue_thenCaseAccessManagementFieldsAreSet() {
         Map<String, Object> transformedCase = new HashMap<>();
         Appeal appeal = Appeal.builder()
             .appellant(Appellant.builder().name(Name.builder().firstName("Harry").lastName("Potter").build()).build())
@@ -253,72 +254,68 @@ public class SscsDataHelperTest {
 
         sscsDataHelper.addSscsDataToMap(transformedCase, appeal, null, null, FormType.SSCS1PEU, "", null);
 
-        assertEquals("Harry Potter", transformedCase.get("caseNameHmctsInternal"));
-        assertEquals("Harry Potter", transformedCase.get("caseNameHmctsRestricted"));
-        assertEquals("Harry Potter", transformedCase.get("caseNamePublic"));
-        assertEquals("personalIndependencePayment", transformedCase.get("CaseAccessCategory"));
+        assertThat(transformedCase).containsEntry("caseNameHmctsInternal", "Harry Potter")
+            .containsEntry("caseNameHmctsRestricted", "Harry Potter").containsEntry("caseNamePublic", "Harry Potter")
+            .containsEntry("CaseAccessCategory", "personalIndependencePayment");
         DynamicListItem caseManagementCategory = new DynamicListItem("PIP", "Personal Independence Payment");
-        assertEquals(new DynamicList(caseManagementCategory, List.of(caseManagementCategory)), transformedCase.get("caseManagementCategory"));
-        assertEquals("DWP", transformedCase.get("ogdType"));
+        assertThat(transformedCase).containsEntry("caseManagementCategory",
+            new DynamicList(caseManagementCategory, List.of(caseManagementCategory))).containsEntry("ogdType", "DWP");
     }
 
     @Test
-    public void givenAppellantExistsBenefitTypeBlankSscs1_thenUnknownValueSet() {
+    void givenAppellantExistsBenefitTypeBlankSscs1_thenUnknownValueSet() {
         Map<String, Object> transformedCase = new HashMap<>();
-        Appeal appeal = Appeal.builder().appellant(Appellant.builder().name(Name.builder().firstName("Harry").lastName("Potter").build()).build())
+        Appeal appeal = Appeal.builder()
+            .appellant(Appellant.builder().name(Name.builder().firstName("Harry").lastName("Potter").build()).build())
             .benefitType(BenefitType.builder().code("").description("").build())
             .build();
 
         sscsDataHelper.addSscsDataToMap(transformedCase, appeal, null, null, FormType.SSCS1PEU, "", null);
 
-        assertEquals("Harry Potter", transformedCase.get("caseNameHmctsInternal"));
-        assertEquals("Harry Potter", transformedCase.get("caseNameHmctsRestricted"));
-        assertEquals("Harry Potter", transformedCase.get("caseNamePublic"));
+        assertThat(transformedCase).containsEntry("caseNameHmctsInternal", "Harry Potter")
+            .containsEntry("caseNameHmctsRestricted", "Harry Potter").containsEntry("caseNamePublic", "Harry Potter");
 
         DynamicListItem caseManagementCategory = new DynamicListItem("sscs12Unknown", "SSCS1/2 Unknown");
         List<DynamicListItem> listItems = List.of(caseManagementCategory);
-        assertEquals(new DynamicList(caseManagementCategory, listItems),
-            transformedCase.get("caseManagementCategory"));
-        assertEquals("DWP", transformedCase.get("ogdType"));
+        assertThat(transformedCase).containsEntry("caseManagementCategory",
+            new DynamicList(caseManagementCategory, listItems)).containsEntry("ogdType", "DWP");
     }
 
     @Test
-    public void givenAppellantExistsBenefitTypeBlankSscs2_thenUnknownValueSet() {
+    void givenAppellantExistsBenefitTypeBlankSscs2_thenUnknownValueSet() {
         Map<String, Object> transformedCase = new HashMap<>();
-        Appeal appeal = Appeal.builder().appellant(Appellant.builder().name(Name.builder().firstName("Harry").lastName("Potter").build()).build())
+        Appeal appeal = Appeal.builder()
+            .appellant(Appellant.builder().name(Name.builder().firstName("Harry").lastName("Potter").build()).build())
             .benefitType(BenefitType.builder().code("").description("").build())
             .build();
 
         sscsDataHelper.addSscsDataToMap(transformedCase, appeal, null, null, FormType.SSCS2, "", null);
 
-        assertEquals("Harry Potter", transformedCase.get("caseNameHmctsInternal"));
-        assertEquals("Harry Potter", transformedCase.get("caseNameHmctsRestricted"));
-        assertEquals("Harry Potter", transformedCase.get("caseNamePublic"));
+        assertThat(transformedCase).containsEntry("caseNameHmctsInternal", "Harry Potter")
+            .containsEntry("caseNameHmctsRestricted", "Harry Potter").containsEntry("caseNamePublic", "Harry Potter");
 
         DynamicListItem caseManagementCategory = new DynamicListItem("sscs12Unknown", "SSCS1/2 Unknown");
         List<DynamicListItem> listItems = List.of(caseManagementCategory);
-        assertEquals(new DynamicList(caseManagementCategory, listItems),
-            transformedCase.get("caseManagementCategory"));
-        assertEquals("DWP", transformedCase.get("ogdType"));
+        assertThat(transformedCase).containsEntry("caseManagementCategory",
+            new DynamicList(caseManagementCategory, listItems)).containsEntry("ogdType", "DWP");
     }
 
     @Test
-    public void givenAppellantExistsBenefitTypeBlankSscs5_thenUnknownValueSet() {
+    void givenAppellantExistsBenefitTypeBlankSscs5_thenUnknownValueSet() {
         Map<String, Object> transformedCase = new HashMap<>();
-        Appeal appeal = Appeal.builder().appellant(Appellant.builder().name(Name.builder().firstName("Harry").lastName("Potter").build()).build())
+        Appeal appeal = Appeal.builder()
+            .appellant(Appellant.builder().name(Name.builder().firstName("Harry").lastName("Potter").build()).build())
             .benefitType(BenefitType.builder().code("").description("").build())
             .build();
 
         sscsDataHelper.addSscsDataToMap(transformedCase, appeal, null, null, FormType.SSCS5, "", null);
 
-        assertEquals("Harry Potter", transformedCase.get("caseNameHmctsInternal"));
-        assertEquals("Harry Potter", transformedCase.get("caseNameHmctsRestricted"));
-        assertEquals("Harry Potter", transformedCase.get("caseNamePublic"));
+        assertThat(transformedCase).containsEntry("caseNameHmctsInternal", "Harry Potter")
+            .containsEntry("caseNameHmctsRestricted", "Harry Potter").containsEntry("caseNamePublic", "Harry Potter");
 
         DynamicListItem caseManagementCategory = new DynamicListItem("sscs5Unknown", "SSCS5 Unknown");
         List<DynamicListItem> listItems = List.of(caseManagementCategory);
-        assertEquals(new DynamicList(caseManagementCategory, listItems),
-            transformedCase.get("caseManagementCategory"));
-        assertEquals("HMRC", transformedCase.get("ogdType"));
+        assertThat(transformedCase).containsEntry("caseManagementCategory",
+            new DynamicList(caseManagementCategory, listItems)).containsEntry("ogdType", "HMRC");
     }
 }

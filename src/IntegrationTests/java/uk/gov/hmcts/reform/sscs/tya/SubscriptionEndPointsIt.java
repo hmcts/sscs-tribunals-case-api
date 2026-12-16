@@ -1,22 +1,20 @@
 package uk.gov.hmcts.reform.sscs.tya;
 
 import static java.util.Collections.singletonList;
-import static org.junit.Assert.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.test.context.junit4.SpringRunner;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import uk.gov.hmcts.reform.ccd.client.model.CaseDetails;
@@ -27,14 +25,13 @@ import uk.gov.hmcts.reform.sscs.ccd.util.CaseDataUtils;
 import uk.gov.hmcts.reform.sscs.idam.IdamService;
 import uk.gov.hmcts.reform.sscs.service.AirLookupService;
 
-@RunWith(SpringRunner.class)
 @SpringBootTest
 @TestPropertySource(locations = "classpath:config/application_it.properties")
 @AutoConfigureMockMvc(addFilters = false)
-public class SubscriptionEndPointsIt {
+class SubscriptionEndPointsIt {
 
-    public static final String BENEFIT_TYPE_RESPONSE = "{\"benefitType\":\"pip\"}";
-    public static final String SUBSCRIPTION_MANAGE_URL = "/appeals/abc2345/subscriptions/subscriptionId";
+    private static final String BENEFIT_TYPE_RESPONSE = "{\"benefitType\":\"pip\"}";
+    private static final String SUBSCRIPTION_MANAGE_URL = "/appeals/abc2345/subscriptions/subscriptionId";
 
     @Autowired
     private MockMvc mockMvc;
@@ -48,11 +45,11 @@ public class SubscriptionEndPointsIt {
     @MockitoBean
     AirLookupService airLookupService;
 
-    CaseDetails caseDetails = CaseDataUtils.buildCaseDetails();
-    SearchResult searchResult = SearchResult.builder().cases(singletonList(caseDetails)).build();
+    private final CaseDetails caseDetails = CaseDataUtils.buildCaseDetails();
+    private final SearchResult searchResult = SearchResult.builder().cases(singletonList(caseDetails)).build();
 
     @Test
-    public void shouldReturnBenefitTypeForSubscriptionUpdate() throws Exception {
+    void shouldReturnBenefitTypeForSubscriptionUpdate() throws Exception {
 
         String subscriptionRequest = "{\"subscription\":{\"email\":\"email@email.com\"}}";
 
@@ -70,11 +67,11 @@ public class SubscriptionEndPointsIt {
 
         String result = mvcResult.getResponse().getContentAsString();
 
-        assertEquals(BENEFIT_TYPE_RESPONSE, result);
+        assertThat(result).isEqualTo(BENEFIT_TYPE_RESPONSE);
     }
 
     @Test
-    public void shouldReturnBenefitTypeForDeleteSubscription() throws Exception {
+    void shouldReturnBenefitTypeForDeleteSubscription() throws Exception {
 
         when(ccdClient.searchCases(any(), any())).thenReturn(searchResult);
         when(ccdClient.startEvent(any(), any(), any())).thenReturn(StartEventResponse.builder().build());
@@ -89,6 +86,6 @@ public class SubscriptionEndPointsIt {
 
         String result = mvcResult.getResponse().getContentAsString();
 
-        assertEquals(BENEFIT_TYPE_RESPONSE, result);
+        assertThat(result).isEqualTo(BENEFIT_TYPE_RESPONSE);
     }
 }

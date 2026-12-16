@@ -1,6 +1,5 @@
 package uk.gov.hmcts.reform.sscs.controller;
 
-import static org.hamcrest.Matchers.is;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.any;
@@ -25,14 +24,10 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
-import junitparams.JUnitParamsRunner;
 import org.apache.commons.io.FileUtils;
-import org.junit.Before;
-import org.junit.ClassRule;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.mockito.Mock;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mockito;
 import org.springframework.http.MediaType;
 import org.springframework.http.converter.ByteArrayHttpMessageConverter;
@@ -42,8 +37,7 @@ import org.springframework.http.converter.json.MappingJackson2HttpMessageConvert
 import org.springframework.http.converter.support.AllEncompassingFormHttpMessageConverter;
 import org.springframework.http.converter.xml.SourceHttpMessageConverter;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.test.context.junit4.rules.SpringClassRule;
-import org.springframework.test.context.junit4.rules.SpringMethodRule;
+import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.web.servlet.MockMvc;
 import uk.gov.hmcts.reform.sscs.ccd.callback.Callback;
 import uk.gov.hmcts.reform.sscs.ccd.callback.DocumentType;
@@ -66,19 +60,11 @@ import uk.gov.hmcts.reform.sscs.service.DecisionNoticeService;
 import uk.gov.hmcts.reform.sscs.service.admin.RestoreCasesService2;
 import uk.gov.hmcts.reform.sscs.service.admin.RestoreCasesStatus;
 
-@RunWith(JUnitParamsRunner.class)
+@ExtendWith(SpringExtension.class)
 public class CcdMideventCallbackControllerTest {
 
-    // begin: needed to use spring runner and junitparamsRunner together
-    @ClassRule
-    public static final SpringClassRule SPRING_CLASS_RULE = new SpringClassRule();
     public static final String JURISDICTION = "SSCS";
     public static final long ID = 1234L;
-
-    @Rule
-    public final SpringMethodRule springMethodRule = new SpringMethodRule();
-
-    // end
 
     private MockMvc mockMvc;
 
@@ -95,7 +81,7 @@ public class CcdMideventCallbackControllerTest {
     @MockitoBean
     private AdjournCasePreviewService adjournCasePreviewService;
 
-    @Mock
+    @MockitoBean
     private AdjournCaseCcdService adjournCaseCcdService;
 
     @MockitoBean
@@ -104,7 +90,7 @@ public class CcdMideventCallbackControllerTest {
     @MockitoBean
     private AdjournCaseMidEventValidationService adjournCaseMidEventValidationService;
 
-    @Before
+    @BeforeEach
     public void setUp() {
         DynamicListItem listItem = new DynamicListItem("", "");
 
@@ -264,7 +250,7 @@ public class CcdMideventCallbackControllerTest {
             new CaseDetails<>(ID, JURISDICTION, State.INTERLOCUTORY_REVIEW_STATE, sscsCaseData, LocalDateTime.now(), "Benefit"),
             Optional.empty(), ADMIN_RESTORE_CASES, false));
 
-        String expectedWarningsString = Arrays.asList("\"" + status.toString() + "\"", "Completed - no more cases").toString();
+        String expectedWarningsString = Arrays.asList("\"" + status.toString() + "\"", "\"Completed - no more cases\"").toString();
 
         String expectedJsonErrorsAndWarningsString = "{\"warnings\": " + expectedWarningsString + "}, {\"errors\" : []}";
 
@@ -294,7 +280,7 @@ public class CcdMideventCallbackControllerTest {
             new CaseDetails<>(ID, JURISDICTION, State.INTERLOCUTORY_REVIEW_STATE, sscsCaseData, LocalDateTime.now(), "Benefit"),
             Optional.empty(), ADMIN_RESTORE_CASES, false));
 
-        String expectedErrorsString = Arrays.asList("anything").toString();
+        String expectedErrorsString = Arrays.asList("\"anything\"").toString();
 
         String expectedJsonErrorsAndWarningsString = "{\"errors\": " + expectedErrorsString + "}, {\"warnings\" : []}";
 
@@ -322,7 +308,7 @@ public class CcdMideventCallbackControllerTest {
             new CaseDetails<>(ID, JURISDICTION, State.INTERLOCUTORY_REVIEW_STATE, sscsCaseData, LocalDateTime.now(), "Benefit"),
             Optional.empty(), ADMIN_RESTORE_CASES, false));
 
-        String expectedErrorsString = Arrays.asList("anything").toString();
+        String expectedErrorsString = Arrays.asList("\"anything\"").toString();
 
         String expectedJsonErrorsAndWarningsString = "{\"errors\": " + expectedErrorsString + "}, {\"warnings\" : []}";
 
@@ -360,7 +346,7 @@ public class CcdMideventCallbackControllerTest {
             new CaseDetails<>(ID, JURISDICTION, State.INTERLOCUTORY_REVIEW_STATE, sscsCaseData, LocalDateTime.now(), "Benefit"),
             Optional.empty(), ADMIN_RESTORE_CASES, false));
 
-        String expectedWarningsString = Arrays.asList("\"" + status.toString() + "\"", "Completed - no more cases").toString();
+        String expectedWarningsString = Arrays.asList("\"" + status.toString() + "\"", "\"Completed - no more cases\"").toString();
 
         String expectedJsonErrorsAndWarningsString = "{\"warnings\": " + expectedWarningsString + "}, {\"errors\" : []}";
 
@@ -377,7 +363,7 @@ public class CcdMideventCallbackControllerTest {
         when(deserializer.deserialize(returnAllDetailsContent())).thenReturn(returnCallback());
         when(adjournCaseMidEventValidationService.checkDirectionsDueDateInvalid(any()))
                 .thenReturn(Set.of("At least one of directions due date or directions due date offset must be specified"));
-        String expectedErrorsString = Arrays.asList("At least one of directions due date or directions due date offset must be specified").toString();
+        String expectedErrorsString = Arrays.asList("\"At least one of directions due date or directions due date offset must be specified\"").toString();
 
         String expectedJsonErrorsAndWarningsString = "{\"errors\": " + expectedErrorsString + "}, {\"warnings\" : []}";
 
@@ -394,7 +380,7 @@ public class CcdMideventCallbackControllerTest {
         when(deserializer.deserialize(returnAllDetailsContent())).thenReturn(returnCallback());
         when(adjournCaseMidEventValidationService.checkDirectionsDueDateInvalid(any()))
                 .thenReturn(Set.of("Directions due date must be in the future"));
-        String expectedErrorsString = Arrays.asList("Directions due date must be in the future").toString();
+        String expectedErrorsString = Arrays.asList("\"Directions due date must be in the future\"").toString();
 
         String expectedJsonErrorsAndWarningsString = "{\"errors\": " + expectedErrorsString + "}, {\"warnings\" : []}";
 
@@ -430,7 +416,7 @@ public class CcdMideventCallbackControllerTest {
                         .header("ServiceAuthorization", "")
                         .header("Authorization", "")
                         .content(returnAllDetailsContent()))
-                .andExpect(jsonPath("$.errors[0]", is(error)));
+                .andExpect(jsonPath("$.errors[0]").value(error));
     }
 
     @Test
@@ -446,7 +432,7 @@ public class CcdMideventCallbackControllerTest {
                         .header("ServiceAuthorization", "")
                         .header("Authorization", "")
                         .content(returnAllDetailsContent()))
-                .andExpect(jsonPath("$.errors[0]", is(error)));
+                .andExpect(jsonPath("$.errors[0]").value(error));
     }
 
     @Test
@@ -487,7 +473,7 @@ public class CcdMideventCallbackControllerTest {
                         .header("ServiceAuthorization", "")
                         .header("Authorization", "")
                         .content(returnAllDetailsContent()))
-                .andExpect(jsonPath("$.errors[0]", is("Duration length needs to be a multiple of 5")));
+                .andExpect(jsonPath("$.errors[0]").value("Duration length needs to be a multiple of 5"));
     }
 
     private Callback returnCallback() {

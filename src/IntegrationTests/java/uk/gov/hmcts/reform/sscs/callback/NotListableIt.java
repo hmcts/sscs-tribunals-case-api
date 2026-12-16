@@ -1,15 +1,14 @@
 package uk.gov.hmcts.reform.sscs.callback;
 
-import static org.junit.Assert.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
 import static uk.gov.hmcts.reform.sscs.helper.IntegrationTestHelper.assertHttpStatus;
 import static uk.gov.hmcts.reform.sscs.helper.IntegrationTestHelper.getRequestWithAuthHeader;
 
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
-import java.util.Collections;
-import org.junit.Test;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpStatus;
 import org.springframework.mock.web.MockHttpServletResponse;
 import uk.gov.hmcts.reform.sscs.ccd.callback.PreSubmitCallbackResponse;
@@ -17,10 +16,10 @@ import uk.gov.hmcts.reform.sscs.ccd.domain.SscsCaseData;
 
 @SpringBootTest
 @AutoConfigureMockMvc
-public class NotListableIt extends AbstractEventIt {
+class NotListableIt extends AbstractEventIt {
 
     @Test
-    public void callToMidEventCallback_willValidateTheData_WhenDueDateInFuture() throws Exception {
+    void callToMidEventCallback_willValidateTheData_WhenDueDateInFuture() throws Exception {
         setup();
         setJsonAndReplace("callback/notListableCallback.json", "DIRECTIONS_DUE_DATE_PLACEHOLDER", LocalDate.now().plus(1, ChronoUnit.DAYS).toString());
 
@@ -28,11 +27,11 @@ public class NotListableIt extends AbstractEventIt {
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(0, result.getErrors().size());
+        assertThat(result.getErrors()).isEmpty();
     }
 
     @Test
-    public void callToAboutToSubmitHandler_willWriteDueDateToDirectionsDueDate() throws Exception {
+    void callToAboutToSubmitHandler_willWriteDueDateToDirectionsDueDate() throws Exception {
         setup();
         String tomorrowDate =  LocalDate.now().plus(1, ChronoUnit.DAYS).toString();
         setJsonAndReplace("callback/notListableCallback.json", "DIRECTIONS_DUE_DATE_PLACEHOLDER", tomorrowDate);
@@ -41,9 +40,9 @@ public class NotListableIt extends AbstractEventIt {
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(Collections.EMPTY_SET, result.getErrors());
+        assertThat(result.getErrors()).isEmpty();
 
-        assertEquals(tomorrowDate, result.getData().getDirectionDueDate());
+        assertThat(result.getData().getDirectionDueDate()).isEqualTo(tomorrowDate);
     }
 
 }

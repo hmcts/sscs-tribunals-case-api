@@ -1,32 +1,33 @@
 package uk.gov.hmcts.reform.sscs.callback;
 
-import static org.junit.Assert.assertEquals;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.verify;
+import static com.github.tomakehurst.wiremock.client.WireMock.equalTo;
+import static com.github.tomakehurst.wiremock.client.WireMock.okJson;
+import static com.github.tomakehurst.wiremock.client.WireMock.post;
+import static com.github.tomakehurst.wiremock.client.WireMock.postRequestedFor;
+import static com.github.tomakehurst.wiremock.client.WireMock.urlEqualTo;
+import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.wireMockConfig;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.when;
+import static org.springframework.http.HttpHeaders.CONTENT_TYPE;
+import static org.springframework.http.MediaType.APPLICATION_JSON_VALUE;
 import static uk.gov.hmcts.reform.sscs.helper.IntegrationTestHelper.assertHttpStatus;
 import static uk.gov.hmcts.reform.sscs.helper.IntegrationTestHelper.getRequestWithAuthHeader;
 
+import com.github.tomakehurst.wiremock.junit5.WireMockExtension;
 import java.io.IOException;
-import junitparams.JUnitParamsRunner;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.mockito.Mock;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.core.ParameterizedTypeReference;
-import org.springframework.http.HttpMethod;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
-import org.springframework.web.client.RestTemplate;
 import uk.gov.hmcts.reform.authorisation.generators.AuthTokenGenerator;
 import uk.gov.hmcts.reform.sscs.ccd.callback.PreSubmitCallbackResponse;
-import uk.gov.hmcts.reform.sscs.ccd.domain.CaseData;
 import uk.gov.hmcts.reform.sscs.ccd.domain.SscsCaseData;
 import uk.gov.hmcts.reform.sscs.ccd.service.CcdService;
 import uk.gov.hmcts.reform.sscs.controller.CcdCallbackController;
@@ -35,8 +36,9 @@ import uk.gov.hmcts.reform.sscs.idam.IdamTokens;
 
 @SpringBootTest
 @AutoConfigureMockMvc
-@RunWith(JUnitParamsRunner.class)
-public class EditBundleIt extends AbstractEventIt {
+class EditBundleIt extends AbstractEventIt {
+
+    private static final String STITCH_BUNDLES_PATH = "/api/stitch-ccd-bundles";
 
     @MockitoBean
     private CcdService ccdService;
@@ -45,17 +47,21 @@ public class EditBundleIt extends AbstractEventIt {
     private IdamService idamService;
 
     @MockitoBean
-    private RestTemplate restTemplate;
-
-    @Mock
-    private ResponseEntity responseEntity;
-
-    @MockitoBean
     private AuthTokenGenerator authTokenGenerator;
 
+    @RegisterExtension
+    static final WireMockExtension BUNDLING_SERVICE = WireMockExtension.newInstance()
+        .options(wireMockConfig().dynamicPort())
+        .build();
 
-    @Before
-    public void setup() throws IOException {
+    @DynamicPropertySource
+    static void bundlingServiceProperties(final DynamicPropertyRegistry registry) {
+        registry.add("bundle.url", BUNDLING_SERVICE::baseUrl);
+    }
+
+
+    @BeforeEach
+    void setup() throws IOException {
         CcdCallbackController controller = new CcdCallbackController(authorisationService, deserializer, dispatcher);
         this.mockMvc = MockMvcBuilders.standaloneSetup(controller).build();
         mapper.findAndRegisterModules();
@@ -65,22 +71,21 @@ public class EditBundleIt extends AbstractEventIt {
     }
 
     @Test
-    public void callToAboutToSubmitHandler_willCallExternalEditBundleService() throws Exception {
-        SscsCaseData caseData = SscsCaseData.builder().build();
+    void callToAboutToSubmitHandler_willCallExternalEditBundleService() throws Exception {
+        final SscsCaseData caseData = SscsCaseData.builder().build();
+        BUNDLING_SERVICE.stubFor(post(urlEqualTo(STITCH_BUNDLES_PATH))
+            .willReturn(okJson(mapper.writeValueAsString(new PreSubmitCallbackResponse<>(caseData)))));
 
-        when(restTemplate.exchange(eq("/api/stitch-ccd-bundles"), eq(HttpMethod.POST), any(), any(ParameterizedTypeReference.class))).thenReturn(responseEntity);
-
-        when(responseEntity.getBody()).thenReturn(new PreSubmitCallbackResponse<CaseData>(caseData));
-
-        MockHttpServletResponse response = getResponse(getRequestWithAuthHeader(json, "/ccdAboutToSubmit"));
+        final MockHttpServletResponse response = getResponse(getRequestWithAuthHeader(json, "/ccdAboutToSubmit"));
 
         assertHttpStatus(response, HttpStatus.OK);
 
-        verify(restTemplate).exchange(eq("/api/stitch-ccd-bundles"), eq(HttpMethod.POST), any(), any(ParameterizedTypeReference.class));
+        BUNDLING_SERVICE.verify(1, postRequestedFor(urlEqualTo(STITCH_BUNDLES_PATH))
+            .withHeader(CONTENT_TYPE, equalTo(APPLICATION_JSON_VALUE)));
     }
 
     @Test
-    public void callToAboutToSubmitHandlerWithNoBundleSelectedToAmend_willReturnWarningToCaseworker() throws Exception {
+    void callToAboutToSubmitHandlerWithNoBundleSelectedToAmend_willReturnWarningToCaseworker() throws Exception {
         json = getJson("callback/editBundleCallbackNoBundleToAmend.json");
 
         MockHttpServletResponse response = getResponse(getRequestWithAuthHeader(json, "/ccdAboutToSubmit"));
@@ -92,7 +97,7 @@ public class EditBundleIt extends AbstractEventIt {
         String warning = result.getWarnings().stream()
                 .findFirst()
                 .orElse("");
-        assertEquals("No bundle selected to be amended. The stitched PDF will not be updated. Are you sure you want to continue?", warning);
+        assertThat(warning).isEqualTo("No bundle selected to be amended. The stitched PDF will not be updated. Are you sure you want to continue?");
 
     }
 }

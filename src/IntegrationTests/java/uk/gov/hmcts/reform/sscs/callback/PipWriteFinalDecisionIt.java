@@ -1,10 +1,6 @@
 package uk.gov.hmcts.reform.sscs.callback;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -16,14 +12,10 @@ import java.io.IOException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
-import junitparams.JUnitParamsRunner;
-import junitparams.NamedParameters;
-import junitparams.Parameters;
-import org.junit.Assert;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.ArgumentCaptor;
 import org.springframework.http.HttpStatus;
 import org.springframework.mock.web.MockHttpServletResponse;
@@ -38,8 +30,7 @@ import uk.gov.hmcts.reform.sscs.model.docassembly.TemplateComponent;
 import uk.gov.hmcts.reform.sscs.model.docassembly.WriteFinalDecisionTemplateBody;
 import uk.gov.hmcts.reform.sscs.model.docassembly.WriteFinalDecisionTemplateContent;
 
-@RunWith(JUnitParamsRunner.class)
-public class PipWriteFinalDecisionIt extends WriteFinalDecisionItBase {
+class PipWriteFinalDecisionIt extends WriteFinalDecisionItBase {
 
     @Test
     public void callToMidEventCallback_willValidateTheDate() throws Exception {
@@ -50,8 +41,8 @@ public class PipWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(1, result.getErrors().size());
-        assertEquals("Decision notice end date must be after decision notice start date", result.getErrors().toArray()[0]);
+        assertThat(result.getErrors()).hasSize(1);
+        assertThat(result.getErrors().toArray()[0]).isEqualTo("Decision notice end date must be after decision notice start date");
     }
 
     @Test
@@ -71,61 +62,61 @@ public class PipWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(Collections.EMPTY_SET, result.getErrors());
+        assertThat(result.getErrors()).isEmpty();
 
-        assertEquals(documentUrl, result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl());
+        assertThat(result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl()).isEqualTo(documentUrl);
 
         ArgumentCaptor<GenerateFileParams> capture = ArgumentCaptor.forClass(GenerateFileParams.class);
         verify(generateFile).assemble(capture.capture());
         final NoticeIssuedTemplateBody parentPayload = (NoticeIssuedTemplateBody) capture.getValue().getFormPayload();
         final WriteFinalDecisionTemplateBody payload = parentPayload.getWriteFinalDecisionTemplateBody();
 
-        assertEquals(AN_Test, parentPayload.getAppellantFullName());
-        assertEquals("12345656789", parentPayload.getCaseId());
-        assertEquals("JT 12 34 56 D", parentPayload.getNino());
-        assertEquals("DRAFT DECISION NOTICE", parentPayload.getNoticeType());
-        assertEquals("Judge Full Name", parentPayload.getUserName());
-        assertEquals(LocalDate.parse("2017-07-17"), payload.getHeldOn());
-        assertEquals("Chester Magistrate's Court", payload.getHeldAt());
-        assertEquals("Tribunal Judge Full Name, Panel Member 1 and Panel Member 2", payload.getHeldBefore());
-        assertTrue(payload.isAllowed());
-        assertTrue(payload.isSetAside());
-        assertEquals("2018-09-01", payload.getDateOfDecision());
-        assertEquals(AN_Test,payload.getAppellantName());
-        assertEquals("2018-10-10",payload.getStartDate());
-        assertEquals("2018-11-10",payload.getEndDate());
-        assertFalse(payload.isIndefinite());
-        assertTrue(payload.isDailyLivingIsEntited());
-        assertTrue(payload.isDailyLivingIsSeverelyLimited());
-        assertEquals("enhanced rate", payload.getDailyLivingAwardRate());
-        Assert.assertNotNull(payload.getDailyLivingDescriptors());
-        assertEquals(2, payload.getDailyLivingDescriptors().size());
-        Assert.assertNotNull(payload.getDailyLivingDescriptors().getFirst());
-        assertEquals(8, payload.getDailyLivingDescriptors().getFirst().getActivityAnswerPoints());
-        assertEquals("f", payload.getDailyLivingDescriptors().getFirst().getActivityAnswerLetter());
-        assertEquals("Cannot prepare and cook food.", payload.getDailyLivingDescriptors().getFirst().getActivityAnswerValue());
-        assertEquals("1. Preparing food", payload.getDailyLivingDescriptors().get(0).getActivityQuestionValue());
-        assertEquals("1", payload.getDailyLivingDescriptors().get(0).getActivityQuestionNumber());
-        Assert.assertNotNull(payload.getDailyLivingDescriptors().get(1));
-        assertEquals(10, payload.getDailyLivingDescriptors().get(1).getActivityAnswerPoints());
-        assertEquals("f", payload.getDailyLivingDescriptors().get(1).getActivityAnswerLetter());
-        assertEquals("Cannot convey food and drink to their mouth and needs another person to do so.", payload.getDailyLivingDescriptors().get(1).getActivityAnswerValue());
-        assertEquals("2. Taking nutrition", payload.getDailyLivingDescriptors().get(1).getActivityQuestionValue());
-        assertEquals("2", payload.getDailyLivingDescriptors().get(1).getActivityQuestionNumber());
-        Assert.assertNotNull(payload.getDailyLivingNumberOfPoints());
-        assertEquals(18, payload.getDailyLivingNumberOfPoints().intValue());
-        assertFalse(payload.isMobilityIsEntited());
-        assertFalse(payload.isMobilityIsSeverelyLimited());
-        Assert.assertNull(payload.getMobilityAwardRate());
-        Assert.assertNull(payload.getMobilityDescriptors());
-        assertNotNull(payload.getReasonsForDecision());
-        assertEquals(1, payload.getReasonsForDecision().size());
-        Assert.assertEquals("My reasons for decision", payload.getReasonsForDecision().getFirst());
-        assertEquals("Something else.", payload.getAnythingElse());
+        assertThat(parentPayload.getAppellantFullName()).isEqualTo(AN_TEST);
+        assertThat(parentPayload.getCaseId()).isEqualTo("12345656789");
+        assertThat(parentPayload.getNino()).isEqualTo("JT 12 34 56 D");
+        assertThat(parentPayload.getNoticeType()).isEqualTo("DRAFT DECISION NOTICE");
+        assertThat(parentPayload.getUserName()).isEqualTo("Judge Full Name");
+        assertThat(payload.getHeldOn()).isEqualTo(LocalDate.parse("2017-07-17"));
+        assertThat(payload.getHeldAt()).isEqualTo("Chester Magistrate's Court");
+        assertThat(payload.getHeldBefore()).isEqualTo("Tribunal Judge Full Name, Panel Member 1 and Panel Member 2");
+        assertThat(payload.isAllowed()).isTrue();
+        assertThat(payload.isSetAside()).isTrue();
+        assertThat(payload.getDateOfDecision()).isEqualTo("2018-09-01");
+        assertThat(payload.getAppellantName()).isEqualTo(AN_TEST);
+        assertThat(payload.getStartDate()).isEqualTo("2018-10-10");
+        assertThat(payload.getEndDate()).isEqualTo("2018-11-10");
+        assertThat(payload.isIndefinite()).isFalse();
+        assertThat(payload.isDailyLivingIsEntited()).isTrue();
+        assertThat(payload.isDailyLivingIsSeverelyLimited()).isTrue();
+        assertThat(payload.getDailyLivingAwardRate()).isEqualTo("enhanced rate");
+        assertThat(payload.getDailyLivingDescriptors()).isNotNull();
+        assertThat(payload.getDailyLivingDescriptors()).hasSize(2);
+        assertThat(payload.getDailyLivingDescriptors().getFirst()).isNotNull();
+        assertThat(payload.getDailyLivingDescriptors().getFirst().getActivityAnswerPoints()).isEqualTo(8);
+        assertThat(payload.getDailyLivingDescriptors().getFirst().getActivityAnswerLetter()).isEqualTo("f");
+        assertThat(payload.getDailyLivingDescriptors().getFirst().getActivityAnswerValue()).isEqualTo("Cannot prepare and cook food.");
+        assertThat(payload.getDailyLivingDescriptors().get(0).getActivityQuestionValue()).isEqualTo("1. Preparing food");
+        assertThat(payload.getDailyLivingDescriptors().get(0).getActivityQuestionNumber()).isEqualTo("1");
+        assertThat(payload.getDailyLivingDescriptors().get(1)).isNotNull();
+        assertThat(payload.getDailyLivingDescriptors().get(1).getActivityAnswerPoints()).isEqualTo(10);
+        assertThat(payload.getDailyLivingDescriptors().get(1).getActivityAnswerLetter()).isEqualTo("f");
+        assertThat(payload.getDailyLivingDescriptors().get(1).getActivityAnswerValue()).isEqualTo("Cannot convey food and drink to their mouth and needs another person to do so.");
+        assertThat(payload.getDailyLivingDescriptors().get(1).getActivityQuestionValue()).isEqualTo("2. Taking nutrition");
+        assertThat(payload.getDailyLivingDescriptors().get(1).getActivityQuestionNumber()).isEqualTo("2");
+        assertThat(payload.getDailyLivingNumberOfPoints()).isNotNull();
+        assertThat(payload.getDailyLivingNumberOfPoints().intValue()).isEqualTo(18);
+        assertThat(payload.isMobilityIsEntited()).isFalse();
+        assertThat(payload.isMobilityIsSeverelyLimited()).isFalse();
+        assertThat(payload.getMobilityAwardRate()).isNull();
+        assertThat(payload.getMobilityDescriptors()).isNull();
+        assertThat(payload.getReasonsForDecision()).isNotNull();
+        assertThat(payload.getReasonsForDecision()).hasSize(1);
+        assertThat(payload.getReasonsForDecision().getFirst()).isEqualTo("My reasons for decision");
+        assertThat(payload.getAnythingElse()).isEqualTo("Something else.");
     }
 
     @Test
-    public void callToMidEventPreviewFinalDecisionCallback_willPreviewTheDocumentForNotConsideredDescriptorRoute() throws Exception {
+    void callToMidEventPreviewFinalDecisionCallback_willPreviewTheDocumentForNotConsideredDescriptorRoute() throws Exception {
         setup();
         setJsonAndReplace("callback/writeFinalDecisionDescriptorNotConsidered.json", "START_DATE_PLACEHOLDER", "2018-10-10");
 
@@ -141,80 +132,78 @@ public class PipWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(Collections.EMPTY_SET, result.getErrors());
+        assertThat(result.getErrors()).isEmpty();
 
-        assertEquals(documentUrl, result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl());
+        assertThat(result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl()).isEqualTo(documentUrl);
 
         ArgumentCaptor<GenerateFileParams> capture = ArgumentCaptor.forClass(GenerateFileParams.class);
         verify(generateFile).assemble(capture.capture());
         final NoticeIssuedTemplateBody parentPayload = (NoticeIssuedTemplateBody) capture.getValue().getFormPayload();
         final WriteFinalDecisionTemplateBody payload = parentPayload.getWriteFinalDecisionTemplateBody();
 
-        assertEquals(AN_Test, parentPayload.getAppellantFullName());
-        assertEquals("12345656789", parentPayload.getCaseId());
-        assertEquals("JT 12 34 56 D", parentPayload.getNino());
-        assertEquals("DRAFT DECISION NOTICE", parentPayload.getNoticeType());
-        assertEquals("Judge Full Name", parentPayload.getUserName());
-        assertEquals(LocalDate.parse("2017-07-17"), payload.getHeldOn());
-        assertEquals("Chester Magistrate's Court", payload.getHeldAt());
-        assertEquals("Tribunal Judge Full Name, Panel Member 1 and Panel Member 2", payload.getHeldBefore());
-        assertTrue(payload.isAllowed());
-        assertTrue(payload.isSetAside());
-        assertEquals("2018-09-01", payload.getDateOfDecision());
-        assertEquals(AN_Test,payload.getAppellantName());
-        assertEquals("2018-10-10",payload.getStartDate());
-        assertEquals("2018-11-10",payload.getEndDate());
-        assertFalse(payload.isIndefinite());
-        assertTrue(payload.isDailyLivingIsEntited());
-        assertTrue(payload.isDailyLivingIsSeverelyLimited());
-        assertEquals("enhanced rate", payload.getDailyLivingAwardRate());
-        Assert.assertNotNull(payload.getDailyLivingDescriptors());
-        assertEquals(2, payload.getDailyLivingDescriptors().size());
-        Assert.assertNotNull(payload.getDailyLivingDescriptors().getFirst());
-        assertEquals(8, payload.getDailyLivingDescriptors().getFirst().getActivityAnswerPoints());
-        assertEquals("f", payload.getDailyLivingDescriptors().getFirst().getActivityAnswerLetter());
-        assertEquals("Cannot prepare and cook food.", payload.getDailyLivingDescriptors().getFirst().getActivityAnswerValue());
-        assertEquals("1. Preparing food", payload.getDailyLivingDescriptors().get(0).getActivityQuestionValue());
-        assertEquals("1", payload.getDailyLivingDescriptors().get(0).getActivityQuestionNumber());
-        Assert.assertNotNull(payload.getDailyLivingDescriptors().get(1));
-        assertEquals(10, payload.getDailyLivingDescriptors().get(1).getActivityAnswerPoints());
-        assertEquals("f", payload.getDailyLivingDescriptors().get(1).getActivityAnswerLetter());
-        assertEquals("Cannot convey food and drink to their mouth and needs another person to do so.", payload.getDailyLivingDescriptors().get(1).getActivityAnswerValue());
-        assertEquals("2. Taking nutrition", payload.getDailyLivingDescriptors().get(1).getActivityQuestionValue());
-        assertEquals("2", payload.getDailyLivingDescriptors().get(1).getActivityQuestionNumber());
-        Assert.assertNotNull(payload.getDailyLivingNumberOfPoints());
-        assertEquals(18, payload.getDailyLivingNumberOfPoints().intValue());
-        assertFalse(payload.isMobilityIsEntited());
-        assertFalse(payload.isMobilityIsSeverelyLimited());
-        Assert.assertNotNull(payload.getMobilityAwardRate());
-        assertEquals("not considered", payload.getMobilityAwardRate());
-        Assert.assertNull(payload.getMobilityDescriptors());
-        assertNotNull(payload.getReasonsForDecision());
-        assertEquals(1, payload.getReasonsForDecision().size());
-        Assert.assertEquals("My reasons for decision", payload.getReasonsForDecision().getFirst());
-        assertEquals("Something else.", payload.getAnythingElse());
+        assertThat(parentPayload.getAppellantFullName()).isEqualTo(AN_TEST);
+        assertThat(parentPayload.getCaseId()).isEqualTo("12345656789");
+        assertThat(parentPayload.getNino()).isEqualTo("JT 12 34 56 D");
+        assertThat(parentPayload.getNoticeType()).isEqualTo("DRAFT DECISION NOTICE");
+        assertThat(parentPayload.getUserName()).isEqualTo("Judge Full Name");
+        assertThat(payload.getHeldOn()).isEqualTo(LocalDate.parse("2017-07-17"));
+        assertThat(payload.getHeldAt()).isEqualTo("Chester Magistrate's Court");
+        assertThat(payload.getHeldBefore()).isEqualTo("Tribunal Judge Full Name, Panel Member 1 and Panel Member 2");
+        assertThat(payload.isAllowed()).isTrue();
+        assertThat(payload.isSetAside()).isTrue();
+        assertThat(payload.getDateOfDecision()).isEqualTo("2018-09-01");
+        assertThat(payload.getAppellantName()).isEqualTo(AN_TEST);
+        assertThat(payload.getStartDate()).isEqualTo("2018-10-10");
+        assertThat(payload.getEndDate()).isEqualTo("2018-11-10");
+        assertThat(payload.isIndefinite()).isFalse();
+        assertThat(payload.isDailyLivingIsEntited()).isTrue();
+        assertThat(payload.isDailyLivingIsSeverelyLimited()).isTrue();
+        assertThat(payload.getDailyLivingAwardRate()).isEqualTo("enhanced rate");
+        assertThat(payload.getDailyLivingDescriptors()).isNotNull();
+        assertThat(payload.getDailyLivingDescriptors()).hasSize(2);
+        assertThat(payload.getDailyLivingDescriptors().getFirst()).isNotNull();
+        assertThat(payload.getDailyLivingDescriptors().getFirst().getActivityAnswerPoints()).isEqualTo(8);
+        assertThat(payload.getDailyLivingDescriptors().getFirst().getActivityAnswerLetter()).isEqualTo("f");
+        assertThat(payload.getDailyLivingDescriptors().getFirst().getActivityAnswerValue()).isEqualTo("Cannot prepare and cook food.");
+        assertThat(payload.getDailyLivingDescriptors().get(0).getActivityQuestionValue()).isEqualTo("1. Preparing food");
+        assertThat(payload.getDailyLivingDescriptors().get(0).getActivityQuestionNumber()).isEqualTo("1");
+        assertThat(payload.getDailyLivingDescriptors().get(1)).isNotNull();
+        assertThat(payload.getDailyLivingDescriptors().get(1).getActivityAnswerPoints()).isEqualTo(10);
+        assertThat(payload.getDailyLivingDescriptors().get(1).getActivityAnswerLetter()).isEqualTo("f");
+        assertThat(payload.getDailyLivingDescriptors().get(1).getActivityAnswerValue()).isEqualTo("Cannot convey food and drink to their mouth and needs another person to do so.");
+        assertThat(payload.getDailyLivingDescriptors().get(1).getActivityQuestionValue()).isEqualTo("2. Taking nutrition");
+        assertThat(payload.getDailyLivingDescriptors().get(1).getActivityQuestionNumber()).isEqualTo("2");
+        assertThat(payload.getDailyLivingNumberOfPoints()).isNotNull();
+        assertThat(payload.getDailyLivingNumberOfPoints().intValue()).isEqualTo(18);
+        assertThat(payload.isMobilityIsEntited()).isFalse();
+        assertThat(payload.isMobilityIsSeverelyLimited()).isFalse();
+        assertThat(payload.getMobilityAwardRate()).isNotNull();
+        assertThat(payload.getMobilityAwardRate()).isEqualTo("not considered");
+        assertThat(payload.getMobilityDescriptors()).isNull();
+        assertThat(payload.getReasonsForDecision()).isNotNull();
+        assertThat(payload.getReasonsForDecision()).hasSize(1);
+        assertThat(payload.getReasonsForDecision().getFirst()).isEqualTo("My reasons for decision");
+        assertThat(payload.getAnythingElse()).isEqualTo("Something else.");
     }
 
     @Test
-    public void callToAboutToSubmitHandler_willWriteManuallyUploadedFinalDecisionToCase() throws Exception {
+    void callToAboutToSubmitHandler_willWriteManuallyUploadedFinalDecisionToCase() throws Exception {
         setup("callback/writeFinalDecisionManualUploadDescriptor.json");
 
         MockHttpServletResponse response = getResponse(getRequestWithAuthHeader(json, "/ccdAboutToSubmit"));
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(Collections.EMPTY_SET, result.getErrors());
+        assertThat(result.getErrors()).isEmpty();
 
-        assertNull(result.getData().getOutcome());
+        assertThat(result.getData().getOutcome()).isNull();
 
-        assertEquals(DRAFT_DECISION_NOTICE.getValue(), result.getData().getInternalCaseDocumentData().getSscsInternalDocument().getFirst().getValue().getDocumentType());
-        assertEquals(LocalDate.now().toString(), result.getData().getInternalCaseDocumentData().getSscsInternalDocument().getFirst().getValue().getDocumentDateAdded());
-        assertEquals("Draft Decision Notice generated on " + LocalDate.now().format(DateTimeFormatter.ofPattern("dd-MM-yyyy")) + ".pdf", result.getData().getInternalCaseDocumentData().getSscsInternalDocument().getFirst().getValue().getDocumentFileName());
+        assertThat(result.getData().getInternalCaseDocumentData().getSscsInternalDocument().getFirst().getValue().getDocumentType()).isEqualTo(DRAFT_DECISION_NOTICE.getValue());
+        assertThat(result.getData().getInternalCaseDocumentData().getSscsInternalDocument().getFirst().getValue().getDocumentDateAdded()).isEqualTo(LocalDate.now().toString());
+        assertThat(result.getData().getInternalCaseDocumentData().getSscsInternalDocument().getFirst().getValue().getDocumentFileName()).isEqualTo("Draft Decision Notice generated on " + LocalDate.now().format(DateTimeFormatter.ofPattern("dd-MM-yyyy")) + ".pdf");
     }
 
-    @NamedParameters("noAwardComparisons")
-    @SuppressWarnings("unused")
-    private Object[] noAwardComparisons() {
+    private static Object[] noAwardComparisons() {
         return new Object[] {
             new Object[] {"lower", false, true, false},
             new Object[] {"same", false, false, false},
@@ -223,9 +212,7 @@ public class PipWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         };
     }
 
-    @NamedParameters("noAwardNoAwardComparisons")
-    @SuppressWarnings("unused")
-    private Object[] noAwardNoAwardComparisons() {
+    private static Object[] noAwardNoAwardComparisons() {
         return new Object[] {
             new Object[] {"lower", "lower", false, true, false},
             new Object[] {"lower", "same", false, true, false},
@@ -238,9 +225,7 @@ public class PipWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         };
     }
 
-    @NamedParameters("noAwardStandardRateComparisons")
-    @SuppressWarnings("unused")
-    private Object[] noAwardStandardRateComparisons() {
+    private static Object[] noAwardStandardRateComparisons() {
         return new Object[] {
             new Object[] {"lower", "lower", false, true, false},
             new Object[] {"lower", "same", false, true, false},
@@ -257,9 +242,7 @@ public class PipWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         };
     }
 
-    @NamedParameters("noAwardEnhancedRateComparisons")
-    @SuppressWarnings("unused")
-    private Object[] noAwardEnhancedRateComparisons() {
+    private static Object[] noAwardEnhancedRateComparisons() {
         return new Object[] {
             new Object[] {"lower", "same", false, true, false},
             new Object[] {"lower", "higher", true, true, false},
@@ -272,9 +255,7 @@ public class PipWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         };
     }
 
-    @NamedParameters("standardRateComparisons")
-    @SuppressWarnings("unused")
-    private Object[] standardRateComparisons() {
+    private static Object[] standardRateComparisons() {
         return new Object[] {
             new Object[] {"lower", false, true, false},
             new Object[] {"same", false, false, false},
@@ -285,18 +266,14 @@ public class PipWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         };
     }
 
-    @NamedParameters("allowed")
-    @SuppressWarnings("unused")
-    private Object[] allowed() {
+    private static Object[] allowed() {
         return new Object[] {
             new Object[] {false},
             new Object[] {true}
         };
     }
 
-    @NamedParameters("standardRateStandardRateComparisons")
-    @SuppressWarnings("unused")
-    private Object[] standardRateStandardRateComparisons() {
+    private static Object[] standardRateStandardRateComparisons() {
         return new Object[] {
             new Object[] {"lower", "lower", false, true, false},
             new Object[] {"same", "lower", false, true, false},
@@ -319,9 +296,7 @@ public class PipWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         };
     }
 
-    @NamedParameters("standardRateEnhancedRateComparisons")
-    @SuppressWarnings("unused")
-    private Object[] standardRateEnhancedRateComparisons() {
+    private static Object[] standardRateEnhancedRateComparisons() {
         return new Object[] {
             new Object[] {"lower", "same", false, true, false},
             new Object[] {"same", "same", false, false, false},
@@ -338,9 +313,7 @@ public class PipWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         };
     }
 
-    @NamedParameters("enhancedRateEnhancedRateComparisons")
-    @SuppressWarnings("unused")
-    private Object[] enhancedRateEnhancedRateComparisons() {
+    private static Object[] enhancedRateEnhancedRateComparisons() {
         return new Object[] {
             new Object[] {"same", "same", false, false, false},
             new Object[] {"higher", "same", true, true, false},
@@ -353,9 +326,7 @@ public class PipWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         };
     }
 
-    @NamedParameters("enhancedRateComparisons")
-    @SuppressWarnings("unused")
-    private Object[] enhancedRateComparisons() {
+    private static Object[] enhancedRateComparisons() {
         return new Object[] {
             new Object[] {"same", false, false, false},
             new Object[] {"higher", true, true, false},
@@ -364,9 +335,7 @@ public class PipWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         };
     }
 
-    @NamedParameters("hearingTypeCombinations")
-    @SuppressWarnings("unused")
-    private Object[] hearingTypeCombinations() {
+    private static Object[] hearingTypeCombinations() {
         return new Object[] {
             new Object[] {"video", true, true},
             new Object[] {"video", true, false},
@@ -391,7 +360,7 @@ public class PipWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         };
     }
 
-    public String getJsonCallbackForTestAndReplace(String fileLocation, List<String> replaceKeys, List<String> replaceValues) throws IOException {
+    String getJsonCallbackForTestAndReplace(String fileLocation, List<String> replaceKeys, List<String> replaceValues) throws IOException {
         String result = getJson(fileLocation);
         for (int i = 0; i < replaceKeys.size(); i++) {
             result = result.replace(replaceKeys.get(i), replaceValues.get(i));
@@ -401,28 +370,26 @@ public class PipWriteFinalDecisionIt extends WriteFinalDecisionItBase {
 
     private void assertIsParagraphWithText(List<TemplateComponent<?>> components, int paragraphNumber, String text) {
         List<TemplateComponent<?>> filteredComponents = components.stream().filter(TemplateComponent::isParagraph).toList();
-        Paragraph paragraph = Paragraph.class.cast(filteredComponents.get(paragraphNumber - 1));
-        Assert.assertEquals(text, paragraph.getContent());
+        Paragraph paragraph = (Paragraph) filteredComponents.get(paragraphNumber - 1);
+        assertThat(paragraph.getContent()).isEqualTo(text);
     }
 
     private void assertIsDescriptorTableWithDescriptors(List<TemplateComponent<?>> components, int componentIndex, Descriptor... descriptors) {
-        DescriptorTable table = DescriptorTable.class.cast(components.get(componentIndex));
+        DescriptorTable table = (DescriptorTable) components.get(componentIndex);
         List<Descriptor> tableDescriptors = table.getContent();
-        tableDescriptors.forEach(c -> System.out.println(c.getActivityQuestionValue()));
-        Assert.assertEquals(descriptors.length, tableDescriptors.size());
+        assertThat(tableDescriptors.size()).isEqualTo(descriptors.length);
         for (int i = 0; i < descriptors.length; i++) {
-            System.out.println(tableDescriptors.get(i));
-            Assert.assertEquals(descriptors[i].getActivityAnswerPoints(), tableDescriptors.get(i).getActivityAnswerPoints());
-            Assert.assertEquals(descriptors[i].getActivityAnswerValue(), tableDescriptors.get(i).getActivityAnswerValue());
-            Assert.assertEquals(descriptors[i].getActivityQuestionValue(), tableDescriptors.get(i).getActivityQuestionValue());
-            Assert.assertEquals(descriptors[i].getActivityQuestionNumber(), tableDescriptors.get(i).getActivityQuestionNumber());
-            Assert.assertEquals(descriptors[i].getActivityAnswerLetter(), tableDescriptors.get(i).getActivityAnswerLetter());
+            assertThat(tableDescriptors.get(i).getActivityAnswerPoints()).isEqualTo(descriptors[i].getActivityAnswerPoints());
+            assertThat(tableDescriptors.get(i).getActivityAnswerValue()).isEqualTo(descriptors[i].getActivityAnswerValue());
+            assertThat(tableDescriptors.get(i).getActivityQuestionValue()).isEqualTo(descriptors[i].getActivityQuestionValue());
+            assertThat(tableDescriptors.get(i).getActivityQuestionNumber()).isEqualTo(descriptors[i].getActivityQuestionNumber());
+            assertThat(tableDescriptors.get(i).getActivityAnswerLetter()).isEqualTo(descriptors[i].getActivityAnswerLetter());
         }
     }
 
-    @Test
-    @Parameters(named = "allowed")
-    public void nonDescriptorFlow_shouldGeneratePdfWithExpectedText(boolean allowed) throws Exception {
+    @ParameterizedTest
+    @MethodSource("allowed")
+    void nonDescriptorFlow_shouldGeneratePdfWithExpectedText(boolean allowed) throws Exception {
         setup();
         String json = getJsonCallbackForTestAndReplace("callback/pipScenarioCallbackNonDescriptorFlow.json",
             List.of("ALLOWED_OR_REFUSED"),
@@ -437,9 +404,9 @@ public class PipWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(Collections.EMPTY_SET, result.getErrors());
+        assertThat(result.getErrors()).isEmpty();
 
-        assertEquals(documentUrl, result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl());
+        assertThat(result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl()).isEqualTo(documentUrl);
 
         ArgumentCaptor<GenerateFileParams> capture = ArgumentCaptor.forClass(GenerateFileParams.class);
         verify(generateFile).assemble(capture.capture());
@@ -459,12 +426,12 @@ public class PipWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertIsParagraphWithText(components, 6, "Anything else.");
         assertIsParagraphWithText(components, 7,
                 "This has been a remote hearing in the form of a video hearing. The following people attended: Joe Bloggs the appellant and a representative from the First Tier Agency. The Tribunal considered the appeal bundle to page B7.");
-        Assert.assertEquals(7, components.size());
+        assertThat(components).hasSize(7);
     }
 
-    @Test
-    @Parameters(named = "allowed")
-    public void nonDescriptorFlow_shouldGeneratePdfWithExpectedTextWithOtherParties(boolean allowed) throws Exception {
+    @ParameterizedTest
+    @MethodSource("allowed")
+    void nonDescriptorFlow_shouldGeneratePdfWithExpectedTextWithOtherParties(boolean allowed) throws Exception {
         setup();
         String json = getJsonCallbackForTestAndReplace("callback/pipScenarioCallbackNonDescriptorFlowWithOtherParties.json",
             List.of("ALLOWED_OR_REFUSED"),
@@ -479,9 +446,9 @@ public class PipWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(Collections.EMPTY_SET, result.getErrors());
+        assertThat(result.getErrors()).isEmpty();
 
-        assertEquals(documentUrl, result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl());
+        assertThat(result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl()).isEqualTo(documentUrl);
 
         ArgumentCaptor<GenerateFileParams> capture = ArgumentCaptor.forClass(GenerateFileParams.class);
         verify(generateFile).assemble(capture.capture());
@@ -501,12 +468,12 @@ public class PipWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertIsParagraphWithText(components, 6, "Anything else.");
         assertIsParagraphWithText(components, 7,
             "This has been a remote hearing in the form of a video hearing. The following people attended: Joe Bloggs the appellant, John Smith the second respondent, Jane Smith the third respondent and a representative from the First Tier Agency. David Jones the fourth respondent and Sarah Jones the fifth respondent did not attend. The Tribunal considered the appeal bundle to page B7.");
-        Assert.assertEquals(7, components.size());
+        assertThat(components).hasSize(7);
     }
 
-    @Test
-    @Parameters(named = "allowed")
-    public void nonDescriptorFlow_shouldGeneratePdfWithExpectedTextWithTenOtherPartiesAttended(boolean allowed) throws Exception {
+    @ParameterizedTest
+    @MethodSource("allowed")
+    void nonDescriptorFlow_shouldGeneratePdfWithExpectedTextWithTenOtherPartiesAttended(boolean allowed) throws Exception {
         setup();
         String json = getJsonCallbackForTestAndReplace(
             "callback/pipScenarioCallbackNonDescriptorFlowWithTenOtherPartiesAttended.json",
@@ -522,9 +489,9 @@ public class PipWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(Collections.EMPTY_SET, result.getErrors());
+        assertThat(result.getErrors()).isEmpty();
 
-        assertEquals(documentUrl, result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl());
+        assertThat(result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl()).isEqualTo(documentUrl);
 
         ArgumentCaptor<GenerateFileParams> capture = ArgumentCaptor.forClass(GenerateFileParams.class);
         verify(generateFile).assemble(capture.capture());
@@ -542,12 +509,12 @@ public class PipWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertIsParagraphWithText(components, 4, "Reason");
         assertIsParagraphWithText(components, 5,
             "This has been an oral (face to face) hearing. The following people attended: Joe Bloggs the appellant, John Smith, Jane Smith, David Jones, Sarah Jones, Billy Jones, Julia Jones, Bridget Jones, Adam Jones, Billy Beane, Clare Bennett respondents and a representative from the First Tier Agency. The Tribunal considered the appeal bundle to page B7.");
-        Assert.assertEquals(5, components.size());
+        assertThat(components).hasSize(5);
     }
 
-    @Test
-    @Parameters(named = "allowed")
-    public void nonDescriptorFlow_shouldGeneratePdfWithExpectedTextWithTenOtherPartiesDidNotAttend(boolean allowed) throws Exception {
+    @ParameterizedTest
+    @MethodSource("allowed")
+    void nonDescriptorFlow_shouldGeneratePdfWithExpectedTextWithTenOtherPartiesDidNotAttend(boolean allowed) throws Exception {
         setup();
         String json = getJsonCallbackForTestAndReplace(
             "callback/pipScenarioCallbackNonDescriptorFlowWithTenOtherPartiesDidNotAttend.json",
@@ -563,9 +530,9 @@ public class PipWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(Collections.EMPTY_SET, result.getErrors());
+        assertThat(result.getErrors()).isEmpty();
 
-        assertEquals(documentUrl, result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl());
+        assertThat(result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl()).isEqualTo(documentUrl);
 
         ArgumentCaptor<GenerateFileParams> capture = ArgumentCaptor.forClass(GenerateFileParams.class);
         verify(generateFile).assemble(capture.capture());
@@ -583,12 +550,12 @@ public class PipWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertIsParagraphWithText(components, 4, "Reason");
         assertIsParagraphWithText(components, 5,
             "This has been an oral (face to face) hearing. The following people attended: Joe Bloggs the appellant and a representative from the First Tier Agency. John Smith, Jane Smith, David Jones, Sarah Jones, Billy Jones, Julia Jones, Bridget Jones, Adam Jones, Billy Beane and Clare Bennett respondents did not attend. The Tribunal considered the appeal bundle to page B7.");
-        assertEquals(5, components.size());
+        assertThat(components).hasSize(5);
     }
 
-    @Test
-    @Parameters(named = "hearingTypeCombinations")
-    public void notConsideredNoAward_shouldGeneratePdfWithExpectedTextForHearingType(String hearingType, boolean appellantAttended, boolean presentingOfficerAttended) throws Exception {
+    @ParameterizedTest
+    @MethodSource("hearingTypeCombinations")
+    void notConsideredNoAward_shouldGeneratePdfWithExpectedTextForHearingType(String hearingType, boolean appellantAttended, boolean presentingOfficerAttended) throws Exception {
         setup();
         String comparedToDwpMobility = "lower";
 
@@ -621,9 +588,9 @@ public class PipWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(Collections.EMPTY_SET, result.getErrors());
+        assertThat(result.getErrors()).isEmpty();
 
-        assertEquals(documentUrl, result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl());
+        assertThat(result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl()).isEqualTo(documentUrl);
 
         ArgumentCaptor<GenerateFileParams> capture = ArgumentCaptor.forClass(GenerateFileParams.class);
         verify(generateFile).assemble(capture.capture());
@@ -733,15 +700,15 @@ public class PipWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         }
 
         if (additionalParagraph) {
-            Assert.assertEquals(10, components.size());
+            assertThat(components).hasSize(10);
         } else {
-            Assert.assertEquals(9, components.size());
+            assertThat(components).hasSize(9);
         }
     }
 
-    @Test
-    @Parameters(named = "noAwardComparisons")
-    public void notConsideredNoAward_shouldGeneratePdfWithExpectedText(String comparedToDwpMobility, boolean allowed, boolean setAside, boolean indefinite) throws Exception {
+    @ParameterizedTest
+    @MethodSource("noAwardComparisons")
+    void notConsideredNoAward_shouldGeneratePdfWithExpectedText(String comparedToDwpMobility, boolean allowed, boolean setAside, boolean indefinite) throws Exception {
         setup();
         String json;
         if (indefinite) {
@@ -766,9 +733,9 @@ public class PipWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(Collections.EMPTY_SET, result.getErrors());
+        assertThat(result.getErrors()).isEmpty();
 
-        assertEquals(documentUrl, result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl());
+        assertThat(result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl()).isEqualTo(documentUrl);
 
         ArgumentCaptor<GenerateFileParams> capture = ArgumentCaptor.forClass(GenerateFileParams.class);
         verify(generateFile).assemble(capture.capture());
@@ -801,12 +768,12 @@ public class PipWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertIsParagraphWithText(components, 7, "Anything else.");
         assertIsParagraphWithText(components, 8,
                 "This has been a remote hearing in the form of a video hearing. The following people attended: Joe Bloggs the appellant and a representative from the First Tier Agency. The Tribunal considered the appeal bundle to page B7.");
-        assertEquals(9, components.size());
+        assertThat(components).hasSize(9);
     }
 
-    @Test
-    @Parameters(named = "standardRateComparisons")
-    public void notConsideredStandardRate_shouldGeneratePdfWithExpectedText(String comparedToDwpMobility, boolean allowed, boolean setAside, boolean indefinite) throws Exception {
+    @ParameterizedTest
+    @MethodSource("standardRateComparisons")
+    void notConsideredStandardRate_shouldGeneratePdfWithExpectedText(String comparedToDwpMobility, boolean allowed, boolean setAside, boolean indefinite) throws Exception {
         setup();
         String json;
         if (indefinite) {
@@ -831,9 +798,9 @@ public class PipWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(Collections.EMPTY_SET, result.getErrors());
+        assertThat(result.getErrors()).isEmpty();
 
-        assertEquals(documentUrl, result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl());
+        assertThat(result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl()).isEqualTo(documentUrl);
 
         ArgumentCaptor<GenerateFileParams> capture = ArgumentCaptor.forClass(GenerateFileParams.class);
         verify(generateFile).assemble(capture.capture());
@@ -871,12 +838,12 @@ public class PipWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertIsParagraphWithText(components, 8, "Anything else.");
         assertIsParagraphWithText(components, 9,
             "This has been a remote hearing in the form of a video hearing. The following people attended: Joe Bloggs the appellant and a representative from the First Tier Agency. The Tribunal considered the appeal bundle to page B7.");
-        assertEquals(10, components.size());
+        assertThat(components).hasSize(10);
     }
 
-    @Test
-    @Parameters(named = "enhancedRateComparisons")
-    public void notConsideredEnhancedRate_shouldGeneratePdfWithExpectedText(String comparedToDwpMobility, boolean allowed, boolean setAside, boolean indefinite) throws Exception {
+    @ParameterizedTest
+    @MethodSource("enhancedRateComparisons")
+    void notConsideredEnhancedRate_shouldGeneratePdfWithExpectedText(String comparedToDwpMobility, boolean allowed, boolean setAside, boolean indefinite) throws Exception {
         setup();
         String json;
         if (indefinite) {
@@ -899,9 +866,9 @@ public class PipWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(Collections.EMPTY_SET, result.getErrors());
+        assertThat(result.getErrors()).isEmpty();
 
-        assertEquals(documentUrl, result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl());
+        assertThat(result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl()).isEqualTo(documentUrl);
 
         ArgumentCaptor<GenerateFileParams> capture = ArgumentCaptor.forClass(GenerateFileParams.class);
         verify(generateFile).assemble(capture.capture());
@@ -934,12 +901,12 @@ public class PipWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertIsParagraphWithText(components, 8, "Anything else.");
         assertIsParagraphWithText(components, 9,
             "This has been a remote hearing in the form of a video hearing. The following people attended: Joe Bloggs the appellant and a representative from the First Tier Agency. The Tribunal considered the appeal bundle to page B7.");
-        assertEquals(10, components.size());
+        assertThat(components).hasSize(10);
     }
 
-    @Test
-    @Parameters(named = "noAwardComparisons")
-    public void noAwardNotConsidered_shouldGeneratePdfWithExpectedText(String comparedToDwpDailyLiving, boolean allowed, boolean setAside, boolean indefinite) throws Exception {
+    @ParameterizedTest
+    @MethodSource("noAwardComparisons")
+    void noAwardNotConsidered_shouldGeneratePdfWithExpectedText(String comparedToDwpDailyLiving, boolean allowed, boolean setAside, boolean indefinite) throws Exception {
         setup();
         String json;
         if (indefinite) {
@@ -964,9 +931,9 @@ public class PipWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(Collections.EMPTY_SET, result.getErrors());
+        assertThat(result.getErrors()).isEmpty();
 
-        assertEquals(documentUrl, result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl());
+        assertThat(result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl()).isEqualTo(documentUrl);
 
         ArgumentCaptor<GenerateFileParams> capture = ArgumentCaptor.forClass(GenerateFileParams.class);
         verify(generateFile).assemble(capture.capture());
@@ -996,12 +963,12 @@ public class PipWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertIsParagraphWithText(components, 7, "Anything else.");
         assertIsParagraphWithText(components, 8,
                 "This has been a remote hearing in the form of a video hearing. The following people attended: Joe Bloggs the appellant and a representative from the First Tier Agency. The Tribunal considered the appeal bundle to page B7.");
-        assertEquals(9, components.size());
+        assertThat(components).hasSize(9);
     }
 
-    @Test
-    @Parameters(named = "noAwardNoAwardComparisons")
-    public void noAwardNoAward_shouldGeneratePdfWithExpectedText(String comparedToDwpDailyLiving, String comparedToDwpMobility, boolean allowed, boolean setAside, boolean indefinite)
+    @ParameterizedTest
+    @MethodSource("noAwardNoAwardComparisons")
+    void noAwardNoAward_shouldGeneratePdfWithExpectedText(String comparedToDwpDailyLiving, String comparedToDwpMobility, boolean allowed, boolean setAside, boolean indefinite)
         throws Exception {
         setup();
         String json;
@@ -1025,9 +992,9 @@ public class PipWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(Collections.EMPTY_SET, result.getErrors());
+        assertThat(result.getErrors()).isEmpty();
 
-        assertEquals(documentUrl, result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl());
+        assertThat(result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl()).isEqualTo(documentUrl);
 
         ArgumentCaptor<GenerateFileParams> capture = ArgumentCaptor.forClass(GenerateFileParams.class);
         verify(generateFile).assemble(capture.capture());
@@ -1057,12 +1024,12 @@ public class PipWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertIsParagraphWithText(components, 7, "Anything else.");
         assertIsParagraphWithText(components, 8,
                 "This has been a remote hearing in the form of a video hearing. The following people attended: Joe Bloggs the appellant and a representative from the First Tier Agency. The Tribunal considered the appeal bundle to page B7.");
-        assertEquals(10, components.size());
+        assertThat(components).hasSize(10);
     }
 
-    @Test
-    @Parameters(named = "noAwardStandardRateComparisons")
-    public void noAwardStandardRate_shouldGeneratePdfWithExpectedText(String comparedToDwpDailyLiving, String comparedToDwpMobility, boolean allowed, boolean setAside, boolean indefinite)
+    @ParameterizedTest
+    @MethodSource("noAwardStandardRateComparisons")
+    void noAwardStandardRate_shouldGeneratePdfWithExpectedText(String comparedToDwpDailyLiving, String comparedToDwpMobility, boolean allowed, boolean setAside, boolean indefinite)
         throws Exception {
         setup();
         String json;
@@ -1086,9 +1053,9 @@ public class PipWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(Collections.EMPTY_SET, result.getErrors());
+        assertThat(result.getErrors()).isEmpty();
 
-        assertEquals(documentUrl, result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl());
+        assertThat(result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl()).isEqualTo(documentUrl);
 
         ArgumentCaptor<GenerateFileParams> capture = ArgumentCaptor.forClass(GenerateFileParams.class);
         verify(generateFile).assemble(capture.capture());
@@ -1119,12 +1086,12 @@ public class PipWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertIsParagraphWithText(components, 8, "Anything else.");
         assertIsParagraphWithText(components, 9,
                 "This has been a remote hearing in the form of a video hearing. The following people attended: Joe Bloggs the appellant and a representative from the First Tier Agency. The Tribunal considered the appeal bundle to page B7.");
-        assertEquals(11, components.size());
+        assertThat(components).hasSize(11);
     }
 
-    @Test
-    @Parameters(named = "noAwardEnhancedRateComparisons")
-    public void noAwardEnhancedRate_shouldGeneratePdfWithExpectedText(String comparedToDwpDailyLiving, String comparedToDwpMobility, boolean allowed, boolean setAside, boolean indefinite)
+    @ParameterizedTest
+    @MethodSource("noAwardEnhancedRateComparisons")
+    void noAwardEnhancedRate_shouldGeneratePdfWithExpectedText(String comparedToDwpDailyLiving, String comparedToDwpMobility, boolean allowed, boolean setAside, boolean indefinite)
         throws Exception {
         setup();
         String json;
@@ -1148,9 +1115,9 @@ public class PipWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(Collections.EMPTY_SET, result.getErrors());
+        assertThat(result.getErrors()).isEmpty();
 
-        assertEquals(documentUrl, result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl());
+        assertThat(result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl()).isEqualTo(documentUrl);
 
         ArgumentCaptor<GenerateFileParams> capture = ArgumentCaptor.forClass(GenerateFileParams.class);
         verify(generateFile).assemble(capture.capture());
@@ -1187,13 +1154,13 @@ public class PipWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertIsParagraphWithText(components, 8, "Anything else.");
         assertIsParagraphWithText(components, 9,
                 "This has been a remote hearing in the form of a video hearing. The following people attended: Joe Bloggs the appellant and a representative from the First Tier Agency. The Tribunal considered the appeal bundle to page B7.");
-        assertEquals(11, components.size());
+        assertThat(components).hasSize(11);
     }
 
 
-    @Test
-    @Parameters(named = "standardRateComparisons")
-    public void standardRateNotConsidered_shouldGeneratePdfWithExpectedText(String comparedToDwpDailyLiving, boolean allowed, boolean setAside, boolean indefinite) throws Exception {
+    @ParameterizedTest
+    @MethodSource("standardRateComparisons")
+    void standardRateNotConsidered_shouldGeneratePdfWithExpectedText(String comparedToDwpDailyLiving, boolean allowed, boolean setAside, boolean indefinite) throws Exception {
         setup();
         String json;
         if (indefinite) {
@@ -1219,9 +1186,9 @@ public class PipWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(Collections.EMPTY_SET, result.getErrors());
+        assertThat(result.getErrors()).isEmpty();
 
-        assertEquals(documentUrl, result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl());
+        assertThat(result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl()).isEqualTo(documentUrl);
 
         ArgumentCaptor<GenerateFileParams> capture = ArgumentCaptor.forClass(GenerateFileParams.class);
         verify(generateFile).assemble(capture.capture());
@@ -1255,12 +1222,12 @@ public class PipWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertIsParagraphWithText(components, 8, "Anything else.");
         assertIsParagraphWithText(components, 9,
                 "This has been a remote hearing in the form of a video hearing. The following people attended: Joe Bloggs the appellant and a representative from the First Tier Agency. The Tribunal considered the appeal bundle to page B7.");
-        assertEquals(10, components.size());
+        assertThat(components).hasSize(10);
     }
 
-    @Test
-    @Parameters(named = "noAwardStandardRateComparisons")
-    public void standardRateNoAward_shouldGeneratePdfWithExpectedText(String comparedToDwpMobility, String comparedToDwpDailyLiving, boolean allowed, boolean setAside, boolean indefinite)
+    @ParameterizedTest
+    @MethodSource("noAwardStandardRateComparisons")
+    void standardRateNoAward_shouldGeneratePdfWithExpectedText(String comparedToDwpMobility, String comparedToDwpDailyLiving, boolean allowed, boolean setAside, boolean indefinite)
         throws Exception {
         setup();
         String json;
@@ -1284,9 +1251,9 @@ public class PipWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(Collections.EMPTY_SET, result.getErrors());
+        assertThat(result.getErrors()).isEmpty();
 
-        assertEquals(documentUrl, result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl());
+        assertThat(result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl()).isEqualTo(documentUrl);
 
         ArgumentCaptor<GenerateFileParams> capture = ArgumentCaptor.forClass(GenerateFileParams.class);
         verify(generateFile).assemble(capture.capture());
@@ -1326,13 +1293,13 @@ public class PipWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertIsParagraphWithText(components, 8, "Anything else.");
         assertIsParagraphWithText(components, 9,
                 "This has been a remote hearing in the form of a video hearing. The following people attended: Joe Bloggs the appellant and a representative from the First Tier Agency. The Tribunal considered the appeal bundle to page B7.");
-        assertEquals(11, components.size());
+        assertThat(components).hasSize(11);
     }
 
 
-    @Test
-    @Parameters(named = "standardRateStandardRateComparisons")
-    public void standardRateStandardRate_shouldGeneratePdfWithExpectedText(String comparedToDwpDailyLiving, String comparedToDwpMobility, boolean allowed, boolean setAside, boolean indefinite)
+    @ParameterizedTest
+    @MethodSource("standardRateStandardRateComparisons")
+    void standardRateStandardRate_shouldGeneratePdfWithExpectedText(String comparedToDwpDailyLiving, String comparedToDwpMobility, boolean allowed, boolean setAside, boolean indefinite)
         throws Exception {
         setup();
         String json;
@@ -1356,9 +1323,9 @@ public class PipWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(Collections.EMPTY_SET, result.getErrors());
+        assertThat(result.getErrors()).isEmpty();
 
-        assertEquals(documentUrl, result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl());
+        assertThat(result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl()).isEqualTo(documentUrl);
 
         ArgumentCaptor<GenerateFileParams> capture = ArgumentCaptor.forClass(GenerateFileParams.class);
         verify(generateFile).assemble(capture.capture());
@@ -1399,12 +1366,12 @@ public class PipWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertIsParagraphWithText(components, 9, "Anything else.");
         assertIsParagraphWithText(components, 10,
                 "This has been a remote hearing in the form of a video hearing. The following people attended: Joe Bloggs the appellant and a representative from the First Tier Agency. The Tribunal considered the appeal bundle to page B7.");
-        assertEquals(12, components.size());
+        assertThat(components).hasSize(12);
     }
 
-    @Test
-    @Parameters(named = "standardRateEnhancedRateComparisons")
-    public void standardRateEnhancedRate_shouldGeneratePdfWithExpectedText(String comparedToDwpDailyLiving, String comparedToDwpMobility, boolean allowed, boolean setAside, boolean indefinite)
+    @ParameterizedTest
+    @MethodSource("standardRateEnhancedRateComparisons")
+    void standardRateEnhancedRate_shouldGeneratePdfWithExpectedText(String comparedToDwpDailyLiving, String comparedToDwpMobility, boolean allowed, boolean setAside, boolean indefinite)
         throws Exception {
         setup();
         String json;
@@ -1428,9 +1395,9 @@ public class PipWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(Collections.EMPTY_SET, result.getErrors());
+        assertThat(result.getErrors()).isEmpty();
 
-        assertEquals(documentUrl, result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl());
+        assertThat(result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl()).isEqualTo(documentUrl);
 
         ArgumentCaptor<GenerateFileParams> capture = ArgumentCaptor.forClass(GenerateFileParams.class);
         verify(generateFile).assemble(capture.capture());
@@ -1471,12 +1438,12 @@ public class PipWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertIsParagraphWithText(components, 9, "Anything else.");
         assertIsParagraphWithText(components, 10,
                 "This has been a remote hearing in the form of a video hearing. The following people attended: Joe Bloggs the appellant and a representative from the First Tier Agency. The Tribunal considered the appeal bundle to page B7.");
-        assertEquals(12, components.size());
+        assertThat(components).hasSize(12);
     }
 
-    @Test
-    @Parameters(named = "enhancedRateComparisons")
-    public void enhancedRateNotConsidered_shouldGeneratePdfWithExpectedText(String comparedToDwpDailyLiving, boolean allowed, boolean setAside, boolean indefinite) throws Exception {
+    @ParameterizedTest
+    @MethodSource("enhancedRateComparisons")
+    void enhancedRateNotConsidered_shouldGeneratePdfWithExpectedText(String comparedToDwpDailyLiving, boolean allowed, boolean setAside, boolean indefinite) throws Exception {
         String json;
         setup();
         if (indefinite) {
@@ -1502,9 +1469,9 @@ public class PipWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(Collections.EMPTY_SET, result.getErrors());
+        assertThat(result.getErrors()).isEmpty();
 
-        assertEquals(documentUrl, result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl());
+        assertThat(result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl()).isEqualTo(documentUrl);
 
         ArgumentCaptor<GenerateFileParams> capture = ArgumentCaptor.forClass(GenerateFileParams.class);
         verify(generateFile).assemble(capture.capture());
@@ -1538,12 +1505,12 @@ public class PipWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertIsParagraphWithText(components, 8, "Anything else.");
         assertIsParagraphWithText(components, 9,
                 "This has been a remote hearing in the form of a video hearing. The following people attended: Joe Bloggs the appellant and a representative from the First Tier Agency. The Tribunal considered the appeal bundle to page B7.");
-        assertEquals(10, components.size());
+        assertThat(components).hasSize(10);
     }
 
-    @Test
-    @Parameters(named = "noAwardEnhancedRateComparisons")
-    public void enhancedRateNoAward_shouldGeneratePdfWithExpectedText(String comparedToDwpMobility, String comparedToDwpDailyLiving, boolean allowed, boolean setAside, boolean indefinite)
+    @ParameterizedTest
+    @MethodSource("noAwardEnhancedRateComparisons")
+    void enhancedRateNoAward_shouldGeneratePdfWithExpectedText(String comparedToDwpMobility, String comparedToDwpDailyLiving, boolean allowed, boolean setAside, boolean indefinite)
         throws Exception {
         String json;
         setup();
@@ -1567,9 +1534,9 @@ public class PipWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(Collections.EMPTY_SET, result.getErrors());
+        assertThat(result.getErrors()).isEmpty();
 
-        assertEquals(documentUrl, result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl());
+        assertThat(result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl()).isEqualTo(documentUrl);
 
         ArgumentCaptor<GenerateFileParams> capture = ArgumentCaptor.forClass(GenerateFileParams.class);
         verify(generateFile).assemble(capture.capture());
@@ -1607,12 +1574,12 @@ public class PipWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertIsParagraphWithText(components, 8, "Anything else.");
         assertIsParagraphWithText(components, 9,
                 "This has been a remote hearing in the form of a video hearing. The following people attended: Joe Bloggs the appellant and a representative from the First Tier Agency. The Tribunal considered the appeal bundle to page B7.");
-        assertEquals(11, components.size());
+        assertThat(components).hasSize(11);
     }
 
-    @Test
-    @Parameters(named = "standardRateEnhancedRateComparisons")
-    public void enhancedRateStandardRate_shouldGeneratePdfWithExpectedText(String comparedToDwpMobility, String comparedToDwpDailyLiving, boolean allowed, boolean setAside, boolean indefinite)
+    @ParameterizedTest
+    @MethodSource("standardRateEnhancedRateComparisons")
+    void enhancedRateStandardRate_shouldGeneratePdfWithExpectedText(String comparedToDwpMobility, String comparedToDwpDailyLiving, boolean allowed, boolean setAside, boolean indefinite)
         throws Exception {
         setup();
         String json;
@@ -1636,9 +1603,9 @@ public class PipWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(Collections.EMPTY_SET, result.getErrors());
+        assertThat(result.getErrors()).isEmpty();
 
-        assertEquals(documentUrl, result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl());
+        assertThat(result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl()).isEqualTo(documentUrl);
 
         ArgumentCaptor<GenerateFileParams> capture = ArgumentCaptor.forClass(GenerateFileParams.class);
         verify(generateFile).assemble(capture.capture());
@@ -1680,12 +1647,12 @@ public class PipWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertIsParagraphWithText(components, 9, "Anything else.");
         assertIsParagraphWithText(components, 10,
                 "This has been a remote hearing in the form of a video hearing. The following people attended: Joe Bloggs the appellant and a representative from the First Tier Agency. The Tribunal considered the appeal bundle to page B7.");
-        assertEquals(12, components.size());
+        assertThat(components).hasSize(12);
     }
 
-    @Test
-    @Parameters(named = "enhancedRateEnhancedRateComparisons")
-    public void enhancedRateEnhancedRate_shouldGeneratePdfWithExpectedText(String comparedToDwpDailyLiving, String comparedToDwpMobility, boolean allowed, boolean setAside, boolean indefinite)
+    @ParameterizedTest
+    @MethodSource("enhancedRateEnhancedRateComparisons")
+    void enhancedRateEnhancedRate_shouldGeneratePdfWithExpectedText(String comparedToDwpDailyLiving, String comparedToDwpMobility, boolean allowed, boolean setAside, boolean indefinite)
         throws Exception {
         setup();
         String json;
@@ -1709,9 +1676,9 @@ public class PipWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(Collections.EMPTY_SET, result.getErrors());
+        assertThat(result.getErrors()).isEmpty();
 
-        assertEquals(documentUrl, result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl());
+        assertThat(result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl()).isEqualTo(documentUrl);
 
         ArgumentCaptor<GenerateFileParams> capture = ArgumentCaptor.forClass(GenerateFileParams.class);
         verify(generateFile).assemble(capture.capture());
@@ -1752,7 +1719,7 @@ public class PipWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertIsParagraphWithText(components, 9, "Anything else.");
         assertIsParagraphWithText(components, 10,
             "This has been a remote hearing in the form of a video hearing. The following people attended: Joe Bloggs the appellant and a representative from the First Tier Agency. The Tribunal considered the appeal bundle to page B7.");
-        assertEquals(12, components.size());
+        assertThat(components).hasSize(12);
     }
 
     @Override

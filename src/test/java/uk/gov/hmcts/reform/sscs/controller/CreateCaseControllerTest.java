@@ -1,8 +1,6 @@
 package uk.gov.hmcts.reform.sscs.controller;
 
-import static org.hamcrest.CoreMatchers.is;
-import static org.hamcrest.CoreMatchers.not;
-import static org.hamcrest.MatcherAssert.assertThat;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.nullable;
@@ -33,6 +31,8 @@ import org.mockito.quality.Strictness;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.StringHttpMessageConverter;
+import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
 import org.springframework.test.web.servlet.MockMvc;
 import uk.gov.hmcts.reform.sscs.ccd.domain.EventType;
 import uk.gov.hmcts.reform.sscs.ccd.domain.SscsCaseData;
@@ -48,7 +48,7 @@ import uk.gov.hmcts.reform.sscs.util.LogCaptureExtension;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class CreateCaseControllerTest {
+class CreateCaseControllerTest {
 
     private CcdService ccdService;
     private IdamService idamService;
@@ -60,17 +60,19 @@ public class CreateCaseControllerTest {
     private final LogCaptureExtension logCapture = new LogCaptureExtension(CreateCaseController.class);
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         ccdService = mock(CcdService.class);
         submitAppealService = mock(SubmitAppealService.class);
         idamService = mock(IdamService.class);
         controller = new CreateCaseController(submitAppealService,ccdService, idamService);
         when(idamService.getIdamTokens()).thenReturn(IdamTokens.builder().build());
-        mockMvc = standaloneSetup(controller).build();
+        mockMvc = standaloneSetup(controller)
+            .setMessageConverters(new StringHttpMessageConverter(), new MappingJackson2HttpMessageConverter())
+            .build();
     }
 
     @Test
-    public void createTestCase() throws URISyntaxException {
+    void createTestCase() throws URISyntaxException {
         Long caseId = 123L;
         String caseRef = "someCaseRef";
         String someTyaValue = "someTyaValue";
@@ -87,14 +89,14 @@ public class CreateCaseControllerTest {
 
         ResponseEntity<Map<String, String>> createCaseResponse = controller.createCase("someEmail", "someMobile", "oral");
 
-        assertThat(createCaseResponse.getStatusCode(), is(HttpStatus.CREATED));
-        assertThat(createCaseResponse.getBody().get("id"), is(caseId.toString()));
-        assertThat(createCaseResponse.getBody().get("case_reference"), is(caseRef));
-        assertThat(createCaseResponse.getBody().get("appellant_tya"), is(someTyaValue));
+        assertThat(createCaseResponse.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        assertThat(createCaseResponse.getBody().get("id")).isEqualTo(caseId.toString());
+        assertThat(createCaseResponse.getBody().get("case_reference")).isEqualTo(caseRef);
+        assertThat(createCaseResponse.getBody().get("appellant_tya")).isEqualTo(someTyaValue);
     }
 
     @Test
-    public void shouldReturnHttpStatusCode201ForTheSubmittedTestAppeal() throws Exception {
+    void shouldReturnHttpStatusCode201ForTheSubmittedTestAppeal() throws Exception {
         when(submitAppealService.submitAppeal(any(SyaCaseWrapper.class), nullable(String.class))).thenReturn(1L);
 
         String json = getSyaCaseWrapperJson("json/sya.json");
@@ -125,20 +127,20 @@ public class CreateCaseControllerTest {
     }
 
     @Test
-    public void twoCallsToRandomNinoAreDifferent() {
+    void twoCallsToRandomNinoAreDifferent() {
         String nino1 = controller.getRandomNino();
         String nino2 = controller.getRandomNino();
-        assertThat(nino1, not(nino2));
+        assertThat(nino1).isNotEqualTo(nino2);
     }
 
     @Test
-    public void twoCallsToRandomMrnDateHaveAGoodChanceOfBeingDifferent() {
+    void twoCallsToRandomMrnDateHaveAGoodChanceOfBeingDifferent() {
         LocalDate mrnDate1 = controller.getRandomMrnDate();
         LocalDate mrnDate2 = controller.getRandomMrnDate();
         if (mrnDate2.equals(mrnDate1)) {
             mrnDate2 = controller.getRandomMrnDate();
         }
-        assertThat(mrnDate1, not(mrnDate2));
+        assertThat(mrnDate1).isNotEqualTo(mrnDate2);
     }
 
     private String getSyaCaseWrapperJson(String resourcePath) throws IOException, URISyntaxException {

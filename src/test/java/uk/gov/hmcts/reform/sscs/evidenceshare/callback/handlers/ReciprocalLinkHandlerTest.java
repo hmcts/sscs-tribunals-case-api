@@ -17,7 +17,6 @@ import static uk.gov.hmcts.reform.sscs.utility.StringUtils.getMaskedNino;
 
 import ch.qos.logback.classic.Level;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
 import java.util.function.Consumer;
 import org.junit.jupiter.api.BeforeEach;
@@ -77,8 +76,6 @@ public class ReciprocalLinkHandlerTest {
     private final LogCaptureExtension logCapture =
             new LogCaptureExtension(ReciprocalLinkHandler.class);
 
-    HashMap<String, String> map = new HashMap<String, String>();
-
     @BeforeEach
     void setUp() {
         lenient().when(callback.getEvent()).thenReturn(EventType.VALID_APPEAL_CREATED);
@@ -92,8 +89,6 @@ public class ReciprocalLinkHandlerTest {
         lenient().when(callback.getCaseDetails()).thenReturn(caseDetails);
         lenient().when(caseDetails.getId()).thenReturn(7656765L);
         lenient().when(caseDetails.getCaseData()).thenReturn(sscsCaseData);
-
-        map.put("case.appeal.appellant.identity.nino", "AB123456C");
     }
 
     @ParameterizedTest
@@ -139,7 +134,7 @@ public class ReciprocalLinkHandlerTest {
         verify(updateCcdCaseService).updateCaseV2(eq(12345678L), eq(ASSOCIATE_CASE.getCcdType()), eq("Associate case"), eq("Associated case added"), any(), capture.capture());
 
         capture.getValue().accept(associatedCase2);
-        assertEquals("7656765", associatedCase2.getData().getAssociatedCase().get(0).getValue().getCaseReference());
+        assertEquals("7656765", associatedCase2.getData().getAssociatedCase().getFirst().getValue().getCaseReference());
         assertEquals(YES, associatedCase2.getData().getLinkedCasesBoolean());
         logCapture
                 .assertLogContains("Nino " + getMaskedNino("AB123456C"), Level.INFO)
@@ -187,8 +182,8 @@ public class ReciprocalLinkHandlerTest {
         verify(updateCcdCaseService).updateCaseV2(eq(12345678L), eq(ASSOCIATE_CASE.getCcdType()), eq("Associate case"), eq("Associated case added"), any(), capture.capture());
         verify(updateCcdCaseService).updateCaseV2(eq(34343434L), eq(ASSOCIATE_CASE.getCcdType()), eq("Associate case"), eq("Associated case added"), any(), capture.capture());
         capture.getValue().accept(associatedCase3);
-        assertEquals("7656765", associatedCase3.getData().getAssociatedCase().get(0).getValue().getCaseReference());
-        assertEquals("7656765", associatedCase3.getData().getAssociatedCase().get(0).getValue().getCaseReference());
+        assertEquals("7656765", associatedCase3.getData().getAssociatedCase().getFirst().getValue().getCaseReference());
+        assertEquals("7656765", associatedCase3.getData().getAssociatedCase().getFirst().getValue().getCaseReference());
         assertEquals(YES, associatedCase3.getData().getLinkedCasesBoolean());
     }
 

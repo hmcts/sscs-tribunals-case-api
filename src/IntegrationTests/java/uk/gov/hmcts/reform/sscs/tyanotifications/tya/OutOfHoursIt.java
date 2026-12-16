@@ -14,26 +14,20 @@ import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.UUID;
-import junitparams.JUnitParamsRunner;
 import org.apache.commons.io.FileUtils;
-import org.junit.Before;
-import org.junit.ClassRule;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 import org.quartz.Scheduler;
 import org.quartz.SchedulerException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpStatus;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.test.context.junit4.rules.SpringClassRule;
-import org.springframework.test.context.junit4.rules.SpringMethodRule;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -65,22 +59,14 @@ import uk.gov.service.notify.NotificationClient;
 import uk.gov.service.notify.SendEmailResponse;
 import uk.gov.service.notify.SendSmsResponse;
 
-@RunWith(JUnitParamsRunner.class)
 @SpringBootTest
 @ActiveProfiles("integration")
 @AutoConfigureMockMvc
-public class OutOfHoursIt {
+class OutOfHoursIt {
 
-    // Below rules are needed to use the junitParamsRunner together with SpringRunner
-    @ClassRule
-    public static final SpringClassRule SPRING_CLASS_RULE = new SpringClassRule();
+    private MockMvc mockMvc;
 
-    @Rule
-    public final SpringMethodRule springMethodRule = new SpringMethodRule();
-
-    MockMvc mockMvc;
-
-    NotificationController controller;
+    private NotificationController controller;
 
     @Mock
     NotificationClient notificationClient;
@@ -151,8 +137,8 @@ public class OutOfHoursIt {
     @Mock
     private SaveCorrespondenceAsyncService saveCorrespondenceAsyncService;
 
-    @Before
-    public void setup() throws Exception {
+    @BeforeEach
+    void setup() throws Exception {
         outOfHoursCalculator = mock(OutOfHoursCalculator.class);
         LocalDateTime dateBefore = LocalDateTime.now();
         ZonedDateTime zoned = ZonedDateTime.ofLocal(dateBefore, ZoneId.of(AppConstants.ZONE_ID), null);
@@ -180,7 +166,7 @@ public class OutOfHoursIt {
     }
 
     @Test
-    public void scheduleOutOfHoursNotificationWithAnAppellantSubscription() throws Exception {
+    void scheduleOutOfHoursNotificationWithAnAppellantSubscription() throws Exception {
         try {
             quartzScheduler.clear();
         } catch (SchedulerException e) {
@@ -199,7 +185,7 @@ public class OutOfHoursIt {
     }
 
     @Test
-    public void scheduleOutOfHoursNotificationWithAnAppellantAndRepresentativeSubscription() throws Exception {
+    void scheduleOutOfHoursNotificationWithAnAppellantAndRepresentativeSubscription() throws Exception {
         try {
             quartzScheduler.clear();
         } catch (SchedulerException e) {

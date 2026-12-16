@@ -6,10 +6,10 @@ import static uk.gov.hmcts.reform.sscs.helper.IntegrationTestHelper.getRequestWi
 
 import java.io.IOException;
 import java.util.Arrays;
-import org.junit.Before;
-import org.junit.Test;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpStatus;
 import org.springframework.mock.web.MockHttpServletResponse;
 import uk.gov.hmcts.reform.sscs.ccd.callback.DocumentType;
@@ -23,15 +23,15 @@ import uk.gov.hmcts.reform.sscs.ccd.presubmit.SelectWhoReviewsCase;
 
 @SpringBootTest
 @AutoConfigureMockMvc
-public class ValidSendToInterlocIt extends AbstractEventIt {
+class ValidSendToInterlocIt extends AbstractEventIt {
 
-    @Before
-    public void setup() throws IOException {
+    @BeforeEach
+    void setup() throws IOException {
         setup("callback/validSendToInterloc.json");
     }
 
     @Test
-    public void callToAboutToStart_willPopulateWhoReviewsCase() throws Exception {
+    void callToAboutToStart_willPopulateWhoReviewsCase() throws Exception {
         MockHttpServletResponse response = getResponse(getRequestWithAuthHeader(json, "/ccdAboutToStart"));
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
@@ -46,7 +46,7 @@ public class ValidSendToInterlocIt extends AbstractEventIt {
     }
 
     @Test
-    public void callToAboutToSubmit_willPopulateWhoReviewsCase() throws Exception {
+    void callToAboutToSubmit_willPopulateWhoReviewsCase() throws Exception {
         String json = getJson("callback/validSendToInterlocSelectedWhoToReviewCase.json");
         MockHttpServletResponse response = getResponse(getRequestWithAuthHeader(json, "/ccdAboutToSubmit"));
         assertHttpStatus(response, HttpStatus.OK);
@@ -57,7 +57,7 @@ public class ValidSendToInterlocIt extends AbstractEventIt {
     }
 
     @Test
-    public void callToAboutToSubmitPostponementRequest_willPopulateWhoReviewsCase() throws Exception {
+    void callToAboutToSubmitPostponementRequest_willPopulateWhoReviewsCase() throws Exception {
         String json = getJson("callback/validSendToInterlocSelectedWhoToReviewCasePostponementRequest.json");
         MockHttpServletResponse response = getResponse(getRequestWithAuthHeader(json, "/ccdAboutToSubmit"));
         assertHttpStatus(response, HttpStatus.OK);

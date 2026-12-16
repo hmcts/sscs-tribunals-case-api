@@ -3,9 +3,6 @@ package uk.gov.hmcts.reform.sscs.tyanotifications.service;
 import static java.util.Collections.emptyList;
 import static java.util.Collections.singletonList;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.then;
@@ -75,16 +72,15 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Stream;
-import junitparams.JUnitParamsRunner;
-import junitparams.Parameters;
-import junitparams.converters.Nullable;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.pdfbox.io.IOUtils;
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Captor;
 import org.mockito.Mock;
@@ -145,8 +141,6 @@ import uk.gov.hmcts.reform.sscs.tyanotifications.factory.NotificationFactory;
 import uk.gov.hmcts.reform.sscs.tyanotifications.factory.NotificationWrapper;
 import uk.gov.hmcts.reform.sscs.tyanotifications.service.docmosis.PdfLetterService;
 
-@Slf4j
-@RunWith(JUnitParamsRunner.class)
 public class NotificationServiceTest {
 
     static final Appellant APPELLANT_WITH_ADDRESS = Appellant.builder()
@@ -224,7 +218,7 @@ public class NotificationServiceTest {
             getSscsCaseDataBuilder(appellant, rep, sscsDocument).build(), eventType);
     }
 
-    public static CcdNotificationWrapper buildBaseWrapperOtherParty(NotificationEventType eventType, Appellant appellant,
+    static CcdNotificationWrapper buildBaseWrapperOtherParty(NotificationEventType eventType, Appellant appellant,
         SscsDocument sscsDocument) {
         final OtherParty otherParty1 = OtherParty.builder()
                                                  .id("1")
@@ -272,9 +266,9 @@ public class NotificationServiceTest {
         return buildBaseWrapperWithCaseData(sscsCaseData, eventType);
     }
 
-    public static CcdNotificationWrapper buildBaseWrapperJointParty(NotificationEventType eventType, Appellant appellant,
-        Name name, Address address, SscsDocument sscsDocument) {
-        SscsCaseData sscsCaseData = getSscsCaseDataBuilder(appellant, null, sscsDocument)
+    static CcdNotificationWrapper buildBaseWrapperJointParty(Appellant appellant,
+        Name name, Address address) {
+        SscsCaseData sscsCaseData = getSscsCaseDataBuilder(appellant, null, null)
             .jointParty(JointParty.builder()
                                   .hasJointParty(YesNo.YES)
                                   .name(name)
@@ -282,10 +276,10 @@ public class NotificationServiceTest {
                                   .address(address)
                                   .build())
             .build();
-        return buildBaseWrapperWithCaseData(sscsCaseData, eventType);
+        return buildBaseWrapperWithCaseData(sscsCaseData, NotificationEventType.SYA_APPEAL_CREATED);
     }
 
-    public static CcdNotificationWrapper buildBaseWrapperWithCaseData(SscsCaseData sscsCaseDataWithDocuments,
+    static CcdNotificationWrapper buildBaseWrapperWithCaseData(SscsCaseData sscsCaseDataWithDocuments,
         NotificationEventType eventType) {
         NotificationSscsCaseDataWrapper caseDataWrapper = NotificationSscsCaseDataWrapper.builder()
                                                                                          .newSscsCaseData(
@@ -297,7 +291,7 @@ public class NotificationServiceTest {
         return new CcdNotificationWrapper(caseDataWrapper);
     }
 
-    public static CcdNotificationWrapper buildBaseWrapperWithCaseData(SscsCaseData newSscsCaseDataWithDocuments,
+    static CcdNotificationWrapper buildBaseWrapperWithCaseData(SscsCaseData newSscsCaseDataWithDocuments,
         SscsCaseData oldSscsCaseDataWithDocuments, NotificationEventType eventType) {
         NotificationSscsCaseDataWrapper caseDataWrapper = NotificationSscsCaseDataWrapper.builder()
                                                                                          .newSscsCaseData(
@@ -309,7 +303,7 @@ public class NotificationServiceTest {
         return new CcdNotificationWrapper(caseDataWrapper);
     }
 
-    public static CcdNotificationWrapper buildBaseWrapperWithReasonableAdjustment() {
+    static CcdNotificationWrapper buildBaseWrapperWithReasonableAdjustment() {
         SscsCaseData caseData = SscsCaseData.builder()
                                             .reasonableAdjustments(ReasonableAdjustments.builder()
                                                                                         .appellant(ReasonableAdjustmentDetails
@@ -407,7 +401,7 @@ public class NotificationServiceTest {
             captorLoggingEvent.capture()
         );
         List<ILoggingEvent> logEvents = captorLoggingEvent.getAllValues();
-        assertTrue(logEvents.stream().noneMatch(e -> e.getLevel().equals(Level.ERROR)));
+        assertThat(logEvents).noneMatch(e -> e.getLevel().equals(Level.ERROR));
     }
 
     static void verifyExpectedLogMessage(Appender<ILoggingEvent> mockAppender, ArgumentCaptor<ILoggingEvent> captorLoggingEvent,
@@ -416,13 +410,13 @@ public class NotificationServiceTest {
             captorLoggingEvent.capture()
         );
         List<ILoggingEvent> logEvents = captorLoggingEvent.getAllValues();
-        assertFalse(logEvents.stream().noneMatch(e -> e.getLevel().equals(logLevel)));
-        assertEquals(1, logEvents.stream().filter(logEvent -> logEvent.getFormattedMessage().contains(errorMessage)).count());
-        assertTrue(logEvents.stream().anyMatch(logEvent -> logEvent.getFormattedMessage().contains(ccdCaseId)));
+        assertThat(logEvents).anyMatch(e -> e.getLevel().equals(logLevel));
+        assertThat(logEvents).filteredOn(logEvent -> logEvent.getFormattedMessage().contains(errorMessage)).hasSize(1);
+        assertThat(logEvents).anyMatch(logEvent -> logEvent.getFormattedMessage().contains(ccdCaseId));
     }
 
-    @Before
-    public void setup() {
+    @BeforeEach
+    void setup() {
         mocks = openMocks(this);
 
         notificationService = getNotificationService();
@@ -459,14 +453,14 @@ public class NotificationServiceTest {
         logger.addAppender(mockAppender);
     }
 
-    @After
-    public void tearDown() throws Exception {
+    @AfterEach
+    void tearDown() throws Exception {
         mocks.close();
     }
 
-    @Test
-    @Parameters(method = "generateNotificationTypeAndSubscriptionsScenarios")
-    public void givenNotificationEventTypeAndDifferentSubscriptionCombinations_shouldManageNotificationAndSubscriptionAccordingly(
+    @ParameterizedTest
+    @MethodSource("generateNotificationTypeAndSubscriptionsScenarios")
+    void givenNotificationEventTypeAndDifferentSubscriptionCombinations_shouldManageNotificationAndSubscriptionAccordingly(
         NotificationEventType notificationEventType,
         int wantedNumberOfEmailNotificationsSent,
         int wantedNumberOfSmsNotificationsSent,
@@ -535,9 +529,9 @@ public class NotificationServiceTest {
         verifyNoErrorsLogged(mockAppender, captorLoggingEvent);
     }
 
-    @Test
-    @Parameters(method = "generateNotificationTypeAndSubscriptionsAppointeeScenarios")
-    public void givenNotificationEventTypeAndAppointeeSubscriptionCombinations_shouldManageNotificationAndSubscriptionAccordingly(
+    @ParameterizedTest
+    @MethodSource("generateNotificationTypeAndSubscriptionsAppointeeScenarios")
+    void givenNotificationEventTypeAndAppointeeSubscriptionCombinations_shouldManageNotificationAndSubscriptionAccordingly(
         NotificationEventType notificationEventType, int wantedNumberOfEmailNotificationsSent,
         int wantedNumberOfSmsNotificationsSent, Subscription appointeeSubscription, Subscription repsSubscription,
         SubscriptionType[] expectedSubscriptionTypes) {
@@ -589,7 +583,7 @@ public class NotificationServiceTest {
     }
 
     @Test
-    public void sendEmailToGovNotifyWhenNotificationIsAnEmailAndTemplateNotBlank() {
+    void sendEmailToGovNotifyWhenNotificationIsAnEmailAndTemplateNotBlank() {
         String emailTemplateId = "abc";
         Notification notification = new Notification(
             Template.builder().emailTemplateId(emailTemplateId).smsTemplateId(null).build(),
@@ -607,7 +601,7 @@ public class NotificationServiceTest {
     }
 
     @Test
-    public void sendSmsToGovNotifyWhenNotificationIsAnSmsAndTemplateNotBlank() {
+    void sendSmsToGovNotifyWhenNotificationIsAnSmsAndTemplateNotBlank() {
         String smsTemplateId = "123";
         Notification notification = new Notification(
             Template.builder().emailTemplateId(null).smsTemplateId(List.of(smsTemplateId)).build(),
@@ -625,7 +619,7 @@ public class NotificationServiceTest {
     }
 
     @Test
-    public void sendSmsAndEmailToGovNotifyWhenNotificationIsAnSmsAndEmailAndTemplateNotBlank() {
+    void sendSmsAndEmailToGovNotifyWhenNotificationIsAnSmsAndEmailAndTemplateNotBlank() {
         String emailTemplateId = "abc";
         String smsTemplateId = "123";
         Notification notification = new Notification(
@@ -646,7 +640,7 @@ public class NotificationServiceTest {
     }
 
     @Test
-    public void doNotSendEmailToGovNotifyWhenNotificationIsNotAnEmail() throws Exception {
+    void doNotSendEmailToGovNotifyWhenNotificationIsNotAnEmail() throws Exception {
         Notification notification = new Notification(
             Template.builder().emailTemplateId("abc").smsTemplateId(List.of("123")).build(),
             Destination.builder().email(null).sms("07823456746").build(), new HashMap<>(), new Reference(), null);
@@ -661,7 +655,7 @@ public class NotificationServiceTest {
     }
 
     @Test
-    public void doNotSendSmsToGovNotifyWhenNotificationIsNotAnSms() throws Exception {
+    void doNotSendSmsToGovNotifyWhenNotificationIsNotAnSms() throws Exception {
         Notification notification = new Notification(
             Template.builder().emailTemplateId("abc").smsTemplateId(List.of("123")).build(),
             Destination.builder().email("test@testing.com").sms(null).build(), new HashMap<>(), new Reference(), null);
@@ -676,7 +670,7 @@ public class NotificationServiceTest {
     }
 
     @Test
-    public void doNotSendEmailToGovNotifyWhenEmailTemplateIsBlank() throws Exception {
+    void doNotSendEmailToGovNotifyWhenEmailTemplateIsBlank() throws Exception {
         Notification notification = new Notification(
             Template.builder().emailTemplateId(null).smsTemplateId(List.of("123")).build(),
             Destination.builder().email("test@testing.com").sms("07823456746").build(), new HashMap<>(), new Reference(), null);
@@ -690,7 +684,7 @@ public class NotificationServiceTest {
     }
 
     @Test
-    public void doNotSendSmsToGovNotifyWhenSmsTemplateIsBlank() throws Exception {
+    void doNotSendSmsToGovNotifyWhenSmsTemplateIsBlank() throws Exception {
         Notification notification = new Notification(Template.builder().emailTemplateId("abc").smsTemplateId(null).build(),
             Destination.builder().email("test@testing.com").sms("07823456746").build(), new HashMap<>(), new Reference(), null);
         when(factory.create(ccdNotificationWrapper, getSubscriptionWithType(ccdNotificationWrapper))).thenReturn(notification);
@@ -704,7 +698,7 @@ public class NotificationServiceTest {
     }
 
     @Test
-    public void doNotSendEmailOrSmsWhenNoActiveSubscription() throws Exception {
+    void doNotSendEmailOrSmsWhenNoActiveSubscription() throws Exception {
         Appeal appeal = Appeal.builder().appellant(Appellant.builder().build()).build();
         Subscription appellantSubscription = Subscription.builder().tya(APPEAL_NUMBER).email("test@email.com")
                                                          .mobile(MOBILE_NUMBER_1).subscribeEmail("No").subscribeSms("No").build();
@@ -741,7 +735,7 @@ public class NotificationServiceTest {
     }
 
     @Test
-    public void createsReminders() {
+    void createsReminders() {
 
         Notification notification = new Notification(
             Template.builder().emailTemplateId(null).smsTemplateId(List.of("123")).build(),
@@ -759,7 +753,7 @@ public class NotificationServiceTest {
     }
 
     @Test
-    public void doNotSendNotificationWhenNotificationNotValidToSend() throws Exception {
+    void doNotSendNotificationWhenNotificationNotValidToSend() throws Exception {
         Notification notification = new Notification(Template.builder().emailTemplateId("abc").smsTemplateId(null).build(),
             Destination.builder().email("test@testing.com").sms(null).build(), new HashMap<>(), new Reference(), null);
         when(factory.create(ccdNotificationWrapper, getSubscriptionWithType(ccdNotificationWrapper))).thenReturn(notification);
@@ -775,7 +769,7 @@ public class NotificationServiceTest {
     }
 
     @Test
-    public void doNotSendNotificationWhenHearingTypeIsNotValidToSend() throws Exception {
+    void doNotSendNotificationWhenHearingTypeIsNotValidToSend() throws Exception {
         Notification notification = new Notification(Template.builder().emailTemplateId("abc").smsTemplateId(null).build(),
             Destination.builder().email("test@testing.com").sms(null).build(), new HashMap<>(), new Reference(), null);
         when(factory.create(ccdNotificationWrapper, getSubscriptionWithType(ccdNotificationWrapper))).thenReturn(notification);
@@ -791,7 +785,7 @@ public class NotificationServiceTest {
     }
 
     @Test
-    public void doNotSendNotificationsOutOfHours() {
+    void doNotSendNotificationsOutOfHours() {
         NotificationSscsCaseDataWrapper wrapper = NotificationSscsCaseDataWrapper
             .builder()
             .newSscsCaseData(sscsCaseData)
@@ -816,10 +810,10 @@ public class NotificationServiceTest {
         verifyNoErrorsLogged(mockAppender, captorLoggingEvent);
     }
 
-    @Test
-    @Parameters({"VALID_APPEAL_CREATED", "DRAFT_TO_VALID_APPEAL_CREATED", "APPEAL_RECEIVED",
+    @ParameterizedTest
+    @ValueSource(strings = {"VALID_APPEAL_CREATED", "DRAFT_TO_VALID_APPEAL_CREATED", "APPEAL_RECEIVED",
         "DWP_UPLOAD_RESPONSE"})
-    public void delayScheduleOfEvents(NotificationEventType eventType) {
+    void delayScheduleOfEvents(NotificationEventType eventType) {
         sscsCaseData.setCaseCreated(LocalDate.now().toString());
         NotificationSscsCaseDataWrapper wrapper = NotificationSscsCaseDataWrapper
             .builder()
@@ -847,7 +841,7 @@ public class NotificationServiceTest {
     }
 
     @Test
-    public void shouldSendEmailAndSmsToOldEmailAddressForEmailSubscriptionUpdateForPaperCase() {
+    void shouldSendEmailAndSmsToOldEmailAddressForEmailSubscriptionUpdateForPaperCase() {
         Subscription appellantNewSubscription = Subscription
             .builder()
             .tya(APPEAL_NUMBER)
@@ -927,7 +921,7 @@ public class NotificationServiceTest {
     }
 
     @Test
-    public void shouldNotSendEmailOrSmsToOldEmailAddressIfOldAndNewEmailAndSmsAreSame() {
+    void shouldNotSendEmailOrSmsToOldEmailAddressIfOldAndNewEmailAndSmsAreSame() {
         Subscription appellantNewSubscription = Subscription
             .builder()
             .tya(APPEAL_NUMBER)
@@ -1008,7 +1002,7 @@ public class NotificationServiceTest {
     }
 
     @Test
-    public void shouldNotSendEmailAndSmsToOldEmailAddressIfOldEmailAddressAndSmsNotPresent() {
+    void shouldNotSendEmailAndSmsToOldEmailAddressIfOldEmailAddressAndSmsNotPresent() {
         Subscription appellantNewSubscription = Subscription.builder()
                                                             .tya(APPEAL_NUMBER)
                                                             .email(SAME_TEST_EMAIL_COM)
@@ -1084,9 +1078,9 @@ public class NotificationServiceTest {
         verifyNoErrorsLogged(mockAppender, captorLoggingEvent);
     }
 
-    @Test
-    @Parameters({"HEARING_BOOKED", "RESEND_HEARING_BOOKED"})
-    public void willNotSendHearingNotifications_whenHearingBookedAndDwpStateIsFinalDecisionIssued(NotificationEventType eventType) {
+    @ParameterizedTest
+    @ValueSource(strings = {"HEARING_BOOKED", "RESEND_HEARING_BOOKED"})
+    void willNotSendHearingNotifications_whenHearingBookedAndDwpStateIsFinalDecisionIssued(NotificationEventType eventType) {
         ccdNotificationWrapper = buildBaseWrapper(eventType, APPELLANT_WITH_ADDRESS, null, null);
         ccdNotificationWrapper.getNewSscsCaseData().setDwpState(DwpState.FINAL_DECISION_ISSUED);
 
@@ -1104,7 +1098,7 @@ public class NotificationServiceTest {
     }
 
     @Test
-    public void sendAppellantLetterOnAppealReceived() throws IOException {
+    void sendAppellantLetterOnAppealReceived() throws IOException {
         String fileUrl = "http://dm-store:4506/documents/1e1eb3d2-5b6c-430d-8dad-ebcea1ad7ecf";
         String docmosisId = "docmosis-id.doc";
         ccdNotificationWrapper = buildWrapperWithDocuments(fileUrl);
@@ -1125,7 +1119,7 @@ public class NotificationServiceTest {
     }
 
     @Test
-    public void shouldLogErrorWhenRequestForInformationWithEmptyInfoFromAppellant() {
+    void shouldLogErrorWhenRequestForInformationWithEmptyInfoFromAppellant() {
         CcdNotificationWrapper wrapper = buildBaseWrapperWithCaseData(
             getSscsCaseDataBuilderSettingInformationFromAppellant(null).build(),
             REQUEST_FOR_INFORMATION
@@ -1138,7 +1132,7 @@ public class NotificationServiceTest {
     }
 
     @Test
-    public void shouldLogErrorWhenRequestForInformationWithNoInfoFromAppellant() {
+    void shouldLogErrorWhenRequestForInformationWithNoInfoFromAppellant() {
         CcdNotificationWrapper wrapper = buildBaseWrapperWithCaseData(
             getSscsCaseDataBuilderSettingInformationFromAppellant("no").build(),
             REQUEST_FOR_INFORMATION
@@ -1151,7 +1145,7 @@ public class NotificationServiceTest {
     }
 
     @Test
-    public void shouldNotLogErrorWhenRequestForInformationWithInfoFromAppellant() {
+    void shouldNotLogErrorWhenRequestForInformationWithInfoFromAppellant() {
         CcdNotificationWrapper wrapper = buildBaseWrapperWithCaseData(
             getSscsCaseDataBuilderSettingInformationFromAppellant("yes").build(),
             REQUEST_FOR_INFORMATION
@@ -1176,9 +1170,9 @@ public class NotificationServiceTest {
         verifyNoErrorsLogged(mockAppender, captorLoggingEvent);
     }
 
-    @Test
-    @Parameters(method = "allEventTypesExceptRequestForInformationAndProcessingHearingRequest")
-    public void shouldNotLogErrorWhenNotRequestForInformation(NotificationEventType eventType) {
+    @ParameterizedTest
+    @MethodSource("allEventTypesExceptRequestForInformationAndProcessingHearingRequest")
+    void shouldNotLogErrorWhenNotRequestForInformation(NotificationEventType eventType) {
         CcdNotificationWrapper wrapper = buildBaseWrapperWithCaseData(
             getSscsCaseDataBuilderSettingInformationFromAppellant("yes").build(),
             eventType
@@ -1204,7 +1198,7 @@ public class NotificationServiceTest {
     }
 
     @Test
-    public void shouldLogErrorWhenNotValidationNotification() {
+    void shouldLogErrorWhenNotValidationNotification() {
         CcdNotificationWrapper wrapper = buildBaseWrapperWithCaseData(
             getSscsCaseDataBuilderSettingInformationFromAppellant("yes").build(),
             ADJOURNED
@@ -1231,7 +1225,7 @@ public class NotificationServiceTest {
     }
 
     @Test
-    public void willNotSendDwpUpload_whenCreatedInGapsFromIsValidAppeal() {
+    void willNotSendDwpUpload_whenCreatedInGapsFromIsValidAppeal() {
         ccdNotificationWrapper = buildBaseWrapper(DWP_UPLOAD_RESPONSE, APPELLANT_WITH_ADDRESS, null, null);
         ccdNotificationWrapper.getNewSscsCaseData().setCreatedInGapsFrom(State.VALID_APPEAL.getId());
 
@@ -1249,9 +1243,9 @@ public class NotificationServiceTest {
         then(notificationHandler).shouldHaveNoMoreInteractions();
     }
 
-    @Test
-    @Parameters({"HEARING_BOOKED", "HEARING_REMINDER"})
-    public void willNotSendHearingNotifications_whenCovid19FeatureTrue(NotificationEventType notificationEventType) {
+    @ParameterizedTest
+    @ValueSource(strings = {"HEARING_BOOKED", "HEARING_REMINDER"})
+    void willNotSendHearingNotifications_whenCovid19FeatureTrue(NotificationEventType notificationEventType) {
         ccdNotificationWrapper = buildBaseWrapper(notificationEventType, APPELLANT_WITH_ADDRESS, null, null);
         ccdNotificationWrapper.getNewSscsCaseData().setCreatedInGapsFrom(State.VALID_APPEAL.getId());
 
@@ -1277,7 +1271,7 @@ public class NotificationServiceTest {
     }
 
     @Test
-    public void willSendHearingNotifications_whenHearingBookedAndHearingIdIsDifferent() {
+    void willSendHearingNotifications_whenHearingBookedAndHearingIdIsDifferent() {
         ccdNotificationWrapper = buildBaseWrapper(HEARING_BOOKED, APPELLANT_WITH_ADDRESS,
             Representative.builder().hasRepresentative("no").build(),
             SscsDocument.builder().value(SscsDocumentDetails.builder().build()).build());
@@ -1301,7 +1295,7 @@ public class NotificationServiceTest {
     }
 
     @Test
-    public void willSendHearingNotifications_whenHearingBookedAndHearingLocationIsDifferent() {
+    void willSendHearingNotifications_whenHearingBookedAndHearingLocationIsDifferent() {
         ccdNotificationWrapper = buildBaseWrapper(HEARING_BOOKED, APPELLANT_WITH_ADDRESS, null, null);
         addHearings(ccdNotificationWrapper);
         ccdNotificationWrapper.getOldSscsCaseData().getLatestHearing().getValue().setEpimsId("3242342");
@@ -1321,7 +1315,7 @@ public class NotificationServiceTest {
     }
 
     @Test
-    public void willSendHearingNotifications_whenHearingBookedAndHearingChannelIsDifferent() {
+    void willSendHearingNotifications_whenHearingBookedAndHearingChannelIsDifferent() {
         ccdNotificationWrapper = buildBaseWrapper(HEARING_BOOKED, APPELLANT_WITH_ADDRESS, null, null);
         addHearings(ccdNotificationWrapper);
         ccdNotificationWrapper.getOldSscsCaseData().getLatestHearing().getValue().setHearingChannel(HearingChannel.VIDEO);
@@ -1341,7 +1335,7 @@ public class NotificationServiceTest {
     }
 
     @Test
-    public void willSendHearingNotifications_whenHearingBookedAndListed() {
+    void willSendHearingNotifications_whenHearingBookedAndListed() {
         ccdNotificationWrapper = buildBaseWrapper(HEARING_BOOKED, APPELLANT_WITH_ADDRESS,
             Representative.builder().hasRepresentative("no").build(),
             SscsDocument.builder().value(SscsDocumentDetails.builder().build()).build());
@@ -1389,9 +1383,9 @@ public class NotificationServiceTest {
 
     }
 
-    @Test
-    @Parameters({"DIRECTION_ISSUED", "DECISION_ISSUED", "ISSUE_FINAL_DECISION", "DIRECTION_ISSUED_WELSH", "DECISION_ISSUED_WELSH"})
-    public void givenReissueDocumentEventReceivedAndResendToOtherPartyYes_thenOverrideNotificationTypeAndSendToOtherParty(
+    @ParameterizedTest
+    @ValueSource(strings = {"DIRECTION_ISSUED", "DECISION_ISSUED", "ISSUE_FINAL_DECISION", "DIRECTION_ISSUED_WELSH", "DECISION_ISSUED_WELSH"})
+    void givenReissueDocumentEventReceivedAndResendToOtherPartyYes_thenOverrideNotificationTypeAndSendToOtherParty(
         NotificationEventType notificationEventType) throws IOException {
 
         ccdNotificationWrapper = buildBaseWrapperOtherParty(REISSUE_DOCUMENT, APPELLANT_WITH_ADDRESS,
@@ -1425,12 +1419,12 @@ public class NotificationServiceTest {
             any(NotificationHandler.SendNotification.class));
     }
 
-    @Test
-    @Parameters({"DIRECTION_ISSUED, No", "DIRECTION_ISSUED, null", "DECISION_ISSUED, No", "DECISION_ISSUED, null",
+    @ParameterizedTest
+    @CsvSource(nullValues = "null", value = {"DIRECTION_ISSUED, No", "DIRECTION_ISSUED, null", "DECISION_ISSUED, No", "DECISION_ISSUED, null",
         "DIRECTION_ISSUED_WELSH, No", "DIRECTION_ISSUED_WELSH, null", "DECISION_ISSUED_WELSH, No", "DECISION_ISSUED_WELSH, null",
         "ISSUE_FINAL_DECISION, No", "ISSUE_FINAL_DECISION, null", "ISSUE_FINAL_DECISION_WELSH, No", "ISSUE_FINAL_DECISION_WELSH, null", "ISSUE_ADJOURNMENT_NOTICE, No", "ISSUE_ADJOURNMENT_NOTICE, null"})
-    public void givenReissueDocumentEventReceivedAndResendToOtherPartyNotSet_thenDoNotSendToAppellant(
-        NotificationEventType notificationEventType, @Nullable String resendToOtherParty) {
+    void givenReissueDocumentEventReceivedAndResendToOtherPartyNotSet_thenDoNotSendToAppellant(
+        NotificationEventType notificationEventType, String resendToOtherParty) {
         ccdNotificationWrapper = buildBaseWrapperOtherParty(REISSUE_DOCUMENT, APPELLANT_WITH_ADDRESS,
             SscsDocument.builder().value(SscsDocumentDetails.builder().build()).build());
         ccdNotificationWrapper
@@ -1448,9 +1442,9 @@ public class NotificationServiceTest {
         verifyNoInteractions(notificationHandler);
     }
 
-    @Test
-    @Parameters({"DIRECTION_ISSUED", "DECISION_ISSUED", "ISSUE_FINAL_DECISION", "DIRECTION_ISSUED_WELSH", "DECISION_ISSUED_WELSH"})
-    public void givenReissueDocumentEventReceivedAndResendToAppellantYes_thenOverrideNotificationTypeAndSendToAppellant(
+    @ParameterizedTest
+    @ValueSource(strings = {"DIRECTION_ISSUED", "DECISION_ISSUED", "ISSUE_FINAL_DECISION", "DIRECTION_ISSUED_WELSH", "DECISION_ISSUED_WELSH"})
+    void givenReissueDocumentEventReceivedAndResendToAppellantYes_thenOverrideNotificationTypeAndSendToAppellant(
         NotificationEventType notificationEventType) throws IOException {
         ccdNotificationWrapper = buildBaseWrapper(REISSUE_DOCUMENT, APPELLANT_WITH_ADDRESS, null,
             SscsDocument.builder().value(SscsDocumentDetails.builder().build()).build());
@@ -1483,7 +1477,7 @@ public class NotificationServiceTest {
     }
 
     @Test
-    public void givenReissueDocumentEventReceivedAndResendToAppellantYesAndEventWelshAndLongLetter_thenOverrideNotificationTypeAndSendToAppellantAndSendEnglishAndWelshSeparately() throws IOException {
+    void givenReissueDocumentEventReceivedAndResendToAppellantYesAndEventWelshAndLongLetter_thenOverrideNotificationTypeAndSendToAppellantAndSendEnglishAndWelshSeparately() throws IOException {
         ccdNotificationWrapper = buildBaseWrapper(REISSUE_DOCUMENT, APPELLANT_WITH_ADDRESS, null,
             SscsDocument.builder().value(SscsDocumentDetails.builder().build()).build());
         ccdNotificationWrapper.getNewSscsCaseData().getReissueArtifactUi().setResendToAppellant(YesNo.YES);
@@ -1514,9 +1508,9 @@ public class NotificationServiceTest {
             any(NotificationHandler.SendNotification.class));
     }
 
-    @Test
-    @Parameters({"DRAFT_TO_NON_COMPLIANT, NON_COMPLIANT"})
-    public void givenNotificationTypeToBeOverriden_thenOverrideNotificationTypeAndSend(
+    @ParameterizedTest
+    @CsvSource({"DRAFT_TO_NON_COMPLIANT, NON_COMPLIANT"})
+    void givenNotificationTypeToBeOverriden_thenOverrideNotificationTypeAndSend(
         NotificationEventType receivedNotificationType, NotificationEventType sentNotificationType) throws IOException {
         ccdNotificationWrapper = buildBaseWrapper(receivedNotificationType, APPELLANT_WITH_ADDRESS, null,
             SscsDocument.builder().value(SscsDocumentDetails.builder().build()).build());
@@ -1543,12 +1537,12 @@ public class NotificationServiceTest {
             any(NotificationHandler.SendNotification.class));
     }
 
-    @Test
-    @Parameters({"DIRECTION_ISSUED, No", "DIRECTION_ISSUED, null", "DECISION_ISSUED, No", "DECISION_ISSUED, null",
+    @ParameterizedTest
+    @CsvSource(nullValues = "null", value = {"DIRECTION_ISSUED, No", "DIRECTION_ISSUED, null", "DECISION_ISSUED, No", "DECISION_ISSUED, null",
         "DIRECTION_ISSUED_WELSH, No", "DIRECTION_ISSUED_WELSH, null", "DECISION_ISSUED_WELSH, No", "DECISION_ISSUED_WELSH, null",
         "ISSUE_FINAL_DECISION, No", "ISSUE_FINAL_DECISION, null", "ISSUE_FINAL_DECISION_WELSH, No", "ISSUE_FINAL_DECISION_WELSH, null", "ISSUE_ADJOURNMENT_NOTICE, No", "ISSUE_ADJOURNMENT_NOTICE, null"})
-    public void givenReissueDocumentEventReceivedAndResendToAppellantNotSet_thenDoNotSendToAppellant(
-        NotificationEventType notificationEventType, @Nullable String resendToAppellant) {
+    void givenReissueDocumentEventReceivedAndResendToAppellantNotSet_thenDoNotSendToAppellant(
+        NotificationEventType notificationEventType, String resendToAppellant) {
         ccdNotificationWrapper = buildBaseWrapper(REISSUE_DOCUMENT, APPELLANT_WITH_ADDRESS, null,
             SscsDocument.builder().value(SscsDocumentDetails.builder().build()).build());
         ccdNotificationWrapper
@@ -1566,9 +1560,9 @@ public class NotificationServiceTest {
         verifyNoInteractions(notificationHandler);
     }
 
-    @Test
-    @Parameters({"DIRECTION_ISSUED", "DECISION_ISSUED", "DIRECTION_ISSUED_WELSH", "DECISION_ISSUED_WELSH", "ISSUE_FINAL_DECISION", "ISSUE_ADJOURNMENT_NOTICE"})
-    public void givenReissueDocumentEventReceivedAndResendToRepYes_thenOverrideNotificationTypeAndSendToRep(
+    @ParameterizedTest
+    @ValueSource(strings = {"DIRECTION_ISSUED", "DECISION_ISSUED", "DIRECTION_ISSUED_WELSH", "DECISION_ISSUED_WELSH", "ISSUE_FINAL_DECISION", "ISSUE_ADJOURNMENT_NOTICE"})
+    void givenReissueDocumentEventReceivedAndResendToRepYes_thenOverrideNotificationTypeAndSendToRep(
         NotificationEventType notificationEventType) throws IOException {
         ccdNotificationWrapper = buildBaseWrapper(REISSUE_DOCUMENT, APPELLANT_WITH_ADDRESS, Representative
             .builder()
@@ -1604,7 +1598,7 @@ public class NotificationServiceTest {
     }
 
     @Test
-    public void givenReissueDocumentEventReceivedAndResendToRepYesAndEventWelshAndLongLetter_thenOverrideNotificationTypeAndSendToRepAndSendEnglishAndWelshSeparately() throws IOException {
+    void givenReissueDocumentEventReceivedAndResendToRepYesAndEventWelshAndLongLetter_thenOverrideNotificationTypeAndSendToRepAndSendEnglishAndWelshSeparately() throws IOException {
         ccdNotificationWrapper = buildBaseWrapper(REISSUE_DOCUMENT, APPELLANT_WITH_ADDRESS, Representative
             .builder()
             .hasRepresentative("yes")
@@ -1638,12 +1632,12 @@ public class NotificationServiceTest {
             any(NotificationHandler.SendNotification.class));
     }
 
-    @Test
-    @Parameters({"DIRECTION_ISSUED, No", "DIRECTION_ISSUED, null", "DECISION_ISSUED, No", "DECISION_ISSUED, null",
+    @ParameterizedTest
+    @CsvSource(nullValues = "null", value = {"DIRECTION_ISSUED, No", "DIRECTION_ISSUED, null", "DECISION_ISSUED, No", "DECISION_ISSUED, null",
         "DIRECTION_ISSUED, No", "DIRECTION_ISSUED, null", "DECISION_ISSUED, No", "DECISION_ISSUED, null",
         "ISSUE_FINAL_DECISION, No", "ISSUE_FINAL_DECISION, null", "ISSUE_FINAL_DECISION_WELSH, No", "ISSUE_FINAL_DECISION_WELSH, null", "ISSUE_ADJOURNMENT_NOTICE, No", "ISSUE_ADJOURNMENT_NOTICE, null"})
-    public void givenReissueDocumentEventReceivedAndResendToRepNotSet_thenDoNotSendToRep(
-        NotificationEventType notificationEventType, @Nullable String resendToRep) {
+    void givenReissueDocumentEventReceivedAndResendToRepNotSet_thenDoNotSendToRep(
+        NotificationEventType notificationEventType, String resendToRep) {
         ccdNotificationWrapper = buildBaseWrapper(REISSUE_DOCUMENT, APPELLANT_WITH_ADDRESS,
             Representative.builder().hasRepresentative("yes").build(),
             SscsDocument.builder().value(SscsDocumentDetails.builder().build()).build());
@@ -1663,10 +1657,10 @@ public class NotificationServiceTest {
     }
 
 
-    @Test
-    @Parameters({"DIRECTION_ISSUED, Yes", "DECISION_ISSUED, Yes", "ISSUE_ADJOURNMENT_NOTICE, Yes", "PROCESS_AUDIO_VIDEO, Yes", "ISSUE_FINAL_DECISION, Yes", "ACTION_POSTPONEMENT_REQUEST, Yes"})
-    public void givenIssueDocumentEventReceivedAndWelshLanguagePref_thenDoNotSendToNotifications(
-        NotificationEventType notificationEventType, @Nullable String languagePrefWelsh) {
+    @ParameterizedTest
+    @CsvSource(nullValues = "null", value = {"DIRECTION_ISSUED, Yes", "DECISION_ISSUED, Yes", "ISSUE_ADJOURNMENT_NOTICE, Yes", "PROCESS_AUDIO_VIDEO, Yes", "ISSUE_FINAL_DECISION, Yes", "ACTION_POSTPONEMENT_REQUEST, Yes"})
+    void givenIssueDocumentEventReceivedAndWelshLanguagePref_thenDoNotSendToNotifications(
+        NotificationEventType notificationEventType, String languagePrefWelsh) {
         ccdNotificationWrapper = buildBaseWrapper(notificationEventType, APPELLANT_WITH_ADDRESS,
             Representative.builder().hasRepresentative("no").build(),
             SscsDocument.builder().value(SscsDocumentDetails.builder().build()).build());
@@ -1679,9 +1673,9 @@ public class NotificationServiceTest {
         verifyNoInteractions(notificationHandler);
     }
 
-    @Test
-    @Parameters({"issueDirectionsNotice", "excludeEvidence", "admitEvidence"})
-    public void givenProcessAudioVideo_thenProcessNotificationForCertainActions(String action) {
+    @ParameterizedTest
+    @ValueSource(strings = {"issueDirectionsNotice", "excludeEvidence", "admitEvidence"})
+    void givenProcessAudioVideo_thenProcessNotificationForCertainActions(String action) {
         ccdNotificationWrapper = buildBaseWrapper(PROCESS_AUDIO_VIDEO, APPELLANT_WITH_ADDRESS,
             Representative.builder().hasRepresentative("no").build(),
             SscsDocument.builder().value(SscsDocumentDetails.builder().build()).build());
@@ -1697,9 +1691,9 @@ public class NotificationServiceTest {
         verify(reminderService).createReminders(ccdNotificationWrapper);
     }
 
-    @Test
-    @Parameters({"sendToJudge", "sendToAdmin"})
-    public void givenProcessAudioVideo_thenDoProcessNotificationForCertainActions(String action) {
+    @ParameterizedTest
+    @ValueSource(strings = {"sendToJudge", "sendToAdmin"})
+    void givenProcessAudioVideo_thenDoProcessNotificationForCertainActions(String action) {
         ccdNotificationWrapper = buildBaseWrapper(PROCESS_AUDIO_VIDEO, APPELLANT_WITH_ADDRESS,
             Representative.builder().hasRepresentative("no").build(),
             SscsDocument.builder().value(SscsDocumentDetails.builder().build()).build());
@@ -1711,10 +1705,10 @@ public class NotificationServiceTest {
         verifyNoInteractions(reminderService);
     }
 
-    @Test
-    @Parameters({"DIRECTION_ISSUED_WELSH, Yes", "DECISION_ISSUED_WELSH, Yes"})
-    public void givenIssueDocumentEventReceivedAndEventWelsh_thenDoSendNotifications(NotificationEventType notificationEventType,
-        @Nullable String languagePrefWelsh) {
+    @ParameterizedTest
+    @CsvSource(nullValues = "null", value = {"DIRECTION_ISSUED_WELSH, Yes", "DECISION_ISSUED_WELSH, Yes"})
+    void givenIssueDocumentEventReceivedAndEventWelsh_thenDoSendNotifications(NotificationEventType notificationEventType,
+        String languagePrefWelsh) {
         ccdNotificationWrapper = buildBaseWrapper(notificationEventType, APPELLANT_WITH_ADDRESS,
             Representative.builder().hasRepresentative("no").build(),
             SscsDocument.builder().value(SscsDocumentDetails.builder().build()).build());
@@ -1748,7 +1742,7 @@ public class NotificationServiceTest {
     }
 
     @Test
-    public void givenIssueDocumentEventReceivedAndEventWelshAndLongLetter_thenSendEnglishAndWelshSeparately() {
+    void givenIssueDocumentEventReceivedAndEventWelshAndLongLetter_thenSendEnglishAndWelshSeparately() {
         ccdNotificationWrapper = buildBaseWrapper(ISSUE_FINAL_DECISION_WELSH, APPELLANT_WITH_ADDRESS,
             Representative.builder().hasRepresentative("no").build(),
             SscsDocument.builder().value(SscsDocumentDetails.builder().build()).build());
@@ -1782,7 +1776,7 @@ public class NotificationServiceTest {
     }
 
     @Test
-    public void givenDigitalCaseAndResponseReceived_willNotSendNotifications() {
+    void givenDigitalCaseAndResponseReceived_willNotSendNotifications() {
         ccdNotificationWrapper = buildBaseWrapper(DWP_RESPONSE_RECEIVED, APPELLANT_WITH_ADDRESS,
             Representative.builder().hasRepresentative("no").build(),
             SscsDocument.builder().value(SscsDocumentDetails.builder().build()).build());
@@ -1796,7 +1790,7 @@ public class NotificationServiceTest {
     }
 
     @Test
-    public void givenNonDigitalCaseAndResponseReceived_willSendNotifications() {
+    void givenNonDigitalCaseAndResponseReceived_willSendNotifications() {
         ccdNotificationWrapper = buildBaseWrapper(DWP_RESPONSE_RECEIVED, APPELLANT_WITH_ADDRESS,
             Representative.builder().hasRepresentative("no").build(),
             SscsDocument.builder().value(SscsDocumentDetails.builder().build()).build());
@@ -1818,7 +1812,7 @@ public class NotificationServiceTest {
     }
 
     @SuppressWarnings("unused")
-    private Object[] cmConfidentialityTestScenarios() {
+    private static Object[] cmConfidentialityTestScenarios() {
         final OtherParty existingParty = OtherParty.builder()
                                                    .id("1")
                                                    .name(Name.builder().firstName("OP").lastName("One").build())
@@ -1928,7 +1922,7 @@ public class NotificationServiceTest {
     }
 
     @Test
-    public void givenUpdateOtherPartyDataReceivedAndNewOtherPartyHasBeenAdded_thenSendToLetterToOtherParty() throws IOException {
+    void givenUpdateOtherPartyDataReceivedAndNewOtherPartyHasBeenAdded_thenSendToLetterToOtherParty() throws IOException {
 
         ccdNotificationWrapper = buildBaseWrapperOtherParty(UPDATE_OTHER_PARTY_DATA, APPELLANT_WITH_ADDRESS,
             SscsDocument.builder().value(SscsDocumentDetails.builder().build()).build());
@@ -1954,7 +1948,7 @@ public class NotificationServiceTest {
     }
 
     @Test
-    public void givenDwpUploadResponseReceivedAndNewOtherPartyHasBeenAdded_thenOverrideNotificationTypeAndSendToLetterToOtherParty() throws IOException {
+    void givenDwpUploadResponseReceivedAndNewOtherPartyHasBeenAdded_thenOverrideNotificationTypeAndSendToLetterToOtherParty() throws IOException {
 
         ccdNotificationWrapper = buildBaseWrapperOtherParty(DWP_UPLOAD_RESPONSE, APPELLANT_WITH_ADDRESS,
             SscsDocument.builder().value(SscsDocumentDetails.builder().build()).build());
@@ -1982,7 +1976,7 @@ public class NotificationServiceTest {
 
 
     @SuppressWarnings({"Indentation", "UnusedPrivateMethod"})
-    private Object[] allEventTypesExceptRequestForInformationAndProcessingHearingRequest() {
+    private static Object[] allEventTypesExceptRequestForInformationAndProcessingHearingRequest() {
         return Arrays.stream(NotificationEventType.values()).filter(eventType -> (
             !REQUEST_FOR_INFORMATION.equals(eventType)
                 && !ACTION_HEARING_RECORDING_REQUEST.equals(eventType)
@@ -1992,7 +1986,7 @@ public class NotificationServiceTest {
     }
 
     @Test
-    public void willSendHearingNotifications_whenCaseIsListAssistAndActionPostponementRequest() {
+    void willSendHearingNotifications_whenCaseIsListAssistAndActionPostponementRequest() {
         ccdNotificationWrapper = buildBaseWrapper(POSTPONEMENT, APPELLANT_WITH_ADDRESS,
             Representative.builder().hasRepresentative("no").build(),
             SscsDocument.builder().value(SscsDocumentDetails.builder().build()).build());
@@ -2015,7 +2009,7 @@ public class NotificationServiceTest {
     }
 
     @SuppressWarnings({"Indentation", "UnusedPrivateMethod"})
-    private Object[] generateNotificationTypeAndSubscriptionsScenarios() {
+    private static Object[] generateNotificationTypeAndSubscriptionsScenarios() {
         return new Object[]{
             new Object[]{
                 APPEAL_LAPSED,
@@ -2384,7 +2378,7 @@ public class NotificationServiceTest {
     }
 
     @SuppressWarnings("Indentation")
-    private Object[] generateNotificationTypeAndSubscriptionsAppointeeScenarios() {
+    private static Object[] generateNotificationTypeAndSubscriptionsAppointeeScenarios() {
         return new Object[]{
             new Object[]{
                 SYA_APPEAL_CREATED,
@@ -2631,7 +2625,7 @@ public class NotificationServiceTest {
         return new CcdNotificationWrapper(notificationSscsCaseDataWrapper);
     }
 
-    private List<CcdValue<OtherParty>> buildOtherParties(YesNo newOtherPartyNotification, Subscription otherPartySubscription) {
+    private static List<CcdValue<OtherParty>> buildOtherParties(YesNo newOtherPartyNotification, Subscription otherPartySubscription) {
         return List.of(CcdValue.<OtherParty>builder().value(OtherParty.builder()
                                                                       .sendNewOtherPartyNotification(newOtherPartyNotification)
                                                                       .id("1")
@@ -2693,9 +2687,9 @@ public class NotificationServiceTest {
         return new CcdNotificationWrapper(notificationSscsCaseDataWrapper);
     }
 
-    @Test
-    @Parameters(method = "cmConfidentialityTestScenarios")
-    public void givenCmConfidentialityEnabledAndOtherPartyScenarios_thenHandleNotificationTypeAccordingly(
+    @ParameterizedTest
+    @MethodSource("cmConfidentialityTestScenarios")
+    void givenCmConfidentialityEnabledAndOtherPartyScenarios_thenHandleNotificationTypeAccordingly(
         String scenarioName,
         List<CcdValue<OtherParty>> oldParties,
         List<CcdValue<OtherParty>> newParties,
@@ -2737,7 +2731,7 @@ public class NotificationServiceTest {
     }
 
     @Test
-    public void givenCmConfidentialityEnabledAndOtherPartiesUnchangedById_thenDoNotTriggerOtherPartyAddedToAppeal() throws IOException {
+    void givenCmConfidentialityEnabledAndOtherPartiesUnchangedById_thenDoNotTriggerOtherPartyAddedToAppeal() throws IOException {
         final SendNotificationService sendNotificationService = new SendNotificationService(notificationSender, notificationHandler, notificationValidService, pdfLetterService, pdfStoreService);
         final NotificationService cmConfidentialityService = new NotificationService(factory, reminderService,
             notificationValidService, notificationHandler, outOfHoursCalculator, notificationConfig, sendNotificationService, false);
@@ -2756,7 +2750,7 @@ public class NotificationServiceTest {
     }
 
     @Test
-    public void givenCmConfidentialityEnabledAndUpdateOtherPartyDataWithSingleOtherParty_thenDoNotTriggerOtherPartyAddedToAppeal() throws IOException {
+    void givenCmConfidentialityEnabledAndUpdateOtherPartyDataWithSingleOtherParty_thenDoNotTriggerOtherPartyAddedToAppeal() throws IOException {
         final SendNotificationService sendNotificationService = new SendNotificationService(notificationSender, notificationHandler, notificationValidService, pdfLetterService, pdfStoreService);
         final NotificationService cmConfidentialityService = new NotificationService(factory, reminderService,
             notificationValidService, notificationHandler, outOfHoursCalculator, notificationConfig, sendNotificationService, false);
@@ -2785,7 +2779,7 @@ public class NotificationServiceTest {
     }
 
     @Test
-    public void givenCmConfidentialityDisabledAndUpdateOtherPartyDataWithMultipleOtherParties_thenDoNotTriggerOtherPartyAddedToAppeal() throws IOException {
+    void givenCmConfidentialityDisabledAndUpdateOtherPartyDataWithMultipleOtherParties_thenDoNotTriggerOtherPartyAddedToAppeal() throws IOException {
         ccdNotificationWrapper = buildBaseWrapperOtherParty(UPDATE_OTHER_PARTY_DATA, APPELLANT_WITH_ADDRESS, SscsDocument.builder().value(SscsDocumentDetails.builder().build()).build());
 
         final Notification notification = new Notification(Template.builder().docmosisTemplateId(LETTER_TEMPLATE_ID).emailTemplateId(null).smsTemplateId(null).build(), Destination.builder().email("test@testing.com").sms("07823456746").build(), new HashMap<>(), new Reference(), null);
@@ -2802,7 +2796,7 @@ public class NotificationServiceTest {
     }
 
     @Test
-    public void givenCmConfidentialityEnabledAndUpdateOtherPartyDataWithNoOtherParties_thenDoNotTriggerOtherPartyAddedToAppeal() {
+    void givenCmConfidentialityEnabledAndUpdateOtherPartyDataWithNoOtherParties_thenDoNotTriggerOtherPartyAddedToAppeal() {
         final SendNotificationService sendNotificationService = new SendNotificationService(notificationSender, notificationHandler, notificationValidService, pdfLetterService, pdfStoreService);
         final NotificationService cmConfidentialityService = new NotificationService(factory, reminderService,
             notificationValidService, notificationHandler, outOfHoursCalculator, notificationConfig, sendNotificationService, false);
@@ -2820,12 +2814,12 @@ public class NotificationServiceTest {
     }
 
     @Test
-    public void hasJustSubscribedNoChange_returnsFalse() {
+    void hasJustSubscribedNoChange_returnsFalse() {
         assertThat(NotificationService.hasCaseJustSubscribed(subscription, subscription)).isFalse();
     }
 
     @Test
-    public void hasJustSubscribedUnsubscribedEmailAndSms_returnsFalse() {
+    void hasJustSubscribedUnsubscribedEmailAndSms_returnsFalse() {
         Subscription newSubscription = subscription
             .toBuilder()
             .subscribeEmail(NO)
@@ -2836,7 +2830,7 @@ public class NotificationServiceTest {
     }
 
     @Test
-    public void hasJustSubscribedEmailAndMobile_returnsTrue() {
+    void hasJustSubscribedEmailAndMobile_returnsTrue() {
         Subscription oldSubscription = subscription
             .toBuilder()
             .subscribeEmail(NO)
@@ -2847,19 +2841,19 @@ public class NotificationServiceTest {
     }
 
     @Test
-    public void hasJustSubscribedEmail_returnsTrue() {
+    void hasJustSubscribedEmail_returnsTrue() {
         Subscription oldSubscription = subscription.toBuilder().subscribeEmail(NO).build();
         assertThat(NotificationService.hasCaseJustSubscribed(subscription, oldSubscription)).isTrue();
     }
 
     @Test
-    public void hasJustSubscribedSms_returnsTrue() {
+    void hasJustSubscribedSms_returnsTrue() {
         Subscription oldSubscription = subscription.toBuilder().subscribeSms(NO).wantSmsNotifications(NO).build();
         assertThat(NotificationService.hasCaseJustSubscribed(subscription, oldSubscription)).isTrue();
     }
 
     @Test
-    public void givenActionPostponementRequestWithRefuseOnTheDay_willNotSendNotifications() {
+    void givenActionPostponementRequestWithRefuseOnTheDay_willNotSendNotifications() {
         ccdNotificationWrapper = buildBaseWrapper(ACTION_POSTPONEMENT_REQUEST, APPELLANT_WITH_ADDRESS,
             Representative.builder().hasRepresentative("no").build(),
             SscsDocument.builder().value(SscsDocumentDetails.builder().build()).build());
@@ -2906,7 +2900,7 @@ public class NotificationServiceTest {
     }
 
     @Test
-    public void givenNonAddOtherPartyDataEventAndFeatureFlagEnabled_willNotBeBlockedByThisCondition() {
+    void givenNonAddOtherPartyDataEventAndFeatureFlagEnabled_willNotBeBlockedByThisCondition() {
         ccdNotificationWrapper = buildBaseWrapper(APPEAL_WITHDRAWN, APPELLANT_WITH_ADDRESS, null, null);
         ccdNotificationWrapper.getNewSscsCaseData().getAppeal().getBenefitType().setCode(Benefit.UC.getShortName());
 
@@ -2927,7 +2921,7 @@ public class NotificationServiceTest {
     }
 
     @Test
-    public void givenAddOtherPartyDataWithNonUcBenefitAndFeatureFlagEnabled_willNotSendNotification() {
+    void givenAddOtherPartyDataWithNonUcBenefitAndFeatureFlagEnabled_willNotSendNotification() {
         ccdNotificationWrapper = buildBaseWrapper(ADD_OTHER_PARTY_DATA, APPELLANT_WITH_ADDRESS, null, null);
         ccdNotificationWrapper.getSscsCaseDataWrapper().setState(State.AWAIT_CONFIDENTIALITY_REQUIREMENTS);
 
@@ -2939,7 +2933,7 @@ public class NotificationServiceTest {
     }
 
     @Test
-    public void givenAddOtherPartyDataWithUcBenefitButWrongStateAndFeatureFlagEnabled_willNotSendNotification() {
+    void givenAddOtherPartyDataWithUcBenefitButWrongStateAndFeatureFlagEnabled_willNotSendNotification() {
         ccdNotificationWrapper = buildBaseWrapper(ADD_OTHER_PARTY_DATA, APPELLANT_WITH_ADDRESS, null, null);
         ccdNotificationWrapper.getNewSscsCaseData().getAppeal().getBenefitType().setCode(Benefit.UC.getShortName());
         ccdNotificationWrapper.getSscsCaseDataWrapper().setState(State.WITH_DWP);
@@ -2952,7 +2946,7 @@ public class NotificationServiceTest {
     }
 
     @Test
-    public void givenAddOtherPartyDataWithUcBenefitAndAwaitingConfidentialityAndFeatureFlagEnabled_willProceedWithNotification() {
+    void givenAddOtherPartyDataWithUcBenefitAndAwaitingConfidentialityAndFeatureFlagEnabled_willProceedWithNotification() {
         ccdNotificationWrapper = buildBaseWrapper(ADD_OTHER_PARTY_DATA, APPELLANT_WITH_ADDRESS, null, null);
         ccdNotificationWrapper.getNewSscsCaseData().getAppeal().getBenefitType().setCode(Benefit.UC.getShortName());
         ccdNotificationWrapper.getSscsCaseDataWrapper().setState(State.AWAIT_CONFIDENTIALITY_REQUIREMENTS);
@@ -2972,9 +2966,9 @@ public class NotificationServiceTest {
             any(NotificationHandler.SendNotification.class));
     }
 
-    @Test
-    @Parameters({"CORRECTION_REQUEST", "LIBERTY_TO_APPLY_REQUEST", "STATEMENT_OF_REASONS_REQUEST", "SET_ASIDE_REQUEST"})
-    public void givenNotificationEventTypeAndSenderIsInValid_shouldManageNotificationAndSubscriptionAccordingly(
+    @ParameterizedTest
+    @ValueSource(strings = {"CORRECTION_REQUEST", "LIBERTY_TO_APPLY_REQUEST", "STATEMENT_OF_REASONS_REQUEST", "SET_ASIDE_REQUEST"})
+    void givenNotificationEventTypeAndSenderIsInValid_shouldManageNotificationAndSubscriptionAccordingly(
         NotificationEventType eventType) {
         DynamicList sender = new DynamicList(new DynamicListItem("dwp", "dwp"), new ArrayList<>());
         SscsCaseData caseData = SscsCaseData.builder().ccdCaseId("1234").originalSender(sender).build();
@@ -2987,44 +2981,44 @@ public class NotificationServiceTest {
     }
 
     @DisplayName("When the original sender is null and Event type is VALID_SEND_TO_INTERLOC then return false.")
-    @Test
-    @Parameters({"CORRECTION_REQUEST", "LIBERTY_TO_APPLY_REQUEST", "STATEMENT_OF_REASONS_REQUEST", "SET_ASIDE_REQUEST"})
-    public void isNotificationStillValidToSendSetAsideRequest_senderIsNull_returnFalse(NotificationEventType eventType) {
+    @ParameterizedTest
+    @ValueSource(strings = {"CORRECTION_REQUEST", "LIBERTY_TO_APPLY_REQUEST", "STATEMENT_OF_REASONS_REQUEST", "SET_ASIDE_REQUEST"})
+    void isNotificationStillValidToSendSetAsideRequest_senderIsNull_returnFalse(NotificationEventType eventType) {
         SscsCaseData caseData = SscsCaseData.builder().ccdCaseId("1234").originalSender(null).build();
-        assertFalse(notificationService.isNotificationStillValidToSendSetAsideRequest(caseData, eventType));
+        assertThat(notificationService.isNotificationStillValidToSendSetAsideRequest(caseData, eventType)).isFalse();
     }
 
     @DisplayName("When the original sender is not null and sender is dwp then return false.")
-    @Test
-    @Parameters({"CORRECTION_REQUEST", "LIBERTY_TO_APPLY_REQUEST", "STATEMENT_OF_REASONS_REQUEST", "SET_ASIDE_REQUEST"})
-    public void isNotificationStillValidToSendSetAsideRequest_senderIsInValid_returnFalse(NotificationEventType eventType) {
+    @ParameterizedTest
+    @ValueSource(strings = {"CORRECTION_REQUEST", "LIBERTY_TO_APPLY_REQUEST", "STATEMENT_OF_REASONS_REQUEST", "SET_ASIDE_REQUEST"})
+    void isNotificationStillValidToSendSetAsideRequest_senderIsInValid_returnFalse(NotificationEventType eventType) {
         DynamicList sender = new DynamicList(new DynamicListItem("dwp", "dwp"), new ArrayList<>());
         SscsCaseData caseData = SscsCaseData.builder().ccdCaseId("1234").originalSender(sender).build();
-        assertFalse(notificationService.isNotificationStillValidToSendSetAsideRequest(caseData, eventType));
+        assertThat(notificationService.isNotificationStillValidToSendSetAsideRequest(caseData, eventType)).isFalse();
     }
 
     @DisplayName("When the original sender is not null, Event type is VALID_SEND_TO_INTERLOC and sender is other than dwp "
         + "then return true.")
-    @Test
-    @Parameters({"CORRECTION_REQUEST", "LIBERTY_TO_APPLY_REQUEST", "STATEMENT_OF_REASONS_REQUEST", "SET_ASIDE_REQUEST"})
-    public void isNotificationStillValidToSendSetAsideRequest_senderIsValid_returnFalse(NotificationEventType eventType) {
+    @ParameterizedTest
+    @ValueSource(strings = {"CORRECTION_REQUEST", "LIBERTY_TO_APPLY_REQUEST", "STATEMENT_OF_REASONS_REQUEST", "SET_ASIDE_REQUEST"})
+    void isNotificationStillValidToSendSetAsideRequest_senderIsValid_returnFalse(NotificationEventType eventType) {
         DynamicList sender = new DynamicList(new DynamicListItem("appellant", "appellant"), new ArrayList<>());
         SscsCaseData caseData = SscsCaseData.builder().ccdCaseId("1234").originalSender(sender).build();
-        assertTrue(notificationService.isNotificationStillValidToSendSetAsideRequest(caseData, eventType));
+        assertThat(notificationService.isNotificationStillValidToSendSetAsideRequest(caseData, eventType)).isTrue();
     }
 
     @DisplayName(
         "When the original sender is not null, Event type is other than VALID_SEND_TO_INTERLOC and sender is other than dwp "
             + " then return true.")
     @Test
-    public void isNotificationStillValidToSendSetAsideRequest_InValidEventType_returnTrue() {
+    void isNotificationStillValidToSendSetAsideRequest_InValidEventType_returnTrue() {
         DynamicList sender = new DynamicList(new DynamicListItem("dwp1", "dwp1"), new ArrayList<>());
         SscsCaseData caseData = SscsCaseData.builder().ccdCaseId("1234").originalSender(sender).build();
-        assertTrue(notificationService.isNotificationStillValidToSendSetAsideRequest(caseData, ADJOURNED));
+        assertThat(notificationService.isNotificationStillValidToSendSetAsideRequest(caseData, ADJOURNED)).isTrue();
     }
 
     @Test
-    public void givenDirectionIssuedForChildSupportWithAppealToProceed_whenCmFeatureEnabled_thenSendSecondNotificationToAppellant() {
+    void givenDirectionIssuedForChildSupportWithAppealToProceed_whenCmFeatureEnabled_thenSendSecondNotificationToAppellant() {
         final SscsCaseData caseData = getSscsCaseDataBuilder(APPELLANT_WITH_ADDRESS, Representative.builder().hasRepresentative("no").build(), null)
             .appeal(Appeal.builder()
                           .hearingType(AppealHearingType.ORAL.name())
@@ -3053,13 +3047,13 @@ public class NotificationServiceTest {
         assertThat(ccdNotificationWrapperCaptor.getValue().getNotificationType()).isEqualTo(NOTIFY_APPELLANT_VALID_APPEAL);
     }
 
-    @Test
-    @Parameters({
+    @ParameterizedTest
+    @CsvSource({
         "PIP, APPEAL_TO_PROCEED",
         "PIP, PROVIDE_INFORMATION",
         "CHILD_SUPPORT, PROVIDE_INFORMATION"
     })
-    public void givenDirectionIssuedWithVariousScenarios_thenSendAppropriateNumberOfNotifications(
+    void givenDirectionIssuedWithVariousScenarios_thenSendAppropriateNumberOfNotifications(
         String benefitCode, String directionType) {
 
         final SscsCaseData.SscsCaseDataBuilder caseDataBuilder = getSscsCaseDataBuilder(
@@ -3104,7 +3098,7 @@ public class NotificationServiceTest {
     }
 
     @Test
-    public void givenDirectionIssuedWelshForChildSupportWithAppealToProceed_whenCmFeatureEnabled_thenSendSecondWelshNotificationToAppellant() {
+    void givenDirectionIssuedWelshForChildSupportWithAppealToProceed_whenCmFeatureEnabled_thenSendSecondWelshNotificationToAppellant() {
         final SscsCaseData caseData = getSscsCaseDataBuilder(APPELLANT_WITH_ADDRESS, Representative.builder().hasRepresentative("no").build(), null)
             .appeal(Appeal.builder()
                           .hearingType(AppealHearingType.ORAL.name())
@@ -3133,13 +3127,13 @@ public class NotificationServiceTest {
         assertThat(ccdNotificationWrapperCaptor.getValue().getNotificationType()).isEqualTo(NOTIFY_APPELLANT_VALID_APPEAL_WELSH);
     }
 
-    @Test
-    @Parameters({
+    @ParameterizedTest
+    @CsvSource({
         "PIP, APPEAL_TO_PROCEED",
         "PIP, PROVIDE_INFORMATION",
         "CHILD_SUPPORT, PROVIDE_INFORMATION"
     })
-    public void givenDirectionIssuedWelshWithVariousScenarios_thenSendOnlyOneNotification(
+    void givenDirectionIssuedWelshWithVariousScenarios_thenSendOnlyOneNotification(
         String benefitCode, String directionType) {
 
         final SscsCaseData.SscsCaseDataBuilder caseDataBuilder = getSscsCaseDataBuilder(
@@ -3182,13 +3176,13 @@ public class NotificationServiceTest {
         then(factory).should(times(1)).create(any(), any());
     }
 
-    @Test
-    @Parameters({
+    @ParameterizedTest
+    @ValueSource(strings = {
         "ADMIN_SEND_TO_VALID_APPEAL",
         "INTERLOC_VALID_APPEAL",
         "VALID_APPEAL"
     })
-    public void givenValidAppealEventNotification_whenNotChildSupport_shouldNotSendNotification(
+    void givenValidAppealEventNotification_whenNotChildSupport_shouldNotSendNotification(
         final NotificationEventType eventType) {
         final SscsCaseData caseData = getSscsCaseDataBuilder(APPELLANT_WITH_ADDRESS, null, null).build();
         final CcdNotificationWrapper wrapper = buildBaseWrapperWithCaseData(caseData, eventType);
@@ -3204,13 +3198,13 @@ public class NotificationServiceTest {
         then(factory).should(never()).create(any(), any());
     }
 
-    @Test
-    @Parameters({
+    @ParameterizedTest
+    @ValueSource(strings = {
         "ADMIN_SEND_TO_VALID_APPEAL",
         "INTERLOC_VALID_APPEAL",
         "VALID_APPEAL"
     })
-    public void givenValidAppealEventNotification_whenCmEnabledAndChildSupport_shouldProceedWithNotification(
+    void givenValidAppealEventNotification_whenCmEnabledAndChildSupport_shouldProceedWithNotification(
         final NotificationEventType eventType) {
         final SscsCaseData caseData = getSscsCaseDataBuilder(APPELLANT_WITH_ADDRESS, null, null)
             .appeal(Appeal.builder()

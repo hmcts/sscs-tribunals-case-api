@@ -34,7 +34,7 @@ public class DocumentStoreService {
         try {
             return documentUploadClientApi.upload(OAUTH2_TOKEN, serviceAuthorization, USER_ID, files);
         } catch (HttpClientErrorException exc) {
-            if (exc.getStatusCode().equals(HttpStatus.UNPROCESSABLE_ENTITY)) {
+            if (exc.getStatusCode().isSameCodeAs(HttpStatus.UNPROCESSABLE_CONTENT)) {
                 log.error("Cannot upload evidence [" + files.get(0).getName() + "]", exc);
                 throw new IllegalFileTypeException(files.get(0).getName());
             }

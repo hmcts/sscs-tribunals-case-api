@@ -1,8 +1,6 @@
 package uk.gov.hmcts.reform.sscs.callback;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
@@ -16,10 +14,10 @@ import java.io.IOException;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
-import org.junit.Before;
-import org.junit.Test;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpStatus;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -37,7 +35,7 @@ import uk.gov.hmcts.reform.sscs.ccd.domain.SscsDocumentTranslationStatus;
 
 @SpringBootTest
 @AutoConfigureMockMvc
-public class CancelTranslationIt extends AbstractEventIt {
+class CancelTranslationIt extends AbstractEventIt {
 
     @MockitoBean
     private CoreCaseDataApi coreCaseDataApi;
@@ -48,35 +46,34 @@ public class CancelTranslationIt extends AbstractEventIt {
     @MockitoBean
     private AuthTokenGenerator authTokenGenerator;
 
-    @Before
-    public void setup() throws IOException {
+    @BeforeEach
+    void setup() throws IOException {
         setup("callback/cancelTranslation.json");
     }
 
     @Test
-    public void callToAboutToStart_willThrowErrorForNonWelshCase() throws Exception {
+    void callToAboutToStart_willThrowErrorForNonWelshCase() throws Exception {
         String json = getJson("callback/cancelTranslationNonWelsh.json");
         MockHttpServletResponse response = getResponse(getRequestWithAuthHeader(json, "/ccdAboutToStart"));
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        if (result.getErrors().stream().findAny().isPresent()) {
-            assertEquals("Error: This action is only available for Welsh cases.",
-                    result.getErrors().stream().findAny().get());
+        if (!result.getErrors().isEmpty()) {
+            assertThat(result.getErrors().stream().findAny().get()).isEqualTo("Error: This action is only available for Welsh cases.");
         }
     }
 
     @Test
-    public void callToAboutToStart_willProgressWelshCase() throws Exception {
+    void callToAboutToStart_willProgressWelshCase() throws Exception {
         MockHttpServletResponse response = getResponse(getRequestWithAuthHeader(json, "/ccdAboutToStart"));
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertTrue(result.getData().isLanguagePreferenceWelsh());
+        assertThat(result.getData().isLanguagePreferenceWelsh()).isTrue();
     }
 
     @Test
-    public void callToAboutToSubmit_willClearTranslationStatusAndSetNextEvent() throws Exception {
+    void callToAboutToSubmit_willClearTranslationStatusAndSetNextEvent() throws Exception {
         MockHttpServletResponse response = getResponse(getRequestWithAuthHeader(json, "/ccdAboutToSubmit"));
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
@@ -85,13 +82,13 @@ public class CancelTranslationIt extends AbstractEventIt {
                 .filter(sd -> SscsDocumentTranslationStatus.TRANSLATION_REQUIRED
                         .equals(sd.getValue().getDocumentTranslationStatus()) || SscsDocumentTranslationStatus.TRANSLATION_REQUESTED
                         .equals(sd.getValue().getDocumentTranslationStatus()))
-                .forEach(data -> assertNull(data.getValue().getDocumentTranslationStatus()));
-        assertEquals("No", result.getData().getTranslationWorkOutstanding());
-        assertEquals("sendToDwp", result.getData().getSscsWelshPreviewNextEvent());
+                .forEach(data -> assertThat(data.getValue().getDocumentTranslationStatus()).isNull());
+        assertThat(result.getData().getTranslationWorkOutstanding()).isEqualTo("No");
+        assertThat(result.getData().getSscsWelshPreviewNextEvent()).isEqualTo("sendToDwp");
     }
 
     @Test
-    public void givenSubmittedCallbackForCancelTranslation_shouldUpdateFieldAndTriggerEvent() throws Exception {
+    void givenSubmittedCallbackForCancelTranslation_shouldUpdateFieldAndTriggerEvent() throws Exception {
         mockIdam();
         mockCcd();
 

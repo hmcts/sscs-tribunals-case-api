@@ -15,11 +15,11 @@ import java.util.Collections;
 import java.util.List;
 import java.util.regex.Pattern;
 import org.jetbrains.annotations.NotNull;
-import org.junit.Test;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpStatus;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -38,44 +38,44 @@ import uk.gov.hmcts.reform.sscs.service.JudicialRefDataService;
 
 @SpringBootTest
 @AutoConfigureMockMvc
-public class AdjournCaseIt extends AbstractEventIt {
+class AdjournCaseIt extends AbstractEventIt {
 
-    public static final String DIRECTIONS_DUE_DATE_PLACEHOLDER = "2020-01-01";
-    public static final String GENERATED_VIDEO_WHEN_CASE_NOT_LISTED_STRAIGHT_AWAY_WITH_DIRECTIONS_MADE_JSON =
+    private static final String DIRECTIONS_DUE_DATE_PLACEHOLDER = "2020-01-01";
+    private static final String GENERATED_VIDEO_WHEN_CASE_NOT_LISTED_STRAIGHT_AWAY_WITH_DIRECTIONS_MADE_JSON =
         "callback/adjournCaseGeneratedVideoWhenCaseNotListedStraightAwayWithDirectionsMade.json";
-    public static final String GENERATED_PAPER_WHEN_CASE_NOT_LISTED_STRAIGHT_AWAY_WITHOUT_DIRECTIONS_MADE_JSON =
+    private static final String GENERATED_PAPER_WHEN_CASE_NOT_LISTED_STRAIGHT_AWAY_WITHOUT_DIRECTIONS_MADE_JSON =
         "callback/adjournCaseGeneratedPaperWhenCaseNotListedStraightAwayWithoutDirectionsMade.json";
-    public static final String GENERATED_FACE_TO_FACE_WHEN_CASE_NOT_LISTED_STRAIGHT_AWAY_WITHOUT_DIRECTIONS_MADE_JSON =
+    private static final String GENERATED_FACE_TO_FACE_WHEN_CASE_NOT_LISTED_STRAIGHT_AWAY_WITHOUT_DIRECTIONS_MADE_JSON =
         "callback/adjournCaseGeneratedFaceToFaceWhenCaseNotListedStraightAwayWithoutDirectionsMade.json";
-    public static final String MANUALLY_GENERATED_JSON = "callback/adjournCaseManuallyGenerated.json";
-    public static final String GENERATED_FACE_TO_FACE_WITH_INTERPRETER_REQUIRED_AND_LANGUAGE_SET_JSON =
+    private static final String MANUALLY_GENERATED_JSON = "callback/adjournCaseManuallyGenerated.json";
+    private static final String GENERATED_FACE_TO_FACE_WITH_INTERPRETER_REQUIRED_AND_LANGUAGE_SET_JSON =
         "callback/adjournCaseGeneratedFaceToFaceWithInterpreterRequiredAndLanguageSet.json";
-    public static final String GENERATED_FACE_TO_FACE_WITH_INTERPRETER_REQUIRED_AND_LANGUAGE_NOT_SET_JSON =
+    private static final String GENERATED_FACE_TO_FACE_WITH_INTERPRETER_REQUIRED_AND_LANGUAGE_NOT_SET_JSON =
         "callback/adjournCaseGeneratedFaceToFaceWithInterpreterRequiredAndLanguageNotSet.json";
-    public static final String GENERATED_FACE_TO_FACE_WITH_INTERPRETER_NOT_REQUIRED_AND_LANGUAGE_SET_JSON =
+    private static final String GENERATED_FACE_TO_FACE_WITH_INTERPRETER_NOT_REQUIRED_AND_LANGUAGE_SET_JSON =
         "callback/adjournCaseGeneratedFaceToFaceWithInterpreterNotRequiredAndLanguageSet.json";
-    public static final String GENERATED_TELEPHONE_WHEN_CASE_NOT_LISTED_STRAIGHT_AWAY_WITHOUT_DIRECTIONS_MADE_JSON =
+    private static final String GENERATED_TELEPHONE_WHEN_CASE_NOT_LISTED_STRAIGHT_AWAY_WITHOUT_DIRECTIONS_MADE_JSON =
         "callback/adjournCaseGeneratedTelephoneWhenCaseNotListedStraightAwayWithoutDirectionsMade.json";
-    public static final String GENERATED_VIDEO_WHEN_CASE_NOT_LISTED_STRAIGHT_AWAY_WITHOUT_DIRECTIONS_MADE_JSON =
+    private static final String GENERATED_VIDEO_WHEN_CASE_NOT_LISTED_STRAIGHT_AWAY_WITHOUT_DIRECTIONS_MADE_JSON =
         "callback/adjournCaseGeneratedVideoWhenCaseNotListedStraightAwayWithoutDirectionsMade.json";
-    public static final String CCD_ABOUT_TO_SUBMIT = "/ccdAboutToSubmit";
-    public static final String CCD_MID_EVENT_PREVIEW_ADJOURN_CASE = "/ccdMidEventPreviewAdjournCase";
-    public static final String CCD_ABOUT_TO_START = "/ccdAboutToStart";
-    public static final String CCD_MID_EVENT_ADJOURN_CASE_POPULATE_VENUE_DROPDOWN = "/ccdMidEventAdjournCasePopulateVenueDropdown";
-    public static final String CCD_MID_EVENT_ADJOURN_CASE_DUE_DATE = "/ccdMidEventAdjournCaseDirectionDueDate";
-    public static final String CCD_MID_EVENT = "/ccdMidEvent";
-    public static final String TEST_NAME = "AN Test";
-    public static final String CHESTER_MAGISTRATE_S_COURT = "Chester Magistrate's Court";
-    public static final String FIRST_MORNING_SESSION_ON_A_DATE_TO_BE_FIXED =
+    private static final String CCD_ABOUT_TO_SUBMIT = "/ccdAboutToSubmit";
+    private static final String CCD_MID_EVENT_PREVIEW_ADJOURN_CASE = "/ccdMidEventPreviewAdjournCase";
+    private static final String CCD_ABOUT_TO_START = "/ccdAboutToStart";
+    private static final String CCD_MID_EVENT_ADJOURN_CASE_POPULATE_VENUE_DROPDOWN = "/ccdMidEventAdjournCasePopulateVenueDropdown";
+    private static final String CCD_MID_EVENT_ADJOURN_CASE_DUE_DATE = "/ccdMidEventAdjournCaseDirectionDueDate";
+    private static final String CCD_MID_EVENT = "/ccdMidEvent";
+    private static final String TEST_NAME = "AN Test";
+    private static final String CHESTER_MAGISTRATE_S_COURT = "Chester Magistrate's Court";
+    private static final String FIRST_MORNING_SESSION_ON_A_DATE_TO_BE_FIXED =
         "It will be first in the morning session on a date to be fixed";
-    public static final String A_STANDARD_TIME_SLOT = "a standard time slot";
-    public static final String JUDGE_GIVEN_NAME = "Judge";
-    public static final String JUDGE_FAMILY_NAME = "Family Name";
-    public static final String JUDGE_FULL_NAME = "Judge Family Name";
-    public static final String HELD_BEFORE_NAME = "Tribunal Judge Family Name";
-    public static final String DATE_2017 = "2017-07-17";
-    public static final String DATE_2019 = "2019-10-10";
-    public static final String DOCUMENT_URL = "document.url";
+    private static final String A_STANDARD_TIME_SLOT = "a standard time slot";
+    private static final String JUDGE_GIVEN_NAME = "Judge";
+    private static final String JUDGE_FAMILY_NAME = "Family Name";
+    private static final String JUDGE_FULL_NAME = "Judge Family Name";
+    private static final String HELD_BEFORE_NAME = "Tribunal Judge Family Name";
+    private static final String DATE_2017 = "2017-07-17";
+    private static final String DATE_2019 = "2019-10-10";
+    private static final String DOCUMENT_URL = "document.url";
     @MockitoBean
     private IdamClient idamClient;
     @MockitoBean
@@ -87,7 +87,7 @@ public class AdjournCaseIt extends AbstractEventIt {
 
     @DisplayName("Call to mid event callback when path is YES NO YES will validate the data when due date in past")
     @Test
-    public void givenCallToMidEventCallbackWithPathYesNoYesThenValidatesDataWithDueDateInPast() throws Exception {
+    void givenCallToMidEventCallbackWithPathYesNoYesThenValidatesDataWithDueDateInPast() throws Exception {
         setup();
         setJsonAndReplace(GENERATED_VIDEO_WHEN_CASE_NOT_LISTED_STRAIGHT_AWAY_WITH_DIRECTIONS_MADE_JSON,
             List.of(DIRECTIONS_DUE_DATE_PLACEHOLDER),
@@ -104,7 +104,7 @@ public class AdjournCaseIt extends AbstractEventIt {
 
     @DisplayName("Call to mid event callback when path is YES NO YES will validate the data when due date in future")
     @Test
-    public void givenCallToMidEventCallbackWithPathYesNoYesThenValidatesDataWhenDueDateInFuture() throws Exception {
+    void givenCallToMidEventCallbackWithPathYesNoYesThenValidatesDataWhenDueDateInFuture() throws Exception {
         setup();
         setJsonAndReplace(GENERATED_VIDEO_WHEN_CASE_NOT_LISTED_STRAIGHT_AWAY_WITH_DIRECTIONS_MADE_JSON,
             List.of(DIRECTIONS_DUE_DATE_PLACEHOLDER),
@@ -119,7 +119,7 @@ public class AdjournCaseIt extends AbstractEventIt {
 
     @DisplayName("Call to about to submit handler will write adjourn notice to case")
     @Test
-    public void givenCallToAboutToSubmitHandlerThenWritesAdjournNoticeToCase() throws Exception {
+    void givenCallToAboutToSubmitHandlerThenWritesAdjournNoticeToCase() throws Exception {
         setup();
         setJsonAndReplace(GENERATED_VIDEO_WHEN_CASE_NOT_LISTED_STRAIGHT_AWAY_WITH_DIRECTIONS_MADE_JSON,
             DIRECTIONS_DUE_DATE_PLACEHOLDER, DATE_2019);
@@ -130,7 +130,7 @@ public class AdjournCaseIt extends AbstractEventIt {
     @DisplayName("Call to about to submit handler will write manually uploaded adjourn notice to case")
     @Test
     //FIXME: Might need to improve the data for this test once manual route has been fully implemented
-    public void givenCallToAboutToSubmitHandlerThenWritesManuallyUploadedAdjournNoticeToCase() throws Exception {
+    void givenCallToAboutToSubmitHandlerThenWritesManuallyUploadedAdjournNoticeToCase() throws Exception {
         setup(MANUALLY_GENERATED_JSON);
 
         noticeGeneratedWithExpectedDetails();
@@ -138,7 +138,7 @@ public class AdjournCaseIt extends AbstractEventIt {
 
     @DisplayName("Call to mid event preview adjourn case callback will preview the document for face to face")
     @Test
-    public void givenCallToMidEventPreviewAdjournCaseCallbackThenPreviewsTheDocumentForFaceToFace() throws Exception {
+    void givenCallToMidEventPreviewAdjournCaseCallbackThenPreviewsTheDocumentForFaceToFace() throws Exception {
         setup();
         json = getJson(GENERATED_FACE_TO_FACE_WHEN_CASE_NOT_LISTED_STRAIGHT_AWAY_WITHOUT_DIRECTIONS_MADE_JSON);
 
@@ -148,7 +148,7 @@ public class AdjournCaseIt extends AbstractEventIt {
     @DisplayName("Call to mid event preview adjourn case callback will preview the document for face to face "
         + "when interpreter required and language set")
     @Test
-    public void givenCallToMidEventPreviewAdjournCaseCallbackThenPreviewsTheDocumentForFaceToFaceWhenInterpreterRequiredAndLanguageSet()
+    void givenCallToMidEventPreviewAdjournCaseCallbackThenPreviewsTheDocumentForFaceToFaceWhenInterpreterRequiredAndLanguageSet()
         throws Exception {
         setup();
         json = getJson(GENERATED_FACE_TO_FACE_WITH_INTERPRETER_REQUIRED_AND_LANGUAGE_SET_JSON);
@@ -176,7 +176,7 @@ public class AdjournCaseIt extends AbstractEventIt {
     @DisplayName("Call to mid event preview adjourn case callback will not preview the document for face to face "
         + "when interpreter required and language not set")
     @Test
-    public void givenCallToMidEventPreviewAdjournCaseCallbackThenPreviewsTheDocumentForFaceToFaceWhenInterpreterRequiredAndLanguageNotSet()
+    void givenCallToMidEventPreviewAdjournCaseCallbackThenPreviewsTheDocumentForFaceToFaceWhenInterpreterRequiredAndLanguageNotSet()
         throws Exception {
         setup();
         json =  getJson(GENERATED_FACE_TO_FACE_WITH_INTERPRETER_REQUIRED_AND_LANGUAGE_NOT_SET_JSON);
@@ -194,7 +194,7 @@ public class AdjournCaseIt extends AbstractEventIt {
     @DisplayName("Call to mid event preview adjourn case callback will preview the document for face to face "
         + "when interpreter not required and language set")
     @Test
-    public void givenCallToMidEventPreviewAdjournCaseCallbackThenPreviewsTheDocumentForFaceToFaceWhenInterpreterNotRequiredAndLanguageSet()
+    void givenCallToMidEventPreviewAdjournCaseCallbackThenPreviewsTheDocumentForFaceToFaceWhenInterpreterNotRequiredAndLanguageSet()
         throws Exception {
         setup();
         json = getJson(GENERATED_FACE_TO_FACE_WITH_INTERPRETER_NOT_REQUIRED_AND_LANGUAGE_SET_JSON);
@@ -204,7 +204,7 @@ public class AdjournCaseIt extends AbstractEventIt {
 
     @DisplayName("Call to mid event preview adjourn case callback will preview the document for telephone")
     @Test
-    public void givenCallToMidEventPreviewAdjournCaseCallbackThenPreviewsTheDocumentForTelephone() throws Exception {
+    void givenCallToMidEventPreviewAdjournCaseCallbackThenPreviewsTheDocumentForTelephone() throws Exception {
         setup();
         json = getJson(GENERATED_TELEPHONE_WHEN_CASE_NOT_LISTED_STRAIGHT_AWAY_WITHOUT_DIRECTIONS_MADE_JSON);
 
@@ -225,7 +225,7 @@ public class AdjournCaseIt extends AbstractEventIt {
 
     @DisplayName("Call to mid event preview adjourn case callback will preview the document for video")
     @Test
-    public void givenCallToMidEventPreviewAdjournCaseCallbackThenPreviewsTheDocumentForVideo() throws Exception {
+    void givenCallToMidEventPreviewAdjournCaseCallbackThenPreviewsTheDocumentForVideo() throws Exception {
         setup();
         json = getJson(GENERATED_VIDEO_WHEN_CASE_NOT_LISTED_STRAIGHT_AWAY_WITHOUT_DIRECTIONS_MADE_JSON);
 
@@ -246,7 +246,7 @@ public class AdjournCaseIt extends AbstractEventIt {
 
     @DisplayName("Call to mid event preview adjourn case callback will preview the document for paper")
     @Test
-    public void givenCallToMidEventPreviewAdjournCaseCallbackThenPreviewsTheDocumentForPaper() throws Exception {
+    void givenCallToMidEventPreviewAdjournCaseCallbackThenPreviewsTheDocumentForPaper() throws Exception {
         setup();
         json = getJson(GENERATED_PAPER_WHEN_CASE_NOT_LISTED_STRAIGHT_AWAY_WITHOUT_DIRECTIONS_MADE_JSON);
 
@@ -267,7 +267,7 @@ public class AdjournCaseIt extends AbstractEventIt {
 
     @DisplayName("Call to  adjourn case about to start handler will remove all adjournment data from case")
     @Test
-    public void givenCallToAboutToStartThenRemovesAdjournmentData() throws Exception {
+    void givenCallToAboutToStartThenRemovesAdjournmentData() throws Exception {
         setup();
         json = getJson(GENERATED_PAPER_WHEN_CASE_NOT_LISTED_STRAIGHT_AWAY_WITHOUT_DIRECTIONS_MADE_JSON);
         MockHttpServletResponse response = getResponse(getRequestWithAuthHeader(json, CCD_ABOUT_TO_START));
@@ -281,7 +281,7 @@ public class AdjournCaseIt extends AbstractEventIt {
 
     @DisplayName("Call to populate venue dropdown will populate next hearing venue selected list")
     @Test
-    public void givenCallToPopulateVenueDropdownThenPopulatesNextHearingVenueSelectedList() throws Exception {
+    void givenCallToPopulateVenueDropdownThenPopulatesNextHearingVenueSelectedList() throws Exception {
         setup();
         String nextHearingDateSpecificDate = "2020-07-01";
         setJsonAndReplace(GENERATED_FACE_TO_FACE_WHEN_CASE_NOT_LISTED_STRAIGHT_AWAY_WITHOUT_DIRECTIONS_MADE_JSON,
@@ -381,8 +381,8 @@ public class AdjournCaseIt extends AbstractEventIt {
         assertThat(payload.getHeldBefore()).isEqualTo(HELD_BEFORE_NAME);
         assertThat(payload.getHeldOn()).isEqualTo(LocalDate.parse(DATE_2017));
         assertThat(payload.getHearingType()).isEqualTo(hearingType);
-        assertThat(payload.getAdditionalDirections().get(0)).isEqualTo("something else");
-        assertThat(payload.getReasonsForDecision().get(0)).isEqualTo("Reasons 1");
+        assertThat(payload.getAdditionalDirections().getFirst()).isEqualTo("something else");
+        assertThat(payload.getReasonsForDecision().getFirst()).isEqualTo("Reasons 1");
         assertThat(payload.getPanelMembersExcluded()).isEqualTo("Yes");
         assertThat(payload.getAppellantName()).isEqualTo(TEST_NAME);
         assertThat(payload.getInterpreterDescription()).isEqualTo(interpreterDescription);

@@ -16,14 +16,12 @@ import java.util.Objects;
 import java.util.Optional;
 import org.apache.commons.io.FileUtils;
 import org.jetbrains.annotations.NotNull;
-import org.junit.Rule;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.test.context.junit4.rules.SpringMethodRule;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -42,11 +40,8 @@ import uk.gov.hmcts.reform.sscs.service.AuthorisationService;
 @ActiveProfiles("integration")
 public abstract class AbstractEventIt {
 
-    protected static final String JURISDICTION = "Benefit";
-    protected static final String AN_Test = "AN Test";
-
-    @Rule
-    public final SpringMethodRule springMethodRule = new SpringMethodRule();
+    private static final String JURISDICTION = "Benefit";
+    static final String AN_TEST = "AN Test";
 
     protected MockMvc mockMvc;
 
@@ -91,7 +86,7 @@ public abstract class AbstractEventIt {
         json = result;
     }
 
-    protected void setJson(SscsCaseData sscsCaseData, EventType eventType) throws JsonProcessingException {
+    void setJson(SscsCaseData sscsCaseData, EventType eventType) throws JsonProcessingException {
         CaseDetails<SscsCaseData> caseDetails = new CaseDetails<>(parseLong(sscsCaseData.getCcdCaseId()), JURISDICTION,
             sscsCaseData.getState(), sscsCaseData, LocalDateTime.now(), "Benefit");
         Callback<SscsCaseData> callback = new Callback<>(caseDetails, Optional.empty(),
@@ -109,15 +104,14 @@ public abstract class AbstractEventIt {
         return mockMvc.perform(requestBuilder).andReturn().getResponse();
     }
 
-    @NotNull
-    protected PreSubmitCallbackResponse<SscsCaseData> assertResponseOkAndGetResult(CallbackType callbackType, String pageId) throws Exception {
+    @NotNull PreSubmitCallbackResponse<SscsCaseData> assertResponseOkAndGetResult(CallbackType callbackType,
+        String pageId) throws Exception {
         MockHttpServletResponse response = getResponse(getRequestWithAuthHeader(json, callbackType, pageId));
         assertHttpStatus(response, HttpStatus.OK);
         return deserialize(response.getContentAsString());
     }
 
-    @NotNull
-    protected PreSubmitCallbackResponse<SscsCaseData> assertResponseOkAndGetResult(CallbackType callbackType) throws Exception {
+    @NotNull PreSubmitCallbackResponse<SscsCaseData> assertResponseOkAndGetResult(CallbackType callbackType) throws Exception {
         MockHttpServletResponse response = getResponse(getRequestWithAuthHeader(json, callbackType));
         assertHttpStatus(response, HttpStatus.OK);
         return deserialize(response.getContentAsString());

@@ -19,8 +19,8 @@ import org.quartz.Scheduler;
 import org.quartz.SchedulerException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpStatus;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.context.ActiveProfiles;
@@ -48,11 +48,11 @@ import uk.gov.service.notify.SendSmsResponse;
 @SpringBootTest
 @ActiveProfiles("integration")
 @AutoConfigureMockMvc
-public class HearingReminderIt {
+class HearingReminderIt {
 
-    MockMvc mockMvc;
+    private MockMvc mockMvc;
 
-    NotificationController controller;
+    private NotificationController controller;
 
     @Autowired
     NotificationService notificationService;
@@ -95,7 +95,7 @@ public class HearingReminderIt {
     private IdamService idamService;
 
     @BeforeEach
-    public void setup() throws NotificationClientException {
+    void setup() throws NotificationClientException {
         controller = new NotificationController(notificationService, authorisationService, ccdService, deserializer, idamService);
         this.mockMvc = MockMvcBuilders.standaloneSetup(controller).build();
 

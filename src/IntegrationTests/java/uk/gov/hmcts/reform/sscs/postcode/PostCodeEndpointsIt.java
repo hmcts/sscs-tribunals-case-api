@@ -1,30 +1,27 @@
 package uk.gov.hmcts.reform.sscs.postcode;
 
-import static org.junit.Assert.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.TestPropertySource;
-import org.springframework.test.context.junit4.SpringRunner;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 
-@RunWith(SpringRunner.class)
 @SpringBootTest
 @TestPropertySource(locations = "classpath:config/application_it.properties")
 @AutoConfigureMockMvc(addFilters = false)
-public class PostCodeEndpointsIt {
+class PostCodeEndpointsIt {
     @Autowired
     private MockMvc mockMvc;
 
     @Test
-    public void shouldReturnRegionalCentreFromPostCode() throws Exception {
+    void shouldReturnRegionalCentreFromPostCode() throws Exception {
         MvcResult mvcResult = mockMvc.perform(get("/regionalcentre/br2 8pn")
                 .accept(MediaType.APPLICATION_JSON))
             .andExpect(status().isOk())
@@ -32,14 +29,14 @@ public class PostCodeEndpointsIt {
 
         String result = mvcResult.getResponse().getContentAsString();
 
-        assertEquals("{" + "\"regionalCentre\": \"Sutton\"" + "}", result);
+        assertThat(result).isEqualTo("{" + "\"regionalCentre\": \"Sutton\"" + "}");
 
-        assertEquals(mvcResult.getResponse().getStatus(), 200);
+        assertThat(mvcResult.getResponse().getStatus()).isEqualTo(200);
     }
 
     @Test
-    public void shouldReturnNotFoundFromPostCodeThatDoesNotExist() throws Exception {
-        MvcResult mvcResult = mockMvc.perform(get("/regionalcentre/aa1")
+    void shouldReturnNotFoundFromPostCodeThatDoesNotExist() throws Exception {
+        mockMvc.perform(get("/regionalcentre/aa1")
                 .accept(MediaType.APPLICATION_JSON))
             .andExpect(status().isNotFound())
             .andReturn();

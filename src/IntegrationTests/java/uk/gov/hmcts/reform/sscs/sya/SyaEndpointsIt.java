@@ -1,6 +1,6 @@
 package uk.gov.hmcts.reform.sscs.sya;
 
-import static org.junit.Assert.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyMap;
 import static org.mockito.ArgumentMatchers.anyString;
@@ -21,7 +21,6 @@ import static uk.gov.hmcts.reform.sscs.ccd.domain.EventType.VALID_APPEAL_CREATED
 import static uk.gov.hmcts.reform.sscs.helper.IntegrationTestHelper.createUploadResponse;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import jakarta.mail.Session;
 import java.io.IOException;
 import java.net.URL;
 import java.nio.charset.Charset;
@@ -31,28 +30,22 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Properties;
-import junitparams.JUnitParamsRunner;
-import junitparams.Parameters;
 import org.apache.commons.io.IOUtils;
-import org.junit.Before;
-import org.junit.ClassRule;
-import org.junit.Ignore;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Captor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.test.context.junit4.rules.SpringClassRule;
-import org.springframework.test.context.junit4.rules.SpringMethodRule;
 import org.springframework.test.web.servlet.MockMvc;
 import uk.gov.hmcts.reform.authorisation.generators.AuthTokenGenerator;
 import uk.gov.hmcts.reform.ccd.client.model.CaseDataContent;
@@ -71,21 +64,11 @@ import uk.gov.hmcts.reform.sscs.ccd.domain.SscsCaseData;
 import uk.gov.hmcts.reform.sscs.client.RefDataApi;
 import uk.gov.hmcts.reform.sscs.idam.Authorize;
 import uk.gov.hmcts.reform.sscs.model.CourtVenue;
-import uk.gov.hmcts.reform.sscs.service.SubmitAppealServiceBase;
 
 @SpringBootTest
 @TestPropertySource(locations = "classpath:config/application_it.properties")
 @AutoConfigureMockMvc(addFilters = false)
-@RunWith(JUnitParamsRunner.class)
-public class SyaEndpointsIt extends AbstractEventIt {
-
-    // being: it needed to run springRunner and junitParamsRunner
-    @ClassRule
-    public static final SpringClassRule SCR = new SpringClassRule();
-
-    @Rule
-    public final SpringMethodRule springMethodRule = new SpringMethodRule();
-    // end
+class SyaEndpointsIt extends AbstractEventIt {
 
     private static final String PDF = "abc";
     private static final String AUTH_TOKEN = "authToken";
@@ -116,21 +99,14 @@ public class SyaEndpointsIt extends AbstractEventIt {
     @Autowired
     private MockMvc mockMvc;
 
-    @Autowired
-    private SubmitAppealServiceBase submitAppealServiceBase;
-
-    private ObjectMapper mapper;
-
-    private Session session = Session.getInstance(new Properties());
-
     @Value("${appellant.appeal.html.template.path}")
     private String templateName;
 
     @Captor
     private ArgumentCaptor<CaseDataContent> caseDataCaptor;
 
-    @Before
-    public void setup() throws IOException {
+    @BeforeEach
+    void setup() throws IOException {
         mapper = new ObjectMapper().findAndRegisterModules();
 
         given(pdfServiceClient.generateFromHtml(eq(getTemplate()), captor.capture()))
@@ -173,8 +149,8 @@ public class SyaEndpointsIt extends AbstractEventIt {
     }
 
     @Test
-    @Ignore
-    public void givenAValidAppeal_createValidAppealCreatedCase() throws Exception {
+    @Disabled
+    void givenAValidAppeal_createValidAppealCreatedCase() throws Exception {
         given(ccdClient.startCaseForCaseworker(any(), anyString())).willReturn(StartEventResponse.builder().build());
 
         given(ccdClient.searchCases(any(), any())).willReturn(SearchResult.builder().cases(Collections.emptyList()).build());
@@ -187,13 +163,13 @@ public class SyaEndpointsIt extends AbstractEventIt {
         verify(ccdClient).startCaseForCaseworker(any(), eq(VALID_APPEAL_CREATED.getCcdType()));
         verify(ccdClient).submitForCaseworker(any(), caseDataCaptor.capture());
 
-        assertEquals("Ashford", ((SscsCaseData) caseDataCaptor.getValue().getData()).getProcessingVenue());
-        assertEquals("698118", ((SscsCaseData) caseDataCaptor.getValue().getData()).getCaseManagementLocation().getBaseLocation());
-        assertEquals("2", ((SscsCaseData) caseDataCaptor.getValue().getData()).getCaseManagementLocation().getRegion());
+        assertThat(((SscsCaseData) caseDataCaptor.getValue().getData()).getProcessingVenue()).isEqualTo("Ashford");
+        assertThat(((SscsCaseData) caseDataCaptor.getValue().getData()).getCaseManagementLocation().getBaseLocation()).isEqualTo("698118");
+        assertThat(((SscsCaseData) caseDataCaptor.getValue().getData()).getCaseManagementLocation().getRegion()).isEqualTo("2");
     }
 
     @Test
-    public void givenAValidAppealFromDraft_updateDraftToValidAppealCreatedCase() throws Exception {
+    void givenAValidAppealFromDraft_updateDraftToValidAppealCreatedCase() throws Exception {
         Map<String, Object> appeal = new HashMap<>();
         appeal.put("mrnDetails", Collections.singletonMap("mrnDate", LocalDate.now().toString()));
         appeal.put("appellant", Collections.singletonMap("identity",  Collections.singletonMap("nino", "BB000000B")));
@@ -217,7 +193,7 @@ public class SyaEndpointsIt extends AbstractEventIt {
     }
 
     @Test
-    public void givenAValidAppealWithNoMrnDate_createIncompleteCase() throws Exception {
+    void givenAValidAppealWithNoMrnDate_createIncompleteCase() throws Exception {
 
         given(ccdClient.startCaseForCaseworker(any(), anyString())).willReturn(StartEventResponse.builder().build());
 
@@ -234,7 +210,7 @@ public class SyaEndpointsIt extends AbstractEventIt {
     }
 
     @Test
-    public void givenAValidAppealWithNoMrnDateFromDraft_updateDraftToIncompleteCase() throws Exception {
+    void givenAValidAppealWithNoMrnDateFromDraft_updateDraftToIncompleteCase() throws Exception {
         Map<String, Object> appeal = new HashMap<>();
         appeal.put("mrnDetails", Collections.singletonMap("mrnDate", null));
         appeal.put("appellant", Collections.singletonMap("identity",  Collections.singletonMap("nino", "BB000000B")));
@@ -258,7 +234,7 @@ public class SyaEndpointsIt extends AbstractEventIt {
     }
 
     @Test
-    public void givenAValidAppealWithMrnDateMoreThan13MonthsAgo_createNonCompliantCase() throws Exception {
+    void givenAValidAppealWithMrnDateMoreThan13MonthsAgo_createNonCompliantCase() throws Exception {
         given(ccdClient.startCaseForCaseworker(any(), anyString())).willReturn(StartEventResponse.builder().build());
 
         given(ccdClient.searchCases(any(), any())).willReturn(SearchResult.builder().cases(Collections.emptyList()).build());
@@ -274,7 +250,7 @@ public class SyaEndpointsIt extends AbstractEventIt {
     }
 
     @Test
-    public void givenAValidAppealWithMrnDateMoreThan13MonthsAgoFromDraft_updateDraftToNonCompliantCase() throws Exception {
+    void givenAValidAppealWithMrnDateMoreThan13MonthsAgoFromDraft_updateDraftToNonCompliantCase() throws Exception {
         Map<String, Object> appeal = new HashMap<>();
         appeal.put("mrnDetails", Collections.singletonMap("mrnDate", LocalDate.now().minusMonths(13).minusDays(1).toString()));
         appeal.put("appellant", Collections.singletonMap("identity",  Collections.singletonMap("nino", "BB000000B")));
@@ -298,7 +274,7 @@ public class SyaEndpointsIt extends AbstractEventIt {
     }
 
     @Test
-    public void shouldNotAddDuplicateCaseToCcdAndShouldNotGeneratePdf() throws Exception {
+    void shouldNotAddDuplicateCaseToCcdAndShouldNotGeneratePdf() throws Exception {
         CaseDetails caseDetails = CaseDetails.builder().id(1L).data(new HashMap<>()).build();
 
         given(ccdClient.searchCases(any(), any())).willReturn(SearchResult.builder().cases(Collections.singletonList(caseDetails)).build());
@@ -311,17 +287,17 @@ public class SyaEndpointsIt extends AbstractEventIt {
         verify(ccdClient, never()).submitForCaseworker(any(), any());
     }
 
-    @Test
-    @Ignore
-    @Parameters({"PIP, DWP PIP (1), Newcastle",
+    @Disabled
+    @ParameterizedTest
+    @CsvSource({"PIP, DWP PIP (1), Newcastle",
         "ESA, Inverness DRT, Inverness DRT",
-        "UC,, Universal Credit",
-        "ESA, Coatbridge Benefit Centre,Coatbridge Benefit Centre",
+        "UC, '', Universal Credit",
+        "ESA, Coatbridge Benefit Centre, Coatbridge Benefit Centre",
         "DLA, Disability Benefit Centre 4, DLA Child/Adult",
-        "carersAllowance,, Carers Allowance",
+        "carersAllowance, '', Carers Allowance",
         "attendanceAllowance, The Pension Service 11, Attendance Allowance",
-        "bereavementBenefit,, Bereavement Benefit"})
-    public void givenAValidAppealForBenefitType_createValidAppealCreatedCaseWithDwpRegionalCentre(String benefitTypeCode, String dwpIssuingOffice, String expectedDwpRegionalCentre) throws Exception {
+        "bereavementBenefit, '', Bereavement Benefit"})
+    void givenAValidAppealForBenefitType_createValidAppealCreatedCaseWithDwpRegionalCentre(String benefitTypeCode, String dwpIssuingOffice, String expectedDwpRegionalCentre) throws Exception {
         given(ccdClient.startCaseForCaseworker(any(), anyString())).willReturn(StartEventResponse.builder().build());
 
         given(ccdClient.searchCases(any(), any())).willReturn(SearchResult.builder().cases(Collections.emptyList()).build());
@@ -336,8 +312,8 @@ public class SyaEndpointsIt extends AbstractEventIt {
         verify(ccdClient).startCaseForCaseworker(any(), eq(VALID_APPEAL_CREATED.getCcdType()));
         verify(ccdClient).submitForCaseworker(any(), caseDataCaptor.capture());
 
-        assertEquals(benefitTypeCode, ((SscsCaseData) caseDataCaptor.getValue().getData()).getAppeal().getBenefitType().getCode());
-        assertEquals(expectedDwpRegionalCentre, ((SscsCaseData) caseDataCaptor.getValue().getData()).getDwpRegionalCentre());
+        assertThat(((SscsCaseData) caseDataCaptor.getValue().getData()).getAppeal().getBenefitType().getCode()).isEqualTo(benefitTypeCode);
+        assertThat(((SscsCaseData) caseDataCaptor.getValue().getData()).getDwpRegionalCentre()).isEqualTo(expectedDwpRegionalCentre);
     }
 
     private byte[] getTemplate() throws IOException {
@@ -346,8 +322,7 @@ public class SyaEndpointsIt extends AbstractEventIt {
     }
 
     private String getCase(String path) {
-        String syaCaseJson = path;
-        URL resource = getClass().getClassLoader().getResource(syaCaseJson);
+        URL resource = getClass().getClassLoader().getResource(path);
         try {
             return IOUtils.toString(resource, Charset.defaultCharset());
         } catch (IOException e) {

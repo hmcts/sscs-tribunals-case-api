@@ -13,6 +13,9 @@ spring:
             location: classpath:uk/gov/hmcts/reform/sscs/git.properties
     main:
         allow-bean-definition-overriding: true
+    http:
+        converters:
+            preferred-json-mapper: jackson2
     flyway:
         enabled: ${RUN_DB_MIGRATION_ON_STARTUP:false}
         baseline-on-migrate: true  # Optional, based on your needs
@@ -287,10 +290,9 @@ feature:
 
 idam:
     api:
-        url: ${IDAM_API_URL:http://localhost:5062}
+        url: ${IDAM_OIDC_URL:http://localhost:5062}
     oidc:
         url: ${IDAM_OIDC_URL:http://localhost:5062}
-        use_oidc_api: true
     client:
         id: ${IDAM_OAUTH2_CLIENT_ID:sscs}
         redirect_uri: ${IDAM_OAUTH2_REDIRECT_URL:https://localhost:3000/authenticated}
@@ -2193,7 +2195,7 @@ spring:
     config:
         activate:
             on-profile: default
-    jackson:
+    jackson2:
         deserialization:
             read-unknown-enum-values-as-null: true
         serialization:
@@ -2272,11 +2274,11 @@ logging.level:
     uk.gov.hmcts.reform.ccd.client.CoreCaseDataApi: DEBUG
     uk.gov.hmcts.fortifyclient: INFO
 
-feign:
+spring.cloud.openfeign:
     client:
         config:
             idam-api:
-                loggerLevel: full
+                logger-level: full
             core-case-data-api:
-                loggerLevel: full
+                logger-level: full
 

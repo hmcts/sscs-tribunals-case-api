@@ -1,6 +1,6 @@
 package uk.gov.hmcts.reform.sscs.jobscheduler;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.after;
@@ -11,7 +11,6 @@ import static org.mockito.Mockito.verify;
 import java.time.ZonedDateTime;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 import org.quartz.Scheduler;
 import org.quartz.SchedulerException;
 import org.quartz.impl.matchers.GroupMatcher;
@@ -20,9 +19,7 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.test.context.junit.jupiter.SpringExtension;
 import uk.gov.hmcts.reform.idam.client.IdamApi;
-import uk.gov.hmcts.reform.idam.client.OidcApi;
 import uk.gov.hmcts.reform.sscs.jobscheduler.model.Job;
 import uk.gov.hmcts.reform.sscs.jobscheduler.services.JobExecutor;
 import uk.gov.hmcts.reform.sscs.jobscheduler.services.JobPayloadDeserializer;
@@ -35,10 +32,9 @@ import uk.gov.hmcts.reform.sscs.jobscheduler.services.quartz.JobClassMapping;
 import uk.gov.hmcts.reform.sscs.jobscheduler.services.quartz.JobMapper;
 import uk.gov.hmcts.reform.sscs.jobscheduler.services.quartz.JobMapping;
 
-@ExtendWith(SpringExtension.class)
 @SpringBootTest(classes = SpringBootContextRoot.class)
 @ActiveProfiles("integration")
-public class ApplicationTest {
+class ApplicationTest {
 
     @Autowired
     @Qualifier("scheduler")
@@ -57,9 +53,6 @@ public class ApplicationTest {
     private IdamApi idamApi;
 
     @MockitoBean
-    private OidcApi oidcApi;
-
-    @MockitoBean
     private JobPayloadSerializer<TestPayload> jobPayloadSerializer;
 
     @MockitoBean
@@ -74,10 +67,10 @@ public class ApplicationTest {
     @MockitoBean
     private JobMapper jobMapper;
 
-    TestPayload testPayload = new TestPayload();
+    private final TestPayload testPayload = new TestPayload();
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
 
         jobService.start();
 
@@ -95,9 +88,9 @@ public class ApplicationTest {
     }
 
     @Test
-    public void jobIsScheduledAndExecutesInTheFuture() {
+    void jobIsScheduledAndExecutesInTheFuture() {
 
-        assertEquals(0, getScheduledJobCount(), "Job scheduler is empty at start");
+        assertThat(getScheduledJobCount()).as("Job scheduler is empty at start").isEqualTo(0);
 
         String jobGroup = "test-job-group";
         String jobName = "test-job-name";
@@ -111,9 +104,9 @@ public class ApplicationTest {
 
         String jobId = jobScheduler.schedule(job);
 
-        assertNotNull(jobId);
+        assertThat(jobId).isNotNull();
 
-        assertEquals(1, getScheduledJobCount(), "Job was scheduled into Quartz");
+        assertThat(getScheduledJobCount()).as("Job was scheduled into Quartz").isEqualTo(1);
 
         // job is executed
         verify(jobExecutor, timeout(10000)).execute(
@@ -125,9 +118,9 @@ public class ApplicationTest {
     }
 
     @Test
-    public void jobIsScheduledAndThenRemovedByGroup() {
+    void jobIsScheduledAndThenRemovedByGroup() {
 
-        assertEquals(0, getScheduledJobCount(), "Job scheduler is empty at start");
+        assertThat(getScheduledJobCount()).as("Job scheduler is empty at start").isEqualTo(0);
 
         String jobGroup = "test-job-group";
         String jobName = "test-job-name";
@@ -141,7 +134,7 @@ public class ApplicationTest {
 
         String jobId1 = jobScheduler.schedule(job1);
 
-        assertNotNull(jobId1);
+        assertThat(jobId1).isNotNull();
 
         Job<TestPayload> job2 = new Job<>(
             jobGroup,
@@ -152,13 +145,13 @@ public class ApplicationTest {
 
         String jobId2 = jobScheduler.schedule(job2);
 
-        assertNotNull(jobId2);
+        assertThat(jobId2).isNotNull();
 
-        assertEquals(2, getScheduledJobCount(), "Jobs were scheduled into Quartz");
+        assertThat(getScheduledJobCount()).as("Jobs were scheduled into Quartz").isEqualTo(2);
 
         jobRemover.removeGroup(jobGroup);
 
-        assertEquals(0, getScheduledJobCount(), "Jobs were removed from Quartz after execution");
+        assertThat(getScheduledJobCount()).as("Jobs were removed from Quartz after execution").isEqualTo(0);
 
         // jobs are /never/ executed
         verify(jobExecutor, after(10000).never()).execute(
@@ -177,9 +170,9 @@ public class ApplicationTest {
     }
 
     @Test
-    public void jobIsScheduledAndThenRemovedById() {
+    void jobIsScheduledAndThenRemovedById() {
 
-        assertEquals(0, getScheduledJobCount(), "Job scheduler is empty at start");
+        assertThat(getScheduledJobCount()).as("Job scheduler is empty at start").isEqualTo(0);
 
         String jobGroup = "test-job-group";
         String jobName = "test-job-name";
@@ -193,13 +186,13 @@ public class ApplicationTest {
 
         String jobId = jobScheduler.schedule(job);
 
-        assertNotNull(jobId);
+        assertThat(jobId).isNotNull();
 
-        assertEquals(1, getScheduledJobCount(), "Job was scheduled into Quartz");
+        assertThat(getScheduledJobCount()).as("Job was scheduled into Quartz").isEqualTo(1);
 
         jobRemover.remove(jobId, jobGroup);
 
-        assertEquals(0, getScheduledJobCount(), "Job was removed from Quartz after execution");
+        assertThat(getScheduledJobCount()).as("Job was removed from Quartz after execution").isEqualTo(0);
 
         // job is /never/ executed
         verify(jobExecutor, after(10000).never()).execute(
@@ -210,7 +203,7 @@ public class ApplicationTest {
         );
     }
 
-    public int getScheduledJobCount() {
+    int getScheduledJobCount() {
 
         try {
 
@@ -223,11 +216,8 @@ public class ApplicationTest {
         }
     }
 
-    private class TestPayload {
+    private static class TestPayload {
 
-        public String getFoo() {
-            return "bar";
-        }
     }
 
 }

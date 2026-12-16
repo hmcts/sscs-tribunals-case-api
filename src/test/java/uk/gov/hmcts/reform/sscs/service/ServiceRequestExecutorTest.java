@@ -3,172 +3,129 @@ package uk.gov.hmcts.reform.sscs.service;
 import static org.apache.commons.lang3.RandomStringUtils.secure;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.client.match.MockRestRequestMatchers.content;
+import static org.springframework.test.web.client.match.MockRestRequestMatchers.header;
+import static org.springframework.test.web.client.match.MockRestRequestMatchers.jsonPath;
+import static org.springframework.test.web.client.match.MockRestRequestMatchers.method;
+import static org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo;
+import static org.springframework.test.web.client.response.MockRestResponseCreators.withBadRequest;
+import static org.springframework.test.web.client.response.MockRestResponseCreators.withServerError;
+import static org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess;
 
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.mockito.ArgumentCaptor;
+import java.time.LocalDateTime;
+import java.util.Optional;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
-import org.mockito.junit.MockitoJUnitRunner;
-import org.springframework.core.ParameterizedTypeReference;
-import org.springframework.http.HttpEntity;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.junit.jupiter.MockitoSettings;
+import org.mockito.quality.Strictness;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
+import org.springframework.test.web.client.MockRestServiceServer;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.HttpServerErrorException;
-import org.springframework.web.client.RestTemplate;
+import org.springframework.web.client.RestClient;
 import uk.gov.hmcts.reform.authorisation.generators.AuthTokenGenerator;
 import uk.gov.hmcts.reform.sscs.ccd.callback.Callback;
 import uk.gov.hmcts.reform.sscs.ccd.callback.PreSubmitCallbackResponse;
 import uk.gov.hmcts.reform.sscs.ccd.domain.CaseDetails;
+import uk.gov.hmcts.reform.sscs.ccd.domain.EventType;
 import uk.gov.hmcts.reform.sscs.ccd.domain.SscsCaseData;
+import uk.gov.hmcts.reform.sscs.ccd.domain.State;
 import uk.gov.hmcts.reform.sscs.idam.IdamService;
 import uk.gov.hmcts.reform.sscs.idam.IdamTokens;
 import uk.gov.hmcts.reform.sscs.service.exceptions.DocumentServiceResponseException;
 
-@RunWith(MockitoJUnitRunner.class)
-@SuppressWarnings("unchecked")
-public class ServiceRequestExecutorTest {
+@ExtendWith(MockitoExtension.class)
+@MockitoSettings(strictness = Strictness.LENIENT)
+class ServiceRequestExecutorTest {
 
     private static final String SERVICE_AUTHORIZATION = "ServiceAuthorization";
-    private static final String ENDPOINT = "http://endpoint";
+    private static final String ENDPOINT = "http://endpoint/api/new-bundle";
     private static final String SERVICE_TOKEN = secure().nextAlphabetic(32);
     private static final String ACCESS_TOKEN = secure().nextAlphabetic(32);
     private static final String USER_ID = "123";
+    private static final long CASE_ID = 1234L;
 
-    @Mock private AuthTokenGenerator serviceAuthTokenGenerator;
-    @Mock private RestTemplate restTemplate;
+    @Mock
+    private AuthTokenGenerator serviceAuthTokenGenerator;
 
-    @Mock private IdamService idamService;
-    @Mock private Callback<SscsCaseData> callback;
-    @Mock private CaseDetails<SscsCaseData> caseDetails;
-    @Mock private PreSubmitCallbackResponse<SscsCaseData> callbackResponse;
-    @Mock private ResponseEntity<PreSubmitCallbackResponse<SscsCaseData>> responseEntity;
+    @Mock
+    private IdamService idamService;
 
-
+    private MockRestServiceServer server;
     private ServiceRequestExecutor serviceRequestExecutor;
+    private Callback<SscsCaseData> callback;
 
-    @Before
-    public void setUp() {
-        serviceRequestExecutor = new ServiceRequestExecutor(
-                restTemplate,
-                serviceAuthTokenGenerator,
-                idamService
-        );
+    @BeforeEach
+    void setUp() {
+        final RestClient.Builder restClientBuilder = RestClient.builder();
+        server = MockRestServiceServer.bindTo(restClientBuilder).build();
+        serviceRequestExecutor = new ServiceRequestExecutor(restClientBuilder, serviceAuthTokenGenerator, idamService);
 
         when(serviceAuthTokenGenerator.generate()).thenReturn(SERVICE_TOKEN);
         when(idamService.getIdamOauth2Token()).thenReturn(ACCESS_TOKEN);
         when(idamService.getIdamTokens()).thenReturn(IdamTokens.builder().userId(USER_ID).build());
-        when(callback.getCaseDetails()).thenReturn(caseDetails);
-        when(caseDetails.getId()).thenReturn(1234L);
+
+        final SscsCaseData caseData = SscsCaseData.builder().ccdCaseId(String.valueOf(CASE_ID)).build();
+        final CaseDetails<SscsCaseData> caseDetails =
+            new CaseDetails<>(CASE_ID, "Benefit", State.READY_TO_LIST, caseData, LocalDateTime.now(), "Benefit");
+        callback = new Callback<>(caseDetails, Optional.empty(), EventType.CREATE_BUNDLE, false);
     }
 
     @Test
-    public void should_invoke_endpoint_with_given_payload_and_return_200_with_no_errors() {
+    void should_invoke_endpoint_with_given_payload_and_return_response() {
+        server.expect(requestTo(ENDPOINT))
+            .andExpect(method(HttpMethod.POST))
+            .andExpect(content().contentType(MediaType.APPLICATION_JSON))
+            .andExpect(header(HttpHeaders.ACCEPT, MediaType.APPLICATION_JSON_VALUE))
+            .andExpect(header(HttpHeaders.AUTHORIZATION, ACCESS_TOKEN))
+            .andExpect(header(SERVICE_AUTHORIZATION, SERVICE_TOKEN))
+            .andExpect(header("user-id", USER_ID))
+            .andExpect(jsonPath("$.caseDetails.id").value(CASE_ID))
+            .andRespond(withSuccess("{\"data\":{\"ccdCaseId\":\"5678\"},\"errors\":[\"an error\"],\"warnings\":[]}",
+                MediaType.APPLICATION_JSON));
 
-        when(restTemplate
-                .exchange(
-                        any(String.class),
-                        eq(HttpMethod.POST),
-                        any(HttpEntity.class),
-                        any(ParameterizedTypeReference.class)
-                )
-        ).thenReturn(responseEntity);
-        when(responseEntity.getBody()).thenReturn(callbackResponse);
+        final PreSubmitCallbackResponse<SscsCaseData> response = serviceRequestExecutor.post(callback, ENDPOINT);
 
-        PreSubmitCallbackResponse<SscsCaseData> response =
-                serviceRequestExecutor.post(
-                        callback,
-                        ENDPOINT
-
-                );
-
+        server.verify();
         assertThat(response).isNotNull();
-        assertThat(response).isEqualTo(callbackResponse);
-
-        ArgumentCaptor<HttpEntity> requestEntityCaptor = ArgumentCaptor.forClass(HttpEntity.class);
-
-        verify(restTemplate).exchange(
-                eq(ENDPOINT),
-                eq(HttpMethod.POST),
-                requestEntityCaptor.capture(),
-                any(ParameterizedTypeReference.class)
-        );
-
-        HttpEntity actualRequestEntity = requestEntityCaptor.getValue();
-
-        final String actualContentTypeHeader = actualRequestEntity.getHeaders().getFirst(HttpHeaders.CONTENT_TYPE);
-        final String actualAcceptHeader = actualRequestEntity.getHeaders().getFirst(HttpHeaders.ACCEPT);
-        final String actualUserIdHeader = actualRequestEntity.getHeaders().getFirst("user-id");
-        final String actualServiceAuthorizationHeader = actualRequestEntity.getHeaders().getFirst(SERVICE_AUTHORIZATION);
-        final String actualAuthorizationHeader = actualRequestEntity.getHeaders().getFirst(HttpHeaders.AUTHORIZATION);
-        final Callback<SscsCaseData> actualPostBody = (Callback<SscsCaseData>) actualRequestEntity.getBody();
-
-        assertThat(actualContentTypeHeader).isEqualTo(MediaType.APPLICATION_JSON_VALUE);
-        assertThat(actualAcceptHeader).isEqualTo(MediaType.APPLICATION_JSON_VALUE);
-        assertThat(actualServiceAuthorizationHeader).isEqualTo(SERVICE_TOKEN);
-        assertThat(actualAuthorizationHeader).isEqualTo(ACCESS_TOKEN);
-        assertThat(actualUserIdHeader).isEqualTo(USER_ID);
-        assertThat(actualPostBody).isEqualTo(callback);
-
+        assertThat(response.getData().getCcdCaseId()).isEqualTo("5678");
+        assertThat(response.getErrors()).containsExactly("an error");
     }
 
     @Test
-    public void should_not_allow_null_arguments() {
-
+    void should_not_allow_null_arguments() {
         assertThatThrownBy(() -> serviceRequestExecutor.post(null, ENDPOINT))
-                .hasMessage("payload must not be null")
-                .isExactlyInstanceOf(NullPointerException.class);
+            .isExactlyInstanceOf(NullPointerException.class)
+            .hasMessage("payload must not be null");
 
         assertThatThrownBy(() -> serviceRequestExecutor.post(callback, null))
-                .hasMessage("endpoint must not be null")
-                .isExactlyInstanceOf(NullPointerException.class);
+            .isExactlyInstanceOf(NullPointerException.class)
+            .hasMessage("endpoint must not be null");
     }
 
     @Test
-    public void should_handle_http_server_exception_when_calling_api() {
-
-        HttpServerErrorException underlyingException = mock(HttpServerErrorException.class);
-
-        when(restTemplate
-                .exchange(
-                        eq(ENDPOINT),
-                        eq(HttpMethod.POST),
-                        any(HttpEntity.class),
-                        any(ParameterizedTypeReference.class)
-                )).thenThrow(underlyingException);
+    void should_handle_http_server_exception_when_calling_api() {
+        server.expect(requestTo(ENDPOINT)).andRespond(withServerError());
 
         assertThatThrownBy(() -> serviceRequestExecutor.post(callback, ENDPOINT))
-                .isExactlyInstanceOf(DocumentServiceResponseException.class)
-                .hasMessageContaining("Couldn't call service using API")
-                .hasCause(underlyingException);
-
+            .isExactlyInstanceOf(DocumentServiceResponseException.class)
+            .hasMessageContaining("Couldn't call service using API")
+            .hasCauseInstanceOf(HttpServerErrorException.class);
     }
 
     @Test
-    public void should_handle_http_client_exception_when_calling_api() {
-        HttpClientErrorException underlyingException = mock(HttpClientErrorException.class);
-
-        when(restTemplate
-                .exchange(
-                        eq(ENDPOINT),
-                        eq(HttpMethod.POST),
-                        any(HttpEntity.class),
-                        any(ParameterizedTypeReference.class)
-                )).thenThrow(underlyingException);
+    void should_handle_http_client_exception_when_calling_api() {
+        server.expect(requestTo(ENDPOINT)).andRespond(withBadRequest());
 
         assertThatThrownBy(() -> serviceRequestExecutor.post(callback, ENDPOINT))
-                .isExactlyInstanceOf(DocumentServiceResponseException.class)
-                .hasMessageContaining("Couldn't call service using API")
-                .hasCause(underlyingException);
+            .isExactlyInstanceOf(DocumentServiceResponseException.class)
+            .hasMessageContaining("Couldn't call service using API")
+            .hasCauseInstanceOf(HttpClientErrorException.class);
     }
-
-
 }

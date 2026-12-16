@@ -13,14 +13,12 @@ import org.apache.pdfbox.pdmodel.PDDocument;
 import org.apache.pdfbox.pdmodel.PDPage;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
@@ -32,17 +30,16 @@ import uk.gov.hmcts.reform.document.domain.UploadResponse;
 import uk.gov.hmcts.reform.sscs.service.AirLookupService;
 import uk.gov.hmcts.reform.sscs.service.AuthorisationService;
 
-@ExtendWith(SpringExtension.class)
 @SpringBootTest
 @TestPropertySource(locations = "classpath:config/application_it.properties")
 @AutoConfigureMockMvc
-public class EvidenceDocumentUploadEndpointIt {
+class EvidenceDocumentUploadEndpointIt {
 
     @MockitoBean
     protected AirLookupService airLookupService;
-    public static final String AUTH_TOKEN = "authToken";
+    private static final String AUTH_TOKEN = "authToken";
 
-    public static final String DUMMY_OAUTH_2_TOKEN = "oauth2Token";
+    private static final String DUMMY_OAUTH_2_TOKEN = "oauth2Token";
 
     @Autowired
     private WebApplicationContext webApplicationContext;
@@ -63,12 +60,12 @@ public class EvidenceDocumentUploadEndpointIt {
     private Embedded value;
 
     @BeforeEach
-    public void setUp() throws Exception {
+    void setUp() throws Exception {
         given(authTokenGenerator.generate()).willReturn(AUTH_TOKEN);
     }
 
     @Test
-    public void shouldStoreTheEvidenceDocumentAndReturnMetadata() throws Exception {
+    void shouldStoreTheEvidenceDocumentAndReturnMetadata() throws Exception {
         given(documentUploadClientApi.upload(eq(DUMMY_OAUTH_2_TOKEN), eq(AUTH_TOKEN), eq("sscs"),
             eq(Arrays.asList("caseworker", "citizen")), eq(Classification.RESTRICTED), any()))
             .willReturn(uploadResponse);

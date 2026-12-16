@@ -14,25 +14,22 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpStatus;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.TestPropertySource;
-import org.springframework.test.context.junit.jupiter.SpringExtension;
 import uk.gov.hmcts.reform.sscs.ccd.callback.PreSubmitCallbackResponse;
 import uk.gov.hmcts.reform.sscs.ccd.domain.SscsCaseData;
 import uk.gov.hmcts.reform.sscs.ccd.domain.YesNo;
 import uk.gov.hmcts.reform.sscs.reference.data.model.HearingChannel;
 
-@ExtendWith(SpringExtension.class)
 @SpringBootTest
 @AutoConfigureMockMvc(addFilters = false)
 @ActiveProfiles("integration")
 @TestPropertySource(locations = "classpath:config/application_it.properties")
-public class AddHearingOutcomeIt extends AbstractEventIt {
+class AddHearingOutcomeIt extends AbstractEventIt {
     private static final String PATH_HEARING = "/hearings";
     private static final String PATH_CASE_ID = "12345656789";
     private static final String QUERY_PARAM = "?status=COMPLETED";
@@ -46,19 +43,19 @@ public class AddHearingOutcomeIt extends AbstractEventIt {
 
     private static final String JWT_TEST_TOKEN = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9"
             + ".eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IlRlc3QgVE9LRU4iLCJpYXQiOjE1MTYyMzkwMjJ9"
-            + ".jnE_Fpsnpfvr7KjlQhduoIb5WlklXGwxuMlLoGIhDo4";
+            + ".jnE_Fpsnpfvr7KjlQhduoIb5WlkaXGwxuMlLoGIhDo4";
 
     private static WireMockServer hmcServer;
     private static WireMockServer idamServer;
     private static WireMockServer s2sServer;
 
     @BeforeEach
-    public void setup() throws IOException {
+    void setup() throws IOException {
         setup("callback/addHearingOutcomeCallback.json");
     }
 
     @BeforeAll
-    public static void setupWireMocks() {
+    static void setupWireMocks() {
         hmcServer = new WireMockServer(options().port(10010));
         hmcServer.start();
         idamServer = new WireMockServer(options().port(10002));
@@ -93,7 +90,7 @@ public class AddHearingOutcomeIt extends AbstractEventIt {
     }
 
     @Test
-    public void addHearingOutcomeShouldLoadDropdownValues() throws Exception {
+    void addHearingOutcomeShouldLoadDropdownValues() throws Exception {
         hmcServer.stubFor(WireMock.get(
                         urlEqualTo(PATH_HEARING + "/" + PATH_CASE_ID + QUERY_PARAM))
                 .willReturn(aResponse()
@@ -104,12 +101,12 @@ public class AddHearingOutcomeIt extends AbstractEventIt {
         assertThat(response.getStatus()).isEqualTo(HttpStatus.OK.value());
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
         assertThat(result.getData().getHearingOutcomeValue().getCompletedHearings().getListItems()).isNotEmpty();
-        assertThat(result.getData().getHearingOutcomeValue().getCompletedHearings().getListItems().get(0).getCode())
+        assertThat(result.getData().getHearingOutcomeValue().getCompletedHearings().getListItems().getFirst().getCode())
                 .isEqualTo("2030011049");
     }
 
     @Test
-    public void noHearingsOnCaseShouldReturnError() throws Exception {
+    void noHearingsOnCaseShouldReturnError() throws Exception {
         hmcServer.stubFor(WireMock.get(
                         urlEqualTo(PATH_HEARING + "/" + PATH_CASE_ID + QUERY_PARAM))
                 .willReturn(aResponse()
@@ -124,7 +121,7 @@ public class AddHearingOutcomeIt extends AbstractEventIt {
 
 
     @Test
-    public void hmcErrorShouldBeCaughtByHandler() throws Exception {
+    void hmcErrorShouldBeCaughtByHandler() throws Exception {
         hmcServer.stubFor(WireMock.get(
                         urlEqualTo(PATH_HEARING + "/" + PATH_CASE_ID + QUERY_PARAM))
                 .willReturn(aResponse()
@@ -154,17 +151,17 @@ public class AddHearingOutcomeIt extends AbstractEventIt {
         assertThat(result.getData().getHearingOutcomeValue().getCompletedHearings()).isNull();
         assertThat(result.getData().getHearingOutcomes().size())
                 .isEqualTo(1);
-        assertThat(result.getData().getHearingOutcomes().get(0).getValue().getHearingOutcomeId())
+        assertThat(result.getData().getHearingOutcomes().getFirst().getValue().getHearingOutcomeId())
                 .isEqualTo("2030026198");
-        assertThat(result.getData().getHearingOutcomes().get(0).getValue().getCompletedHearingId())
+        assertThat(result.getData().getHearingOutcomes().getFirst().getValue().getCompletedHearingId())
                 .isEqualTo("2030011049");
-        assertThat(result.getData().getHearingOutcomes().get(0).getValue().getDidPoAttendHearing())
+        assertThat(result.getData().getHearingOutcomes().getFirst().getValue().getDidPoAttendHearing())
                 .isEqualTo(YesNo.YES);
-        assertThat(result.getData().getHearingOutcomes().get(0).getValue().getHearingStartDateTime())
+        assertThat(result.getData().getHearingOutcomes().getFirst().getValue().getHearingStartDateTime())
                 .isEqualTo(LocalDateTime.of(2024,2,21,11,00));
-        assertThat(result.getData().getHearingOutcomes().get(0).getValue().getHearingChannelId())
+        assertThat(result.getData().getHearingOutcomes().getFirst().getValue().getHearingChannelId())
                 .isEqualTo(HearingChannel.FACE_TO_FACE);
-        assertThat(result.getData().getHearingOutcomes().get(0).getValue().getEpimsId())
+        assertThat(result.getData().getHearingOutcomes().getFirst().getValue().getEpimsId())
                 .isEqualTo("372653");
     }
 

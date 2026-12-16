@@ -1,27 +1,27 @@
 package uk.gov.hmcts.reform.sscs.healthcheck;
 
-import static org.junit.Assert.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.any;
-import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.eq;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import com.google.common.collect.ImmutableMap;
 import java.util.Map;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
-import org.mockito.junit.MockitoJUnitRunner;
-import org.springframework.boot.actuate.health.Health;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.boot.health.contributor.Health;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
 
-@RunWith(MockitoJUnitRunner.class)
+@ExtendWith(MockitoExtension.class)
 @SuppressWarnings("unchecked")
 public class DocmosisHealthIndicatorTest {
 
@@ -32,7 +32,7 @@ public class DocmosisHealthIndicatorTest {
 
     private DocmosisHealthIndicator docmosisHealthIndicator;
 
-    @Before
+    @BeforeEach
     public void setUp() {
 
         docmosisHealthIndicator =
@@ -41,14 +41,13 @@ public class DocmosisHealthIndicatorTest {
                 restTemplate
             );
 
-        doReturn(responseEntity)
+        lenient().doReturn(responseEntity)
             .when(restTemplate)
             .exchange(
                 eq(DOCMOSIS_STATUS_URI),
                 eq(HttpMethod.GET),
                 eq(null),
-                any(ParameterizedTypeReference.class)
-            );
+                any(ParameterizedTypeReference.class));
     }
 
     @Test
@@ -62,7 +61,7 @@ public class DocmosisHealthIndicatorTest {
 
         when(responseEntity.getBody()).thenReturn(exampleReadyResponse);
 
-        assertEquals(Health.up().build(), docmosisHealthIndicator.health());
+        assertThat(docmosisHealthIndicator.health()).isEqualTo(Health.up().build());
     }
 
     @Test
@@ -76,7 +75,7 @@ public class DocmosisHealthIndicatorTest {
 
         when(responseEntity.getBody()).thenReturn(exampleNotReadyResponse);
 
-        assertEquals(Health.down().build(), docmosisHealthIndicator.health());
+        assertThat(docmosisHealthIndicator.health()).isEqualTo(Health.down().build());
     }
 
     @Test
@@ -90,7 +89,7 @@ public class DocmosisHealthIndicatorTest {
 
         when(responseEntity.getBody()).thenReturn(exampleUnexpectedResponse);
 
-        assertEquals(Health.down().build(), docmosisHealthIndicator.health());
+        assertThat(docmosisHealthIndicator.health()).isEqualTo(Health.down().build());
     }
 
     @Test
@@ -98,7 +97,7 @@ public class DocmosisHealthIndicatorTest {
 
         when(responseEntity.getBody()).thenReturn(null);
 
-        assertEquals(Health.down().build(), docmosisHealthIndicator.health());
+        assertThat(docmosisHealthIndicator.health()).isEqualTo(Health.down().build());
     }
 
     @Test
@@ -114,6 +113,6 @@ public class DocmosisHealthIndicatorTest {
                 any(ParameterizedTypeReference.class)
             )).thenThrow(underlyingException);
 
-        assertEquals(Health.down(underlyingException).build(), docmosisHealthIndicator.health());
+        assertThat(docmosisHealthIndicator.health()).isEqualTo(Health.down(underlyingException).build());
     }
 }

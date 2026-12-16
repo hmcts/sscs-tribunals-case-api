@@ -178,11 +178,9 @@ public class LetterUtilsTest {
     public void useJointPartyAddressForLetter() {
         Address jointPartyAddress = Address.builder().county("county").line1("line1").line2("line2").postcode("EN1 1AF").build();
         NotificationWrapper wrapper = NotificationServiceTest.buildBaseWrapperJointParty(
-            SYA_APPEAL_CREATED,
             APPELLANT_WITH_ADDRESS_AND_APPOINTEE,
             Name.builder().title("Mr").firstName("Joint").lastName("Party").build(),
-            jointPartyAddress,
-            null
+            jointPartyAddress
         );
         assertEquals(jointPartyAddress, getAddressToUseForLetter(wrapper, getSubscriptionWithType(JOINT_PARTY,
             wrapper.getNewSscsCaseData().getJointParty(), wrapper.getNewSscsCaseData().getJointParty())));
@@ -193,14 +191,12 @@ public class LetterUtilsTest {
     @Test
     public void useAppellantAddressForJointPartyIfSameAsAppellantLetter() {
         NotificationWrapper wrapper = NotificationServiceTest.buildBaseWrapperJointParty(
-            SYA_APPEAL_CREATED,
             APPELLANT_WITH_ADDRESS_AND_APPOINTEE,
             Name.builder()
                 .title("Mrs")
                 .firstName("Betty")
                 .lastName("Bloom")
                 .build(),
-            null,
             null
         );
         Address appellantAddress = wrapper.getNewSscsCaseData().getAppeal().getAppellant().getAddress();

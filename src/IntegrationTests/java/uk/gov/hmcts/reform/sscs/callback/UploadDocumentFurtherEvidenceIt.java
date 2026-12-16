@@ -1,12 +1,8 @@
 package uk.gov.hmcts.reform.sscs.callback;
 
-import static org.hamcrest.CoreMatchers.is;
-import static org.hamcrest.MatcherAssert.assertThat;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
-import static org.mockito.MockitoAnnotations.openMocks;
 import static uk.gov.hmcts.reform.sscs.ccd.callback.CallbackType.ABOUT_TO_SUBMIT;
 import static uk.gov.hmcts.reform.sscs.ccd.callback.CallbackType.MID_EVENT;
 import static uk.gov.hmcts.reform.sscs.ccd.domain.EventType.UPLOAD_DOCUMENT_FURTHER_EVIDENCE;
@@ -18,13 +14,12 @@ import java.io.IOException;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
-import junitparams.JUnitParamsRunner;
-import junitparams.Parameters;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import uk.gov.hmcts.reform.sscs.ccd.callback.PreSubmitCallbackResponse;
 import uk.gov.hmcts.reform.sscs.ccd.domain.Appeal;
@@ -52,17 +47,15 @@ import uk.gov.hmcts.reform.sscs.service.FooterService;
 
 @SpringBootTest
 @AutoConfigureMockMvc
-@RunWith(JUnitParamsRunner.class)
-public class UploadDocumentFurtherEvidenceIt extends AbstractEventIt {
+class UploadDocumentFurtherEvidenceIt extends AbstractEventIt {
 
     @MockitoBean
     private FooterService footerService;
 
     private SscsCaseData sscsCaseData;
 
-    @Before
-    public void setup() throws IOException {
-        openMocks(this);
+    @BeforeEach
+    void setup() throws IOException {
         super.setup();
 
         Hearing hearing1 = Hearing.builder().value(
@@ -108,7 +101,7 @@ public class UploadDocumentFurtherEvidenceIt extends AbstractEventIt {
     }
 
     @Test
-    public void midEventGivenOneHearingRecordingRequestDocumentIsUploaded_thenShowHearingsPageAndSetPartiesListForAppellantAndRep() throws Exception {
+    void midEventGivenOneHearingRecordingRequestDocumentIsUploaded_thenShowHearingsPageAndSetPartiesListForAppellantAndRep() throws Exception {
         sscsCaseData.getAppeal().setRep(Representative.builder().hasRepresentative("yes").build());
         SscsFurtherEvidenceDoc furtherEvidenceDoc = SscsFurtherEvidenceDoc.builder().value(
                 SscsFurtherEvidenceDocDetails.builder().documentType(REQUEST_FOR_HEARING_RECORDING.getId()).documentLink(DocumentLink.builder().documentUrl("url.com").documentFilename("file.pdf").build()).build()).build();
@@ -117,15 +110,15 @@ public class UploadDocumentFurtherEvidenceIt extends AbstractEventIt {
 
         PreSubmitCallbackResponse<SscsCaseData> response = assertResponseOkAndGetResult(MID_EVENT);
 
-        assertThat(response.getData().getSscsHearingRecordingCaseData().getShowRequestingPartyPage(), is(YesNo.YES));
-        assertEquals(2, response.getData().getSscsHearingRecordingCaseData().getRequestingParty().getListItems().size());
-        assertEquals("appellant", response.getData().getSscsHearingRecordingCaseData().getRequestingParty().getListItems().get(0).getCode());
-        assertEquals("representative", response.getData().getSscsHearingRecordingCaseData().getRequestingParty().getListItems().get(1).getCode());
-        assertEquals(0, response.getErrors().size());
+        assertThat(response.getData().getSscsHearingRecordingCaseData().getShowRequestingPartyPage()).isEqualTo(YesNo.YES);
+        assertThat(response.getData().getSscsHearingRecordingCaseData().getRequestingParty().getListItems()).hasSize(2);
+        assertThat(response.getData().getSscsHearingRecordingCaseData().getRequestingParty().getListItems().getFirst().getCode()).isEqualTo("appellant");
+        assertThat(response.getData().getSscsHearingRecordingCaseData().getRequestingParty().getListItems().get(1).getCode()).isEqualTo("representative");
+        assertThat(response.getErrors()).isEmpty();
     }
 
     @Test
-    public void midEventGivenOneHearingRecordingRequestDocumentIsUploadedAndRepIsSelectedToRequestHearing_thenBuildHearingRequestUi() throws Exception {
+    void midEventGivenOneHearingRecordingRequestDocumentIsUploadedAndRepIsSelectedToRequestHearing_thenBuildHearingRequestUi() throws Exception {
         sscsCaseData.getAppeal().setRep(Representative.builder().hasRepresentative("yes").build());
         SscsFurtherEvidenceDoc furtherEvidenceDoc = SscsFurtherEvidenceDoc.builder().value(
                 SscsFurtherEvidenceDocDetails.builder().documentType(REQUEST_FOR_HEARING_RECORDING.getId()).documentLink(DocumentLink.builder().documentUrl("url.com").documentFilename("file.pdf").build()).build()).build();
@@ -136,16 +129,16 @@ public class UploadDocumentFurtherEvidenceIt extends AbstractEventIt {
 
         PreSubmitCallbackResponse<SscsCaseData> response = assertResponseOkAndGetResult(MID_EVENT);
 
-        assertThat(response.getData().getSscsHearingRecordingCaseData().getShowRequestingPartyPage(), is(YesNo.YES));
-        assertEquals(5, response.getData().getSscsHearingRecordingCaseData().getRequestableHearingDetails().getListItems().size());
-        assertEquals("5", response.getData().getSscsHearingRecordingCaseData().getRequestableHearingDetails().getListItems().get(0).getCode());
-        assertEquals("No hearing recordings have been released to Representative on this case", response.getData().getSscsHearingRecordingCaseData().getReleasedHearingsTextList());
-        assertEquals("There are no outstanding Representative hearing recording requests on this case", response.getData().getSscsHearingRecordingCaseData().getRequestedHearingsTextList());
-        assertEquals(0, response.getErrors().size());
+        assertThat(response.getData().getSscsHearingRecordingCaseData().getShowRequestingPartyPage()).isEqualTo(YesNo.YES);
+        assertThat(response.getData().getSscsHearingRecordingCaseData().getRequestableHearingDetails().getListItems()).hasSize(5);
+        assertThat(response.getData().getSscsHearingRecordingCaseData().getRequestableHearingDetails().getListItems().getFirst().getCode()).isEqualTo("5");
+        assertThat(response.getData().getSscsHearingRecordingCaseData().getReleasedHearingsTextList()).isEqualTo("No hearing recordings have been released to Representative on this case");
+        assertThat(response.getData().getSscsHearingRecordingCaseData().getRequestedHearingsTextList()).isEqualTo("There are no outstanding Representative hearing recording requests on this case");
+        assertThat(response.getErrors()).isEmpty();
     }
 
     @Test
-    public void midEventGivenOneHearingRecordingRequestDocumentIsUploadedAndRepIsSelectedToRequestHearingAndOutstandingHearingRecordingExists_thenBuildHearingRequestUi() throws Exception {
+    void midEventGivenOneHearingRecordingRequestDocumentIsUploadedAndRepIsSelectedToRequestHearingAndOutstandingHearingRecordingExists_thenBuildHearingRequestUi() throws Exception {
         sscsCaseData.getAppeal().setRep(Representative.builder().hasRepresentative("yes").build());
         SscsFurtherEvidenceDoc furtherEvidenceDoc = SscsFurtherEvidenceDoc.builder().value(
                 SscsFurtherEvidenceDocDetails.builder().documentType(REQUEST_FOR_HEARING_RECORDING.getId()).documentLink(DocumentLink.builder().documentUrl("url.com").documentFilename("file.pdf").build()).build()).build();
@@ -160,16 +153,16 @@ public class UploadDocumentFurtherEvidenceIt extends AbstractEventIt {
 
         PreSubmitCallbackResponse<SscsCaseData> response = assertResponseOkAndGetResult(MID_EVENT);
 
-        assertThat(response.getData().getSscsHearingRecordingCaseData().getShowRequestingPartyPage(), is(YesNo.YES));
-        assertEquals(4, response.getData().getSscsHearingRecordingCaseData().getRequestableHearingDetails().getListItems().size());
-        assertEquals("5", response.getData().getSscsHearingRecordingCaseData().getRequestableHearingDetails().getListItems().get(0).getCode());
-        assertEquals("No hearing recordings have been released to Representative on this case", response.getData().getSscsHearingRecordingCaseData().getReleasedHearingsTextList());
-        assertEquals("The Court 12-12-2021", response.getData().getSscsHearingRecordingCaseData().getRequestedHearingsTextList());
-        assertEquals(0, response.getErrors().size());
+        assertThat(response.getData().getSscsHearingRecordingCaseData().getShowRequestingPartyPage()).isEqualTo(YesNo.YES);
+        assertThat(response.getData().getSscsHearingRecordingCaseData().getRequestableHearingDetails().getListItems()).hasSize(4);
+        assertThat(response.getData().getSscsHearingRecordingCaseData().getRequestableHearingDetails().getListItems().getFirst().getCode()).isEqualTo("5");
+        assertThat(response.getData().getSscsHearingRecordingCaseData().getReleasedHearingsTextList()).isEqualTo("No hearing recordings have been released to Representative on this case");
+        assertThat(response.getData().getSscsHearingRecordingCaseData().getRequestedHearingsTextList()).isEqualTo("The Court 12-12-2021");
+        assertThat(response.getErrors()).isEmpty();
     }
 
     @Test
-    public void midEventGivenOneHearingRecordingRequestDocumentIsUploadedAndRepIsSelectedToRequestHearingAndOutstandingHearingRecordingExistsAndReleasedHearingRecordingExists_thenBuildHearingRequestUi() throws Exception {
+    void midEventGivenOneHearingRecordingRequestDocumentIsUploadedAndRepIsSelectedToRequestHearingAndOutstandingHearingRecordingExistsAndReleasedHearingRecordingExists_thenBuildHearingRequestUi() throws Exception {
         sscsCaseData.getAppeal().setRep(Representative.builder().hasRepresentative("yes").build());
         SscsFurtherEvidenceDoc furtherEvidenceDoc = SscsFurtherEvidenceDoc.builder().value(
                 SscsFurtherEvidenceDocDetails.builder().documentType(REQUEST_FOR_HEARING_RECORDING.getId()).documentLink(DocumentLink.builder().documentUrl("url.com").documentFilename("file.pdf").build()).build()).build();
@@ -188,16 +181,16 @@ public class UploadDocumentFurtherEvidenceIt extends AbstractEventIt {
 
         PreSubmitCallbackResponse<SscsCaseData> response = assertResponseOkAndGetResult(MID_EVENT);
 
-        assertThat(response.getData().getSscsHearingRecordingCaseData().getShowRequestingPartyPage(), is(YesNo.YES));
-        assertEquals(3, response.getData().getSscsHearingRecordingCaseData().getRequestableHearingDetails().getListItems().size());
-        assertEquals("5", response.getData().getSscsHearingRecordingCaseData().getRequestableHearingDetails().getListItems().get(0).getCode());
-        assertEquals("The Basement 21-12-2021", response.getData().getSscsHearingRecordingCaseData().getReleasedHearingsTextList());
-        assertEquals("The Court 12-12-2021", response.getData().getSscsHearingRecordingCaseData().getRequestedHearingsTextList());
-        assertEquals(0, response.getErrors().size());
+        assertThat(response.getData().getSscsHearingRecordingCaseData().getShowRequestingPartyPage()).isEqualTo(YesNo.YES);
+        assertThat(response.getData().getSscsHearingRecordingCaseData().getRequestableHearingDetails().getListItems()).hasSize(3);
+        assertThat(response.getData().getSscsHearingRecordingCaseData().getRequestableHearingDetails().getListItems().getFirst().getCode()).isEqualTo("5");
+        assertThat(response.getData().getSscsHearingRecordingCaseData().getReleasedHearingsTextList()).isEqualTo("The Basement 21-12-2021");
+        assertThat(response.getData().getSscsHearingRecordingCaseData().getRequestedHearingsTextList()).isEqualTo("The Court 12-12-2021");
+        assertThat(response.getErrors()).isEmpty();
     }
 
     @Test
-    public void midEventGivenOneHearingRecordingRequestDocumentIsUploadedAndRepIsSelectedToRequestHearingAndMultipleOutstandingHearingRecordingExistsAndMultipleReleasedHearingRecordingExists_thenBuildHearingRequestUi() throws Exception {
+    void midEventGivenOneHearingRecordingRequestDocumentIsUploadedAndRepIsSelectedToRequestHearingAndMultipleOutstandingHearingRecordingExistsAndMultipleReleasedHearingRecordingExists_thenBuildHearingRequestUi() throws Exception {
         sscsCaseData.getAppeal().setRep(Representative.builder().hasRepresentative("yes").build());
         SscsFurtherEvidenceDoc furtherEvidenceDoc = SscsFurtherEvidenceDoc.builder().value(
                 SscsFurtherEvidenceDocDetails.builder().documentType(REQUEST_FOR_HEARING_RECORDING.getId()).documentLink(DocumentLink.builder().documentUrl("url.com").documentFilename("file.pdf").build()).build()).build();
@@ -224,17 +217,17 @@ public class UploadDocumentFurtherEvidenceIt extends AbstractEventIt {
 
         PreSubmitCallbackResponse<SscsCaseData> response = assertResponseOkAndGetResult(MID_EVENT);
 
-        assertThat(response.getData().getSscsHearingRecordingCaseData().getShowRequestingPartyPage(), is(YesNo.YES));
-        assertEquals(1, response.getData().getSscsHearingRecordingCaseData().getRequestableHearingDetails().getListItems().size());
-        assertEquals("5", response.getData().getSscsHearingRecordingCaseData().getRequestableHearingDetails().getListItems().get(0).getCode());
-        assertEquals("The Basement 21-12-2021, The Old Bailey 22-12-2021", response.getData().getSscsHearingRecordingCaseData().getReleasedHearingsTextList());
-        assertEquals("The Court 12-12-2021, The Post Office 13-12-2021", response.getData().getSscsHearingRecordingCaseData().getRequestedHearingsTextList());
-        assertEquals(0, response.getErrors().size());
+        assertThat(response.getData().getSscsHearingRecordingCaseData().getShowRequestingPartyPage()).isEqualTo(YesNo.YES);
+        assertThat(response.getData().getSscsHearingRecordingCaseData().getRequestableHearingDetails().getListItems()).hasSize(1);
+        assertThat(response.getData().getSscsHearingRecordingCaseData().getRequestableHearingDetails().getListItems().getFirst().getCode()).isEqualTo("5");
+        assertThat(response.getData().getSscsHearingRecordingCaseData().getReleasedHearingsTextList()).isEqualTo("The Basement 21-12-2021, The Old Bailey 22-12-2021");
+        assertThat(response.getData().getSscsHearingRecordingCaseData().getRequestedHearingsTextList()).isEqualTo("The Court 12-12-2021, The Post Office 13-12-2021");
+        assertThat(response.getErrors()).isEmpty();
     }
 
-    @Test
-    @Parameters({"audio.mp3","video.mp4"})
-    public void aboutToSubmitHandleHappyPathWhenAudioVideoFileUploaded(String fileName) throws Exception {
+    @ParameterizedTest
+    @ValueSource(strings = {"audio.mp3", "video.mp4"})
+    void aboutToSubmitHandleHappyPathWhenAudioVideoFileUploaded(String fileName) throws Exception {
         DocumentLink documentLink = DocumentLink.builder().documentFilename(fileName).documentBinaryUrl("http://doc/222").documentUrl("http://doc/skw").build();
         SscsFurtherEvidenceDoc representativeEvidenceDoc = SscsFurtherEvidenceDoc.builder().value(SscsFurtherEvidenceDocDetails.builder().documentFileName(fileName).documentLink(documentLink).documentType(APPELLANT_EVIDENCE.getId()).build()).build();
         sscsCaseData.setDraftSscsFurtherEvidenceDocument(List.of(representativeEvidenceDoc));
@@ -245,14 +238,14 @@ public class UploadDocumentFurtherEvidenceIt extends AbstractEventIt {
         PreSubmitCallbackResponse<SscsCaseData> response = assertResponseOkAndGetResult(ABOUT_TO_SUBMIT);
 
 
-        assertEquals(1, response.getData().getAudioVideoEvidence().size());
-        assertEquals(fileName, response.getData().getAudioVideoEvidence().get(0).getValue().getFileName());
-        assertEquals(UploadParty.CTSC, response.getData().getAudioVideoEvidence().get(0).getValue().getPartyUploaded());
-        assertEquals(InterlocReviewState.REVIEW_BY_TCW, response.getData().getInterlocReviewState());
-        assertEquals(REVIEW_AUDIO_VIDEO_EVIDENCE, response.getData().getInterlocReferralReason());
-        assertNull(response.getData().getDwpState());
-        assertNull(response.getData().getDraftSscsFurtherEvidenceDocument());
-        assertEquals(YesNo.YES, response.getData().getHasUnprocessedAudioVideoEvidence());
+        assertThat(response.getData().getAudioVideoEvidence()).hasSize(1);
+        assertThat(response.getData().getAudioVideoEvidence().getFirst().getValue().getFileName()).isEqualTo(fileName);
+        assertThat(response.getData().getAudioVideoEvidence().getFirst().getValue().getPartyUploaded()).isEqualTo(UploadParty.CTSC);
+        assertThat(response.getData().getInterlocReviewState()).isEqualTo(InterlocReviewState.REVIEW_BY_TCW);
+        assertThat(response.getData().getInterlocReferralReason()).isEqualTo(REVIEW_AUDIO_VIDEO_EVIDENCE);
+        assertThat(response.getData().getDwpState()).isNull();
+        assertThat(response.getData().getDraftSscsFurtherEvidenceDocument()).isNull();
+        assertThat(response.getData().getHasUnprocessedAudioVideoEvidence()).isEqualTo(YesNo.YES);
     }
 
 

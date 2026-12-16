@@ -2,7 +2,6 @@ package uk.gov.hmcts.reform.sscs.bulkscan.controllers;
 
 import static com.google.common.io.Resources.getResource;
 import static java.nio.charset.StandardCharsets.UTF_8;
-import static junit.framework.TestCase.assertEquals;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -19,43 +18,38 @@ import static uk.gov.hmcts.reform.sscs.bulkscan.helper.TestConstants.USER_ID_HEA
 import com.google.common.io.Resources;
 import java.io.IOException;
 import java.net.URL;
-import junitparams.JUnitParamsRunner;
-import junitparams.Parameters;
-import org.junit.Before;
-import org.junit.ClassRule;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.test.context.junit4.rules.SpringClassRule;
-import org.springframework.test.context.junit4.rules.SpringMethodRule;
+import org.springframework.test.web.servlet.client.RestTestClient;
 import uk.gov.hmcts.reform.ccd.client.model.AboutToStartOrSubmitCallbackResponse;
 import uk.gov.hmcts.reform.sscs.bulkscan.BaseTest;
 
-@RunWith(JUnitParamsRunner.class)
-public class SscsBulkScanValidateRecordCallback extends BaseTest {
+class SscsBulkScanValidateRecordCallback extends BaseTest {
 
-    @ClassRule
-    public static final SpringClassRule SPRING_CLASS_RULE = new SpringClassRule();
-
-    @Rule
-    public final SpringMethodRule springMethodRule = new SpringMethodRule();
+    @Autowired
+    SscsBulkScanValidateRecordCallback(final RestTestClient restTestClient) {
+        super(restTestClient);
+    }
 
     private static String loadJson(String fileName) throws IOException {
         URL url = getResource(fileName);
         return Resources.toString(url, UTF_8);
     }
 
-    @Before
-    public void setup() {
+    @BeforeEach
+    void setup() {
         baseUrl = "http://localhost:" + randomServerPort + "/validate-record/";
     }
 
     @Test
-    public void should_handle_callback_and_return_caseid_and_state_case_created_in_validate_record_data()
+    void should_handle_callback_and_return_caseid_and_state_case_created_in_validate_record_data()
         throws Exception {
         // Given
         when(serviceAuthorisationApi.getServiceName(SERVICE_AUTH_TOKEN)).thenReturn("test_service");
@@ -67,7 +61,7 @@ public class SscsBulkScanValidateRecordCallback extends BaseTest {
 
         // When
         ResponseEntity<AboutToStartOrSubmitCallbackResponse> result =
-            this.restTemplate.postForEntity(baseUrl, request, AboutToStartOrSubmitCallbackResponse.class);
+            postForEntity(baseUrl, request, AboutToStartOrSubmitCallbackResponse.class);
 
         // Then
         assertThat(result.getStatusCode()).isEqualTo(HttpStatus.OK);
@@ -77,14 +71,14 @@ public class SscsBulkScanValidateRecordCallback extends BaseTest {
         assertThat(callbackResponse.getErrors()).isEmpty();
         assertThat(callbackResponse.getWarnings()).isEmpty();
 
-        assertEquals("readyToList", callbackResponse.getData().get("createdInGapsFrom"));
-        assertEquals("Cardiff", callbackResponse.getData().get("processingVenue"));
+        assertThat(callbackResponse.getData().get("createdInGapsFrom")).isEqualTo("readyToList");
+        assertThat(callbackResponse.getData().get("processingVenue")).isEqualTo("Cardiff");
 
         verify(serviceAuthorisationApi).getServiceName(SERVICE_AUTH_TOKEN);
     }
 
     @Test
-    public void should_handle_callback_and_return_caseid_and_state_case_created_in_validate_interloc_record_data()
+    void should_handle_callback_and_return_caseid_and_state_case_created_in_validate_interloc_record_data()
         throws Exception {
         // Given
         when(serviceAuthorisationApi.getServiceName(SERVICE_AUTH_TOKEN)).thenReturn("test_service");
@@ -96,7 +90,7 @@ public class SscsBulkScanValidateRecordCallback extends BaseTest {
 
         // When
         ResponseEntity<AboutToStartOrSubmitCallbackResponse> result =
-            this.restTemplate.postForEntity(baseUrl, request, AboutToStartOrSubmitCallbackResponse.class);
+            postForEntity(baseUrl, request, AboutToStartOrSubmitCallbackResponse.class);
 
         // Then
         assertThat(result.getStatusCode()).isEqualTo(HttpStatus.OK);
@@ -110,7 +104,7 @@ public class SscsBulkScanValidateRecordCallback extends BaseTest {
     }
 
     @Test
-    public void should_handle_callback_and_return_caseid_and_state_case_created_for_sscs2_record_data()
+    void should_handle_callback_and_return_caseid_and_state_case_created_for_sscs2_record_data()
         throws Exception {
         // Given
         when(serviceAuthorisationApi.getServiceName(SERVICE_AUTH_TOKEN)).thenReturn("test_service");
@@ -122,7 +116,7 @@ public class SscsBulkScanValidateRecordCallback extends BaseTest {
 
         // When
         ResponseEntity<AboutToStartOrSubmitCallbackResponse> result =
-            this.restTemplate.postForEntity(baseUrl, request, AboutToStartOrSubmitCallbackResponse.class);
+            postForEntity(baseUrl, request, AboutToStartOrSubmitCallbackResponse.class);
 
         // Then
         assertThat(result.getStatusCode()).isEqualTo(HttpStatus.OK);
@@ -132,13 +126,13 @@ public class SscsBulkScanValidateRecordCallback extends BaseTest {
         assertThat(callbackResponse.getErrors()).isEmpty();
         assertThat(callbackResponse.getWarnings()).isEmpty();
 
-        assertEquals("Test1234", callbackResponse.getData().get("childMaintenanceNumber"));
+        assertThat(callbackResponse.getData().get("childMaintenanceNumber")).isEqualTo("Test1234");
 
         verify(serviceAuthorisationApi).getServiceName(SERVICE_AUTH_TOKEN);
     }
 
     @Test
-    public void should_return_warning_when_child_maintenance_number_is_not_entered_and_other_party_partially_entered() throws IOException {
+    void should_return_warning_when_child_maintenance_number_is_not_entered_and_other_party_partially_entered() throws IOException {
         // Given
         when(serviceAuthorisationApi.getServiceName(SERVICE_AUTH_TOKEN)).thenReturn("test_service");
 
@@ -149,7 +143,7 @@ public class SscsBulkScanValidateRecordCallback extends BaseTest {
 
         // When
         ResponseEntity<AboutToStartOrSubmitCallbackResponse> result =
-            this.restTemplate.postForEntity(baseUrl, request, AboutToStartOrSubmitCallbackResponse.class);
+            postForEntity(baseUrl, request, AboutToStartOrSubmitCallbackResponse.class);
 
         // Then
         assertThat(result.getStatusCode()).isEqualTo(HttpStatus.OK);
@@ -163,7 +157,7 @@ public class SscsBulkScanValidateRecordCallback extends BaseTest {
     }
 
     @Test
-    public void should_return_error_when_appellant_details_are_partially_entered() throws IOException {
+    void should_return_error_when_appellant_details_are_partially_entered() throws IOException {
         // Given
         when(serviceAuthorisationApi.getServiceName(SERVICE_AUTH_TOKEN)).thenReturn("test_service");
 
@@ -173,7 +167,7 @@ public class SscsBulkScanValidateRecordCallback extends BaseTest {
 
         // When
         ResponseEntity<AboutToStartOrSubmitCallbackResponse> result =
-            this.restTemplate.postForEntity(baseUrl, request, AboutToStartOrSubmitCallbackResponse.class);
+            postForEntity(baseUrl, request, AboutToStartOrSubmitCallbackResponse.class);
 
         // Then
         assertThat(result.getStatusCode()).isEqualTo(HttpStatus.OK);
@@ -197,7 +191,7 @@ public class SscsBulkScanValidateRecordCallback extends BaseTest {
     }
 
     @Test
-    public void should_return_error_when_appointee_details_are_only_partially_entered_and_missing_hearing_sub_type_for_form_type_null()
+    void should_return_error_when_appointee_details_are_only_partially_entered_and_missing_hearing_sub_type_for_form_type_null()
         throws IOException {
         // Given
         when(serviceAuthorisationApi.getServiceName(SERVICE_AUTH_TOKEN)).thenReturn("test_service");
@@ -208,7 +202,7 @@ public class SscsBulkScanValidateRecordCallback extends BaseTest {
 
         // When
         ResponseEntity<AboutToStartOrSubmitCallbackResponse> result =
-            this.restTemplate.postForEntity(baseUrl, request, AboutToStartOrSubmitCallbackResponse.class);
+            postForEntity(baseUrl, request, AboutToStartOrSubmitCallbackResponse.class);
 
         // Then
         assertThat(result.getStatusCode()).isEqualTo(HttpStatus.OK);
@@ -222,7 +216,7 @@ public class SscsBulkScanValidateRecordCallback extends BaseTest {
     }
 
     @Test
-    public void should_return_error_when_appointee_details_are_only_partially_entered_and_missing_hearing_sub_type_for_auto_scan_form()
+    void should_return_error_when_appointee_details_are_only_partially_entered_and_missing_hearing_sub_type_for_auto_scan_form()
         throws IOException {
         // Given
         when(serviceAuthorisationApi.getServiceName(SERVICE_AUTH_TOKEN)).thenReturn("test_service");
@@ -234,7 +228,7 @@ public class SscsBulkScanValidateRecordCallback extends BaseTest {
 
         // When
         ResponseEntity<AboutToStartOrSubmitCallbackResponse> result =
-            this.restTemplate.postForEntity(baseUrl, request, AboutToStartOrSubmitCallbackResponse.class);
+            postForEntity(baseUrl, request, AboutToStartOrSubmitCallbackResponse.class);
 
         // Then
         assertThat(result.getStatusCode()).isEqualTo(HttpStatus.OK);
@@ -249,7 +243,7 @@ public class SscsBulkScanValidateRecordCallback extends BaseTest {
     }
 
     @Test
-    public void should_return_error_when_appellant_and_appointee_details_are_only_partially_entered_for_auto_scan_form_type()
+    void should_return_error_when_appellant_and_appointee_details_are_only_partially_entered_for_auto_scan_form_type()
         throws IOException {
         // Given
         when(serviceAuthorisationApi.getServiceName(SERVICE_AUTH_TOKEN)).thenReturn("test_service");
@@ -261,7 +255,7 @@ public class SscsBulkScanValidateRecordCallback extends BaseTest {
 
         // When
         ResponseEntity<AboutToStartOrSubmitCallbackResponse> result =
-            this.restTemplate.postForEntity(baseUrl, request, AboutToStartOrSubmitCallbackResponse.class);
+            postForEntity(baseUrl, request, AboutToStartOrSubmitCallbackResponse.class);
 
         // Then
         assertThat(result.getStatusCode()).isEqualTo(HttpStatus.OK);
@@ -278,7 +272,7 @@ public class SscsBulkScanValidateRecordCallback extends BaseTest {
     }
 
     @Test
-    public void should_return_error_when_appellant_and_appointee_details_are_only_partially_entered_for_form_type_null()
+    void should_return_error_when_appellant_and_appointee_details_are_only_partially_entered_for_form_type_null()
         throws IOException {
         // Given
         when(serviceAuthorisationApi.getServiceName(SERVICE_AUTH_TOKEN)).thenReturn("test_service");
@@ -290,7 +284,7 @@ public class SscsBulkScanValidateRecordCallback extends BaseTest {
 
         // When
         ResponseEntity<AboutToStartOrSubmitCallbackResponse> result =
-            this.restTemplate.postForEntity(baseUrl, request, AboutToStartOrSubmitCallbackResponse.class);
+            postForEntity(baseUrl, request, AboutToStartOrSubmitCallbackResponse.class);
 
         // Then
         assertThat(result.getStatusCode()).isEqualTo(HttpStatus.OK);
@@ -306,7 +300,7 @@ public class SscsBulkScanValidateRecordCallback extends BaseTest {
     }
 
     @Test
-    public void should_return_error_when_representative_details_are_only_partially_entered() throws IOException {
+    void should_return_error_when_representative_details_are_only_partially_entered() throws IOException {
         // Given
         when(serviceAuthorisationApi.getServiceName(SERVICE_AUTH_TOKEN)).thenReturn("test_service");
 
@@ -317,7 +311,7 @@ public class SscsBulkScanValidateRecordCallback extends BaseTest {
 
         // When
         ResponseEntity<AboutToStartOrSubmitCallbackResponse> result =
-            this.restTemplate.postForEntity(baseUrl, request, AboutToStartOrSubmitCallbackResponse.class);
+            postForEntity(baseUrl, request, AboutToStartOrSubmitCallbackResponse.class);
 
         // Then
         assertThat(result.getStatusCode()).isEqualTo(HttpStatus.OK);
@@ -331,9 +325,9 @@ public class SscsBulkScanValidateRecordCallback extends BaseTest {
         verify(serviceAuthorisationApi).getServiceName(SERVICE_AUTH_TOKEN);
     }
 
-    @Test
-    @Parameters({"rep", "hasRepresentative"})
-    public void should_return_error_when_representative_details_are_not_entered(String fieldToRename)
+    @ParameterizedTest
+    @ValueSource(strings = {"rep", "hasRepresentative"})
+    void should_return_error_when_representative_details_are_not_entered(String fieldToRename)
         throws IOException {
         // Given
         when(serviceAuthorisationApi.getServiceName(SERVICE_AUTH_TOKEN)).thenReturn("test_service");
@@ -346,7 +340,7 @@ public class SscsBulkScanValidateRecordCallback extends BaseTest {
 
         // When
         ResponseEntity<AboutToStartOrSubmitCallbackResponse> result =
-            this.restTemplate.postForEntity(baseUrl, request, AboutToStartOrSubmitCallbackResponse.class);
+            postForEntity(baseUrl, request, AboutToStartOrSubmitCallbackResponse.class);
 
         // Then
         assertThat(result.getStatusCode()).isEqualTo(HttpStatus.OK);
@@ -357,7 +351,7 @@ public class SscsBulkScanValidateRecordCallback extends BaseTest {
     }
 
     @Test
-    public void should_return_status_code_401_when_service_auth_token_is_missing() throws IOException {
+    void should_return_status_code_401_when_service_auth_token_is_missing() throws IOException {
         HttpHeaders headers = new HttpHeaders();
         headers.set(AUTHORIZATION, USER_AUTH_TOKEN);
         headers.set(USER_ID_HEADER, USER_ID);
@@ -369,14 +363,14 @@ public class SscsBulkScanValidateRecordCallback extends BaseTest {
 
         // When
         ResponseEntity<Void> result =
-            this.restTemplate.postForEntity(baseUrl, request, Void.class);
+            postForEntity(baseUrl, request, Void.class);
 
         // Then
         assertThat(result.getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
     }
 
     @Test
-    public void should_return_status_code_403_when_service_auth_token_is_missing() throws IOException {
+    void should_return_status_code_403_when_service_auth_token_is_missing() throws IOException {
         // Given
         when(serviceAuthorisationApi.getServiceName(SERVICE_AUTH_TOKEN)).thenReturn("forbidden_service");
 
@@ -386,7 +380,7 @@ public class SscsBulkScanValidateRecordCallback extends BaseTest {
 
         // When
         ResponseEntity<Void> result =
-            this.restTemplate.postForEntity(baseUrl, request, Void.class);
+            postForEntity(baseUrl, request, Void.class);
 
         // Then
         assertThat(result.getStatusCode()).isEqualTo(HttpStatus.FORBIDDEN);
@@ -395,7 +389,7 @@ public class SscsBulkScanValidateRecordCallback extends BaseTest {
     }
 
     @Test
-    public void should_return_warning_when_postcode_is_invalid()
+    void should_return_warning_when_postcode_is_invalid()
         throws Exception {
         // Given
         when(serviceAuthorisationApi.getServiceName(SERVICE_AUTH_TOKEN)).thenReturn("test_service");
@@ -403,13 +397,13 @@ public class SscsBulkScanValidateRecordCallback extends BaseTest {
 
         final String invalidPostcode = "CM13 9HY";
         String validationJson = loadJson("mappings/validation/validate-appeal-created-case-request.json")
-            .replaceAll("CF48 2HY", invalidPostcode);
+            .replace("CF48 2HY", invalidPostcode);
 
         HttpEntity<String> request = new HttpEntity<>(validationJson, httpHeaders());
 
         // When
         ResponseEntity<AboutToStartOrSubmitCallbackResponse> result =
-            this.restTemplate.postForEntity(baseUrl, request, AboutToStartOrSubmitCallbackResponse.class);
+            postForEntity(baseUrl, request, AboutToStartOrSubmitCallbackResponse.class);
 
         // Then
         assertThat(result.getStatusCode()).isEqualTo(HttpStatus.OK);
@@ -421,7 +415,7 @@ public class SscsBulkScanValidateRecordCallback extends BaseTest {
     }
 
     @Test
-    public void should_return_warning_when_appellant_role_is_not_entered() throws IOException {
+    void should_return_warning_when_appellant_role_is_not_entered() throws IOException {
         // Given
         when(serviceAuthorisationApi.getServiceName(SERVICE_AUTH_TOKEN)).thenReturn("test_service");
 
@@ -432,7 +426,7 @@ public class SscsBulkScanValidateRecordCallback extends BaseTest {
 
         // When
         ResponseEntity<AboutToStartOrSubmitCallbackResponse> result =
-            this.restTemplate.postForEntity(baseUrl, request, AboutToStartOrSubmitCallbackResponse.class);
+            postForEntity(baseUrl, request, AboutToStartOrSubmitCallbackResponse.class);
 
         // Then
         assertThat(result.getStatusCode()).isEqualTo(HttpStatus.OK);
@@ -443,7 +437,7 @@ public class SscsBulkScanValidateRecordCallback extends BaseTest {
     }
 
     @Test
-    public void should_return_warning_when_appellant_role_description_is_not_entered() throws IOException {
+    void should_return_warning_when_appellant_role_description_is_not_entered() throws IOException {
         // Given
         when(serviceAuthorisationApi.getServiceName(SERVICE_AUTH_TOKEN)).thenReturn("test_service");
 
@@ -454,7 +448,7 @@ public class SscsBulkScanValidateRecordCallback extends BaseTest {
 
         // When
         ResponseEntity<AboutToStartOrSubmitCallbackResponse> result =
-            this.restTemplate.postForEntity(baseUrl, request, AboutToStartOrSubmitCallbackResponse.class);
+            postForEntity(baseUrl, request, AboutToStartOrSubmitCallbackResponse.class);
 
         // Then
         assertThat(result.getStatusCode()).isEqualTo(HttpStatus.OK);
@@ -465,7 +459,7 @@ public class SscsBulkScanValidateRecordCallback extends BaseTest {
     }
 
     @Test
-    public void should_handle_callback_and_return_caseid_and_state_case_created_for_sscs5_record_data()
+    void should_handle_callback_and_return_caseid_and_state_case_created_for_sscs5_record_data()
         throws Exception {
         // Given
         when(serviceAuthorisationApi.getServiceName(SERVICE_AUTH_TOKEN)).thenReturn("test_service");
@@ -477,7 +471,7 @@ public class SscsBulkScanValidateRecordCallback extends BaseTest {
 
         // When
         ResponseEntity<AboutToStartOrSubmitCallbackResponse> result =
-            this.restTemplate.postForEntity(baseUrl, request, AboutToStartOrSubmitCallbackResponse.class);
+            postForEntity(baseUrl, request, AboutToStartOrSubmitCallbackResponse.class);
 
         // Then
         assertThat(result.getStatusCode()).isEqualTo(HttpStatus.OK);
@@ -487,7 +481,7 @@ public class SscsBulkScanValidateRecordCallback extends BaseTest {
         assertThat(callbackResponse.getErrors()).isEmpty();
         assertThat(callbackResponse.getWarnings()).isEmpty();
 
-        assertEquals("TCO Preston Appeals Team", callbackResponse.getData().get("dwpRegionalCentre"));
+        assertThat(callbackResponse.getData().get("dwpRegionalCentre")).isEqualTo("TCO Preston Appeals Team");
 
         verify(serviceAuthorisationApi).getServiceName(SERVICE_AUTH_TOKEN);
     }

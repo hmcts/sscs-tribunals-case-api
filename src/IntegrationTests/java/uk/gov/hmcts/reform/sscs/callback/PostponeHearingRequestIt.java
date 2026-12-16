@@ -21,8 +21,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Captor;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpStatus;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -44,7 +44,7 @@ import uk.gov.hmcts.reform.sscs.idam.IdamTokens;
 
 @SpringBootTest
 @AutoConfigureMockMvc
-public class PostponeHearingRequestIt extends AbstractEventIt {
+class PostponeHearingRequestIt extends AbstractEventIt {
 
     @MockitoSpyBean
     private SscsCaseCallbackDeserializer sscsCaseCallbackDeserializer;
@@ -62,7 +62,7 @@ public class PostponeHearingRequestIt extends AbstractEventIt {
     private ArgumentCaptor<SscsCaseData> sscsCaseDataArgumentCaptor;
 
     @BeforeEach
-    public void setup() throws IOException {
+    void setup() throws IOException {
         CcdCallbackController controller = new CcdCallbackController(authorisationService, deserializer, dispatcher);
         this.mockMvc = MockMvcBuilders.standaloneSetup(controller).build();
         mapper.registerModule(new JavaTimeModule());
@@ -72,7 +72,7 @@ public class PostponeHearingRequestIt extends AbstractEventIt {
     }
 
     @Test
-    public void callToSubmittedHandler_willTriggerPostponeHearingHandler() throws Exception {
+    void callToSubmittedHandler_willTriggerPostponeHearingHandler() throws Exception {
         CaseDetails caseDetails = CaseDetails.builder().data(Collections.EMPTY_MAP).build();
 
         Callback<SscsCaseData> callback = sscsCaseCallbackDeserializer.deserialize(json);

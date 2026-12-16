@@ -11,10 +11,10 @@ import static uk.gov.hmcts.reform.sscs.idam.UserRole.CTSC_CLERK;
 
 import java.io.IOException;
 import java.util.List;
-import org.junit.Before;
-import org.junit.Test;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpStatus;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -29,16 +29,16 @@ import uk.gov.hmcts.reform.sscs.idam.UserDetails;
 
 @SpringBootTest
 @AutoConfigureMockMvc
-public class UpdateSscs5OtherPartyDataIt extends AbstractEventIt {
+class UpdateSscs5OtherPartyDataIt extends AbstractEventIt {
 
-    public static final String OTHER_PARTY_ID_1 = "34c1ef28-b6c7-4b45-bb40-4bfe1e7133c5";
-    public static final String OTHER_PARTY_ID_2 = "bc81340e-a116-4b74-a091-9cf1564df9ca";
-    public static final int UUID_SIZE = 36;
+    private static final String OTHER_PARTY_ID_1 = "34c1ef28-b6c7-4b45-bb40-4bfe1e7133c5";
+    private static final String OTHER_PARTY_ID_2 = "bc81340e-a116-4b74-a091-9cf1564df9ca";
+    private static final int UUID_SIZE = 36;
     @MockitoBean
     private IdamService idamService;
 
-    @Before
-    public void setup() throws IOException {
+    @BeforeEach
+    void setup() throws IOException {
         setup("callback/updateOtherPartySscs5Callback.json");
         when(idamService.getIdamTokens()).thenReturn(IdamTokens.builder().build());
         when(idamService.getUserDetails(anyString())).thenReturn(
@@ -46,7 +46,7 @@ public class UpdateSscs5OtherPartyDataIt extends AbstractEventIt {
     }
 
     @Test
-    public void callToAboutToSubmit_willUpdateSscs5CaseWhenRoleIsNotEntered() throws Exception {
+    void callToAboutToSubmit_willUpdateSscs5CaseWhenRoleIsNotEntered() throws Exception {
 
         MockHttpServletResponse response = getResponse(getRequestWithAuthHeader(json, "/ccdAboutToSubmit"));
         assertHttpStatus(response, HttpStatus.OK);

@@ -180,14 +180,14 @@ class CitizenLoginServiceV2Test {
         lenient().when(case1.getState()).thenReturn(State.DRAFT.getId());
         lenient().when(case2.getState()).thenReturn(State.APPEAL_CREATED.getId());
         when(citizenCcdService.searchForCitizenAllCasesNonDormant(citizenIdamTokens)).thenReturn(caseDetails);
-        when(sscsCcdConvertService.getCaseDetails(eq(case1))).thenReturn(sscsCaseDetails1);
-        when(sscsCcdConvertService.getCaseDetails(eq(case2))).thenReturn(sscsCaseDetails2);
+        when(sscsCcdConvertService.getCaseDetails(case1)).thenReturn(sscsCaseDetails1);
+        when(sscsCcdConvertService.getCaseDetails(case2)).thenReturn(sscsCaseDetails2);
         OnlineHearing onlineHearing2 = someOnlineHearing(222L);
         lenient().when(onlineHearingService.loadHearing(sscsCaseDetails2, null, SUBSCRIPTION_EMAIL_ADDRESS)).thenReturn(Optional.of(onlineHearing2));
 
         List<OnlineHearing> casesForCitizen = underTest.findCasesForCitizen(citizenIdamTokens, null);
 
-        verify(sscsCcdConvertService).getCaseDetails(eq(case2));
+        verify(sscsCcdConvertService).getCaseDetails(case2);
         verify(ccdService, times(2)).getByCaseId(any(Long.class), any(IdamTokens.class));
         assertThat(casesForCitizen, is(singletonList(onlineHearing2)));
     }
@@ -209,13 +209,13 @@ class CitizenLoginServiceV2Test {
         lenient().when(case2.getState()).thenReturn(State.READY_TO_LIST.getId());
         when(citizenCcdService.searchForCitizenAllCasesNonDormant(citizenIdamTokens)).thenReturn(caseDetails);
         when(sscsCcdConvertService.getCaseDetails(case1)).thenReturn(sscsCaseDetails1);
-        when(sscsCcdConvertService.getCaseDetails(eq(case2))).thenReturn(sscsCaseDetails2);
+        when(sscsCcdConvertService.getCaseDetails(case2)).thenReturn(sscsCaseDetails2);
         OnlineHearing onlineHearing2 = someOnlineHearing(222L);
         lenient().when(onlineHearingService.loadHearing(sscsCaseDetails2, null, SUBSCRIPTION_EMAIL_ADDRESS)).thenReturn(Optional.of(onlineHearing2));
 
         List<OnlineHearing> casesForCitizen = underTest.findCasesForCitizen(citizenIdamTokens, null);
 
-        verify(sscsCcdConvertService).getCaseDetails(eq(case2));
+        verify(sscsCcdConvertService).getCaseDetails(case2);
         verify(ccdService, times(2)).getByCaseId(any(Long.class), any(IdamTokens.class));
         assertThat(casesForCitizen, is(singletonList(onlineHearing2)));
     }
@@ -236,14 +236,14 @@ class CitizenLoginServiceV2Test {
         lenient().when(case1.getState()).thenReturn(State.DORMANT_APPEAL_STATE.getId());
         lenient().when(case2.getState()).thenReturn(State.READY_TO_LIST.getId());
         when(citizenCcdService.searchForCitizenAllCases(citizenIdamTokens)).thenReturn(caseDetails);
-        when(sscsCcdConvertService.getCaseDetails(eq(case1))).thenReturn(sscsCaseDetails1);
-        when(sscsCcdConvertService.getCaseDetails(eq(case2))).thenReturn(sscsCaseDetails2);
+        when(sscsCcdConvertService.getCaseDetails(case1)).thenReturn(sscsCaseDetails1);
+        when(sscsCcdConvertService.getCaseDetails(case2)).thenReturn(sscsCaseDetails2);
         OnlineHearing onlineHearing2 = someOnlineHearing(222L);
         lenient().when(onlineHearingService.loadHearing(sscsCaseDetails2, null, SUBSCRIPTION_EMAIL_ADDRESS)).thenReturn(Optional.of(onlineHearing2));
 
         List<OnlineHearing> casesForCitizen = underTest.findActiveCasesForCitizen(citizenIdamTokens);
 
-        verify(sscsCcdConvertService).getCaseDetails(eq(case2));
+        verify(sscsCcdConvertService).getCaseDetails(case2);
         assertThat(casesForCitizen, is(singletonList(onlineHearing2)));
     }
 
@@ -258,15 +258,15 @@ class CitizenLoginServiceV2Test {
         lenient().when(case1.getState()).thenReturn(State.VOID_STATE.getId());
         lenient().when(case2.getState()).thenReturn(State.READY_TO_LIST.getId());
         when(citizenCcdService.searchForCitizenAllCases(citizenIdamTokens)).thenReturn(caseDetails);
-        when(sscsCcdConvertService.getCaseDetails(eq(case1))).thenReturn(sscsCaseDetails1);
-        when(sscsCcdConvertService.getCaseDetails(eq(case2))).thenReturn(sscsCaseDetails2);
+        when(sscsCcdConvertService.getCaseDetails(case1)).thenReturn(sscsCaseDetails1);
+        when(sscsCcdConvertService.getCaseDetails(case2)).thenReturn(sscsCaseDetails2);
         OnlineHearing onlineHearing2 = someOnlineHearing(222L);
         lenient().when(onlineHearingService.loadHearing(sscsCaseDetails2, null, SUBSCRIPTION_EMAIL_ADDRESS)).thenReturn(Optional.of(onlineHearing2));
 
         List<OnlineHearing> casesForCitizen = underTest.findActiveCasesForCitizen(citizenIdamTokens);
 
-        verify(sscsCcdConvertService).getCaseDetails(eq(case1));
-        verify(sscsCcdConvertService).getCaseDetails(eq(case2));
+        verify(sscsCcdConvertService).getCaseDetails(case1);
+        verify(sscsCcdConvertService).getCaseDetails(case2);
         assertThat(casesForCitizen, is(singletonList(onlineHearing2)));
     }
 
@@ -278,11 +278,11 @@ class CitizenLoginServiceV2Test {
         SscsCaseDetails sscsCaseDetails1 = SscsCaseDetails.builder().id(222L).data(sscsCaseData).build();
         lenient().when(case1.getState()).thenReturn(State.READY_TO_LIST.getId());
         when(citizenCcdService.searchForCitizenAllCases(citizenIdamTokens)).thenReturn(caseDetails);
-        when(sscsCcdConvertService.getCaseDetails(eq(case1))).thenReturn(sscsCaseDetails1);
+        when(sscsCcdConvertService.getCaseDetails(case1)).thenReturn(sscsCaseDetails1);
 
         List<OnlineHearing> casesForCitizen = underTest.findActiveCasesForCitizen(citizenIdamTokens);
 
-        verify(sscsCcdConvertService).getCaseDetails(eq(case1));
+        verify(sscsCcdConvertService).getCaseDetails(case1);
         assertThat(casesForCitizen, is(new ArrayList<>()));
     }
 
@@ -297,14 +297,14 @@ class CitizenLoginServiceV2Test {
         SscsCaseDetails sscsCaseDetails2 = SscsCaseDetails.builder().id(222L).data(sscsCaseData).state(State.DORMANT_APPEAL_STATE.getId()).build();
         SscsCaseDetails sscsCaseDetails1 = SscsCaseDetails.builder().id(111L).data(sscsCaseData).state(State.READY_TO_LIST.getId()).build();
         when(citizenCcdService.searchForCitizenAllCases(citizenIdamTokens)).thenReturn(caseDetails);
-        when(sscsCcdConvertService.getCaseDetails(eq(caseDetails1))).thenReturn(sscsCaseDetails1);
-        when(sscsCcdConvertService.getCaseDetails(eq(caseDetails2))).thenReturn(sscsCaseDetails2);
+        when(sscsCcdConvertService.getCaseDetails(caseDetails1)).thenReturn(sscsCaseDetails1);
+        when(sscsCcdConvertService.getCaseDetails(caseDetails2)).thenReturn(sscsCaseDetails2);
         OnlineHearing onlineHearing2 = someOnlineHearing(222L);
         when(onlineHearingService.loadHearing(sscsCaseDetails2, null, SUBSCRIPTION_EMAIL_ADDRESS)).thenReturn(Optional.of(onlineHearing2));
 
         List<OnlineHearing> casesForCitizen = underTest.findDormantCasesForCitizen(citizenIdamTokens);
 
-        verify(sscsCcdConvertService).getCaseDetails(eq(caseDetails2));
+        verify(sscsCcdConvertService).getCaseDetails(caseDetails2);
         assertThat(casesForCitizen, is(singletonList(onlineHearing2)));
     }
 
@@ -316,11 +316,11 @@ class CitizenLoginServiceV2Test {
         caseDetails.add(caseDetails1);
         SscsCaseDetails sscsCaseDetails1 = SscsCaseDetails.builder().id(222L).data(sscsCaseData).state(State.DORMANT_APPEAL_STATE.getId()).build();
         when(citizenCcdService.searchForCitizenAllCases(citizenIdamTokens)).thenReturn(caseDetails);
-        when(sscsCcdConvertService.getCaseDetails(eq(caseDetails1))).thenReturn(sscsCaseDetails1);
+        when(sscsCcdConvertService.getCaseDetails(caseDetails1)).thenReturn(sscsCaseDetails1);
 
         List<OnlineHearing> casesForCitizen = underTest.findDormantCasesForCitizen(citizenIdamTokens);
 
-        verify(sscsCcdConvertService).getCaseDetails(eq(caseDetails1));
+        verify(sscsCcdConvertService).getCaseDetails(caseDetails1);
         assertThat(casesForCitizen, is(new ArrayList<>()));
     }
 
@@ -335,7 +335,7 @@ class CitizenLoginServiceV2Test {
         when(sscsCcdConvertService.getCaseDetails(case2)).thenReturn(sscsCaseDetailsWithTya);
         OnlineHearing onlineHearing = someOnlineHearing(111L);
         when(onlineHearingService.loadHearing(sscsCaseDetailsWithTya, null, SUBSCRIPTION_EMAIL_ADDRESS)).thenReturn(Optional.of(onlineHearing));
-        when(ccdService.getByCaseId(eq(sscsCaseDetailsWithTya.getId()), eq(serviceIdamTokens))).thenReturn(sscsCaseDetailsWithTya);
+        when(ccdService.getByCaseId(sscsCaseDetailsWithTya.getId(), serviceIdamTokens)).thenReturn(sscsCaseDetailsWithTya);
 
         List<OnlineHearing> casesForCitizen = underTest.findCasesForCitizen(citizenIdamTokens, tya);
 
@@ -493,8 +493,8 @@ class CitizenLoginServiceV2Test {
         when(ccdService.getByCaseId(expectedCaseId, serviceIdamTokens)).thenReturn(expectedCase);
         underTest.findAndUpdateCaseLastLoggedIntoMya(citizenIdamTokens, String.valueOf(expectedCaseId));
 
-        verify(ccdService).getByCaseId(eq(expectedCaseId), eq(serviceIdamTokens));
-        verifyFindAndUpdateCaseLastLoggedIntoMya(ccdService, updateCcdCaseService, expectedCase, expectedCaseId, serviceIdamTokens);
+        verify(ccdService).getByCaseId(expectedCaseId, serviceIdamTokens);
+        verifyFindAndUpdateCaseLastLoggedIntoMya(updateCcdCaseService, expectedCase, expectedCaseId, serviceIdamTokens);
 
         sscsCaseDataCaptor.getValue().accept(expectedCase);
         String capturedTimestamp = expectedCase.getData().getSubscriptions().getRepresentativeSubscription().getLastLoggedIntoMya();
@@ -509,7 +509,7 @@ class CitizenLoginServiceV2Test {
         when(ccdService.getByCaseId(expectedCaseId, serviceIdamTokens)).thenReturn(expectedCase);
         underTest.findAndUpdateCaseLastLoggedIntoMya(citizenIdamTokens, String.valueOf(expectedCaseId));
 
-        verify(ccdService).getByCaseId(eq(expectedCaseId), eq(serviceIdamTokens));
+        verify(ccdService).getByCaseId(expectedCaseId, serviceIdamTokens);
         verify(citizenCcdService, times(0)).updateCase(any(),
                 eq(EventType.UPDATE_CASE_ONLY.getCcdType()), anyString(), anyString(),
                 eq(serviceIdamTokens), eq(String.valueOf(expectedCaseId)));
@@ -725,7 +725,7 @@ class CitizenLoginServiceV2Test {
                 .build();
     }
 
-    void verifyFindAndUpdateCaseLastLoggedIntoMya(CcdService ccdService, UpdateCcdCaseService updateCcdCaseService, SscsCaseDetails expectedCase, long expectedCaseId, IdamTokens serviceIdamTokens) {
+    void verifyFindAndUpdateCaseLastLoggedIntoMya(UpdateCcdCaseService updateCcdCaseService, SscsCaseDetails expectedCase, long expectedCaseId, IdamTokens serviceIdamTokens) {
         verify(updateCcdCaseService).updateCaseV2(eq(expectedCaseId), eq(EventType.UPDATE_CASE_ONLY.getCcdType()),
                 anyString(), anyString(), eq(serviceIdamTokens), sscsCaseDataCaptor.capture());
     }

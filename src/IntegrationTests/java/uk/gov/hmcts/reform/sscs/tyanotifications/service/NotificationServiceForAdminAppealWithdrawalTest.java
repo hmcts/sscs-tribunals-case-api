@@ -8,26 +8,26 @@ import static org.mockito.Mockito.when;
 import static uk.gov.hmcts.reform.sscs.ccd.domain.State.READY_TO_LIST;
 import static uk.gov.hmcts.reform.sscs.tyanotifications.domain.notify.NotificationEventType.ADMIN_APPEAL_WITHDRAWN;
 
-import org.junit.Before;
-import org.junit.Test;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Value;
 import uk.gov.hmcts.reform.sscs.ccd.domain.SscsCaseData;
 import uk.gov.hmcts.reform.sscs.tyanotifications.domain.NotificationSscsCaseDataWrapper;
 import uk.gov.hmcts.reform.sscs.tyanotifications.factory.CcdNotificationWrapper;
 import uk.gov.hmcts.reform.sscs.tyanotifications.factory.NotificationWrapper;
 
-public class NotificationServiceForAdminAppealWithdrawalTest extends NotificationServiceBase {
+class NotificationServiceForAdminAppealWithdrawalTest extends NotificationServiceBase {
 
     @Value("${notification.english.appealWithdrawn.appellant.docmosisId}")
     private String adminAppealWithdrawalDocmosisId;
 
-    @Before
-    public void setUp() {
+    @BeforeEach
+    void setUpBefore() {
         setNotificationService(initialiseNotificationService());
     }
 
     @Test
-    public void adminAppealWithdrawalWhenNoSubscription_shouldSendMandatoryLetter() throws Exception {
+    void adminAppealWithdrawalWhenNoSubscription_shouldSendMandatoryLetter() throws Exception {
         NotificationSscsCaseDataWrapper sscsCaseDataWrapper = initTestData();
         sscsCaseDataWrapper.getNewSscsCaseData().setCreatedInGapsFrom(READY_TO_LIST.getId());
         when(getPdfLetterService().generateLetter(any(), any(), any())).thenReturn("%PDF".getBytes());

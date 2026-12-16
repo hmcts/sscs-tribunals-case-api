@@ -18,8 +18,8 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.ContextConfiguration;
@@ -37,10 +37,9 @@ import uk.gov.hmcts.reform.sscs.service.RefDataService;
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("integration")
 @TestPropertySource(locations = "classpath:config/application_it.properties")
-public class OcrValidationTest  {
+class OcrValidationTest  {
 
-    @Autowired
-    private MockMvc mvc;
+    private final MockMvc mvc;
 
     @MockitoBean
     protected ServiceAuthorisationApi serviceAuthorisationApi;
@@ -54,8 +53,13 @@ public class OcrValidationTest  {
     @MockitoBean
     private RefDataService refDataService;
 
+    @Autowired
+    OcrValidationTest(final MockMvc mvc) {
+        this.mvc = mvc;
+    }
+
     @Test
-    public void should_return_200_when_ocr_form_validation_request_data_is_valid() throws Throwable {
+    void should_return_200_when_ocr_form_validation_request_data_is_valid() throws Throwable {
         when(serviceAuthorisationApi.getServiceName(SERVICE_AUTH_TOKEN)).thenReturn("test_service");
 
         String content = readResource("mappings/ocr-validation/valid-ocr-data.json");
@@ -72,7 +76,7 @@ public class OcrValidationTest  {
     }
 
     @Test
-    public void should_return_200_when_ocr_form_validation_request_data_is_valid_Sscs2() throws Throwable {
+    void should_return_200_when_ocr_form_validation_request_data_is_valid_Sscs2() throws Throwable {
         when(serviceAuthorisationApi.getServiceName(SERVICE_AUTH_TOKEN)).thenReturn("test_service");
 
         String content = readResource("mappings/ocr-validation/valid-ocr-data.json");
@@ -89,7 +93,7 @@ public class OcrValidationTest  {
     }
 
     @Test
-    public void should_return_200_when_ocr_form_for_uc_validation_request_data_is_valid() throws Throwable {
+    void should_return_200_when_ocr_form_for_uc_validation_request_data_is_valid() throws Throwable {
         when(serviceAuthorisationApi.getServiceName(SERVICE_AUTH_TOKEN)).thenReturn("test_service");
 
         String content = readResource("mappings/ocr-validation/valid-ocr-data-for-uc.json");
@@ -106,7 +110,7 @@ public class OcrValidationTest  {
     }
 
     @Test
-    public void should_return_200_when_ocr_form_with_address_line3_blank_validation_request_data_is_valid() throws Throwable {
+    void should_return_200_when_ocr_form_with_address_line3_blank_validation_request_data_is_valid() throws Throwable {
         when(serviceAuthorisationApi.getServiceName(SERVICE_AUTH_TOKEN)).thenReturn("test_service");
 
         String content = readResource("mappings/ocr-validation/valid-ocr-data-address-line3.json");
@@ -123,7 +127,7 @@ public class OcrValidationTest  {
     }
 
     @Test
-    public void should_return_200_when_ocr_form_with_hearing_sub_type_validation_request_data_is_valid() throws Throwable {
+    void should_return_200_when_ocr_form_with_hearing_sub_type_validation_request_data_is_valid() throws Throwable {
         when(serviceAuthorisationApi.getServiceName(SERVICE_AUTH_TOKEN)).thenReturn("test_service");
 
         String content = readResource("mappings/ocr-validation/valid-ocr-data-with-hearing-sub-type.json");
@@ -140,7 +144,7 @@ public class OcrValidationTest  {
     }
 
     @Test
-    public void should_return_200_with_status_warnings_when_ocr_form_validation_request_data_is_incomplete() throws Throwable {
+    void should_return_200_with_status_warnings_when_ocr_form_validation_request_data_is_incomplete() throws Throwable {
         when(serviceAuthorisationApi.getServiceName(SERVICE_AUTH_TOKEN)).thenReturn("test_service");
 
         String content = readResource("mappings/ocr-validation/incomplete-ocr-data.json");
@@ -157,7 +161,7 @@ public class OcrValidationTest  {
     }
 
     @Test
-    public void should_return_200_when_ocr_form_with_form_type_sscs1u_and_hearing_sub_type_validation_request_data_are_empty() throws Throwable {
+    void should_return_200_when_ocr_form_with_form_type_sscs1u_and_hearing_sub_type_validation_request_data_are_empty() throws Throwable {
         when(serviceAuthorisationApi.getServiceName(SERVICE_AUTH_TOKEN)).thenReturn("test_service");
 
         String content = readResource("mappings/ocr-validation/invalid-ocr-data-with-hearing-sub-type-sscs1u.json");
@@ -174,7 +178,7 @@ public class OcrValidationTest  {
     }
 
     @Test
-    public void should_return_200_when_ocr_form_with_form_type_sscs1peu_and_hearing_sub_type_validation_request_data_are_empty() throws Throwable {
+    void should_return_200_when_ocr_form_with_form_type_sscs1peu_and_hearing_sub_type_validation_request_data_are_empty() throws Throwable {
         when(serviceAuthorisationApi.getServiceName(SERVICE_AUTH_TOKEN)).thenReturn("test_service");
 
         String content = readResource("mappings/ocr-validation/invalid-ocr-data-with-hearing-sub-type-sscs1peu.json");
@@ -191,7 +195,7 @@ public class OcrValidationTest  {
     }
 
     @Test
-    public void should_return_200_when_ocr_form_with_form_type_sscs1_and_hearing_sub_type_validation_request_data_are_empty() throws Throwable {
+    void should_return_200_when_ocr_form_with_form_type_sscs1_and_hearing_sub_type_validation_request_data_are_empty() throws Throwable {
         when(serviceAuthorisationApi.getServiceName(SERVICE_AUTH_TOKEN)).thenReturn("test_service");
 
         String content = readResource("mappings/ocr-validation/invalid-ocr-data-with-hearing-sub-type.json");
@@ -208,7 +212,7 @@ public class OcrValidationTest  {
     }
 
     @Test
-    public void should_return_200_with_status_errors_when_ocr_form_validation_request_fails_schema_validation() throws Throwable {
+    void should_return_200_with_status_errors_when_ocr_form_validation_request_fails_schema_validation() throws Throwable {
         when(serviceAuthorisationApi.getServiceName(SERVICE_AUTH_TOKEN)).thenReturn("test_service");
 
         String content = readResource("mappings/ocr-validation/invalid-ocr-data-fails-schema.json");
@@ -226,7 +230,7 @@ public class OcrValidationTest  {
 
     @Test
     //Convert errors with transforming data to warnings during validation endpoint
-    public void should_return_200_with_status_warnings_when_ocr_form_validation_request_has_errors_with_transformation() throws Throwable {
+    void should_return_200_with_status_warnings_when_ocr_form_validation_request_has_errors_with_transformation() throws Throwable {
         when(serviceAuthorisationApi.getServiceName(SERVICE_AUTH_TOKEN)).thenReturn("test_service");
 
         String content = readResource("mappings/ocr-validation/invalid-ocr-data-transformation.json");
@@ -244,7 +248,7 @@ public class OcrValidationTest  {
 
     @Test
     //Convert errors with the validating data to warnings during validation endpoint
-    public void should_return_200_with_status_warnings_when_ocr_form_validation_request_has_errors_with_validation() throws Throwable {
+    void should_return_200_with_status_warnings_when_ocr_form_validation_request_has_errors_with_validation() throws Throwable {
         when(serviceAuthorisationApi.getServiceName(SERVICE_AUTH_TOKEN)).thenReturn("test_service");
 
         String content = readResource("mappings/ocr-validation/invalid-ocr-data-validation.json");
@@ -261,7 +265,7 @@ public class OcrValidationTest  {
     }
 
     @Test
-    public void should_return_200_with_status_warnings_when_ocr_form_validation_request_has_duplicate_case_warnings() throws Throwable {
+    void should_return_200_with_status_warnings_when_ocr_form_validation_request_has_duplicate_case_warnings() throws Throwable {
         when(serviceAuthorisationApi.getServiceName(SERVICE_AUTH_TOKEN)).thenReturn("test_service");
 
         SscsCaseDetails caseDetails = SscsCaseDetails.builder().id(1L).build();
@@ -281,7 +285,7 @@ public class OcrValidationTest  {
     }
 
     @Test
-    public void should_return_401_when_service_auth_header_is_missing() throws Throwable {
+    void should_return_401_when_service_auth_header_is_missing() throws Throwable {
         String content = readResource("mappings/ocr-validation/valid-ocr-data.json");
 
         mvc.perform(
@@ -294,12 +298,12 @@ public class OcrValidationTest  {
     }
 
     @Test
-    public void fuzzyMatchingMaternityAllowanceBenefitTypeForSscs1uForm() throws Throwable {
+    void fuzzyMatchingMaternityAllowanceBenefitTypeForSscs1uForm() throws Throwable {
         when(serviceAuthorisationApi.getServiceName(SERVICE_AUTH_TOKEN)).thenReturn("test_service");
 
         String content = readResource("mappings/ocr-validation/valid-ocr-data.json");
-        content = content.replaceAll("benefit_type_description", "benefit_type_other");
-        content = content.replaceAll("PIP", "Maternity something");
+        content = content.replace("benefit_type_description", "benefit_type_other");
+        content = content.replace("PIP", "Maternity something");
 
         mvc.perform(
             post("/forms/SSCS1U/validate-ocr")
@@ -313,12 +317,12 @@ public class OcrValidationTest  {
     }
 
     @Test
-    public void fuzzyMatchingInvalidNameBenefitTypeForSscs1uForm() throws Throwable {
+    void fuzzyMatchingInvalidNameBenefitTypeForSscs1uForm() throws Throwable {
         when(serviceAuthorisationApi.getServiceName(SERVICE_AUTH_TOKEN)).thenReturn("test_service");
 
         String content = readResource("mappings/ocr-validation/valid-ocr-data.json");
-        content = content.replaceAll("benefit_type_description", "benefit_type_other");
-        content = content.replaceAll("PIP", "invalid name");
+        content = content.replace("benefit_type_description", "benefit_type_other");
+        content = content.replace("PIP", "invalid name");
 
         mvc.perform(
             post("/forms/SSCS1U/validate-ocr")
@@ -333,7 +337,7 @@ public class OcrValidationTest  {
     }
 
     @Test
-    public void should_return_200_with_error_when_ocr_form_with_sscs2_data_is_used_for_sscs1_form() throws Throwable {
+    void should_return_200_with_error_when_ocr_form_with_sscs2_data_is_used_for_sscs1_form() throws Throwable {
         when(serviceAuthorisationApi.getServiceName(SERVICE_AUTH_TOKEN)).thenReturn("test_service");
 
         String content = readResource("mappings/ocr-validation/sscs2-valid-ocr-data.json");
@@ -360,7 +364,7 @@ public class OcrValidationTest  {
     }
 
     @Test
-    public void should_return_200_when_ocr_form_with_sscs2_form_validation_request_data_is_valid() throws Throwable {
+    void should_return_200_when_ocr_form_with_sscs2_form_validation_request_data_is_valid() throws Throwable {
         when(serviceAuthorisationApi.getServiceName(SERVICE_AUTH_TOKEN)).thenReturn("test_service");
 
         String content = readResource("mappings/ocr-validation/sscs2-valid-ocr-data.json");
@@ -377,7 +381,7 @@ public class OcrValidationTest  {
     }
 
     @Test
-    public void should_return_200_when_ocr_form_with_sscs5_form_validation_request_data_is_valid() throws Throwable {
+    void should_return_200_when_ocr_form_with_sscs5_form_validation_request_data_is_valid() throws Throwable {
         when(serviceAuthorisationApi.getServiceName(SERVICE_AUTH_TOKEN)).thenReturn("test_service");
 
         String content = readResource("mappings/ocr-validation/sscs5-valid-ocr-data.json");
@@ -394,7 +398,7 @@ public class OcrValidationTest  {
     }
 
     @Test
-    public void should_return_200_with_warning_when_ocr_form_with_sscs2_form_validation_request_data_is_invalid() throws Throwable {
+    void should_return_200_with_warning_when_ocr_form_with_sscs2_form_validation_request_data_is_invalid() throws Throwable {
         when(serviceAuthorisationApi.getServiceName(SERVICE_AUTH_TOKEN)).thenReturn("test_service");
 
         String content = readResource("mappings/ocr-validation/sscs2-invalid-ocr-data.json");
@@ -416,7 +420,7 @@ public class OcrValidationTest  {
     }
 
     @Test
-    public void should_return_200_with_warning_when_ocr_form_with_sscs2_form_validation_request_appellant_role_invalid() throws Throwable {
+    void should_return_200_with_warning_when_ocr_form_with_sscs2_form_validation_request_appellant_role_invalid() throws Throwable {
         when(serviceAuthorisationApi.getServiceName(SERVICE_AUTH_TOKEN)).thenReturn("test_service");
 
         String content = readResource("mappings/ocr-validation/sscs2-invalid-ocr-data-appellant-role.json");
@@ -434,7 +438,7 @@ public class OcrValidationTest  {
     }
 
     @Test
-    public void should_return_200_with_error_when_ocr_form_with_sscs5_form_validation_request_benefit_type_invalid() throws Throwable {
+    void should_return_200_with_error_when_ocr_form_with_sscs5_form_validation_request_benefit_type_invalid() throws Throwable {
         when(serviceAuthorisationApi.getServiceName(SERVICE_AUTH_TOKEN)).thenReturn("test_service");
 
         String content = readResource("mappings/ocr-validation/sscs5-invalid-ocr-data-benefit-type.json");

@@ -9,12 +9,10 @@ import static uk.gov.hmcts.reform.sscs.helper.IntegrationTestHelper.assertHttpSt
 import static uk.gov.hmcts.reform.sscs.helper.IntegrationTestHelper.getRequestWithAuthHeader;
 
 import java.io.IOException;
-import junitparams.JUnitParamsRunner;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpStatus;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -27,8 +25,7 @@ import uk.gov.hmcts.reform.sscs.service.HearingsService;
 
 @SpringBootTest
 @AutoConfigureMockMvc
-@RunWith(JUnitParamsRunner.class)
-public class DwpUploadResponseIt extends AbstractEventIt {
+class DwpUploadResponseIt extends AbstractEventIt {
 
     @MockitoBean
     private IdamClient idamClient;
@@ -39,13 +36,13 @@ public class DwpUploadResponseIt extends AbstractEventIt {
     @MockitoBean
     private HearingsService hearingsService;
 
-    @Before
-    public void setup() throws IOException {
+    @BeforeEach
+    void setup() throws IOException {
         setup("callback/dwpUploadResponse.json");
     }
 
     @Test
-    public void callToAboutToSubmit_willAddUcCaseCodeIfCaseIsUC_AndAddAudioVideoEvidenceWithoutRip1Doc() throws Exception {
+    void callToAboutToSubmit_willAddUcCaseCodeIfCaseIsUC_AndAddAudioVideoEvidenceWithoutRip1Doc() throws Exception {
         json = json.replace("BENEFIT_CODE_PLACEHOLDER", "UC");
         json = json.replace("BENEFIT_DESCRIPTION_PLACEHOLDER", "Universal Credit");
 
@@ -70,7 +67,7 @@ public class DwpUploadResponseIt extends AbstractEventIt {
     }
 
     @Test
-    public void callToAboutToSubmit_willMoveDocumentsToSscsDocumentsCollection_AndAddAudioVideoEvidenceWithoutRip1Doc() throws Exception {
+    void callToAboutToSubmit_willMoveDocumentsToSscsDocumentsCollection_AndAddAudioVideoEvidenceWithoutRip1Doc() throws Exception {
         json = json.replace("BENEFIT_CODE_PLACEHOLDER", "PIP");
         json = json.replace("BENEFIT_DESCRIPTION_PLACEHOLDER", "Personal Independence Payment");
 
@@ -91,7 +88,7 @@ public class DwpUploadResponseIt extends AbstractEventIt {
     }
 
     @Test
-    public void callToAboutToSubmit_willSetPheRequestIfPhmeIsSelected_AndAddAudioVideoEvidenceWithRip1Doc() throws Exception {
+    void callToAboutToSubmit_willSetPheRequestIfPhmeIsSelected_AndAddAudioVideoEvidenceWithRip1Doc() throws Exception {
         setup("callback/dwpUploadResponsePhe.json");
 
         when(idamClient.getUserInfo("Bearer userToken")).thenReturn(userInfo);
@@ -103,14 +100,14 @@ public class DwpUploadResponseIt extends AbstractEventIt {
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
         assertThat(result.getData().getAudioVideoEvidence()).hasSize(2);
-        assertThat(result.getData().getAudioVideoEvidence().get(0).getValue().getRip1Document()).isNotNull();
+        assertThat(result.getData().getAudioVideoEvidence().getFirst().getValue().getRip1Document()).isNotNull();
         assertThat(result.getData().getAudioVideoEvidence().get(1).getValue().getRip1Document()).isNotNull();
         assertThat(result.getData().getInterlocReferralReason()).isEqualTo(PHE_REQUEST);
         assertThat(result.getData().getInterlocReviewState()).isNull();
     }
 
     @Test
-    public void callToAboutToSubmit_willErrorAsNoDwpResponseDocumentUploaded() throws Exception {
+    void callToAboutToSubmit_willErrorAsNoDwpResponseDocumentUploaded() throws Exception {
         setup("callback/dwpUploadResponseError.json");
 
         MockHttpServletResponse response = getResponse(getRequestWithAuthHeader(json, "/ccdAboutToSubmit"));

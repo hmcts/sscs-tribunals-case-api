@@ -6,8 +6,9 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static uk.gov.hmcts.reform.sscs.tyanotifications.domain.notify.NotificationEventType.SUBSCRIPTION_UPDATED;
 
-import junitparams.Parameters;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Value;
 import uk.gov.hmcts.reform.sscs.ccd.domain.SscsCaseData;
 import uk.gov.hmcts.reform.sscs.ccd.domain.Subscription;
@@ -15,25 +16,7 @@ import uk.gov.hmcts.reform.sscs.tyanotifications.domain.NotificationSscsCaseData
 import uk.gov.hmcts.reform.sscs.tyanotifications.factory.CcdNotificationWrapper;
 import uk.gov.service.notify.NotificationClientException;
 
-public class NotificationServiceForSubscriptionUpdatedTest extends NotificationServiceBase {
-
-    @Value("${notification.english.appealReceived.appellant.emailId}")
-    private String appealReceivedAppellantEmailId;
-
-    @Value("${notification.english.appealReceived.appellant.smsId}")
-    private String appealReceivedAppellantSmsId;
-
-    @Value("${notification.english.appealReceived.representative.emailId}")
-    private String appealReceivedRepresentativeEmailId;
-
-    @Value("${notification.english.appealReceived.representative.smsId}")
-    private String appealReceivedRepresentativeSmsId;
-
-    @Value("${notification.english.appealReceived.appointee.emailId}")
-    private String appealReceivedAppointeeEmailId;
-
-    @Value("${notification.english.appealReceived.appointee.smsId}")
-    private String appealReceivedAppointeeSmsId;
+class NotificationServiceForSubscriptionUpdatedTest extends NotificationServiceBase {
 
     @Value("${notification.english.subscriptionUpdated.emailId}")
     private String subscriptionUpdatedEmailId;
@@ -56,9 +39,9 @@ public class NotificationServiceForSubscriptionUpdatedTest extends NotificationS
     @Value("${notification.english.subscriptionOld.smsId}")
     private String subscriptionOldSmsId;
 
-    @Test
-    @Parameters({"appellant", "representative", "appointee"})
-    public void unsubscribeFromSmsAndEmail_doesNotSendAnyEmailsOrSms(String who) {
+    @ParameterizedTest
+    @ValueSource(strings = {"appellant", "representative", "appointee"})
+    void unsubscribeFromSmsAndEmail_doesNotSendAnyEmailsOrSms(String who) {
         Subscription newSubscription = getSubscription().toBuilder()
             .subscribeEmail(NotificationServiceBase.NO)
             .subscribeSms(NotificationServiceBase.NO)
@@ -66,23 +49,23 @@ public class NotificationServiceForSubscriptionUpdatedTest extends NotificationS
         doUnsubscribeWithAssertions(newSubscription, who);
     }
 
-    @Test
-    @Parameters({"appellant", "representative", "appointee"})
-    public void unsubscribeFromEmail_doesNotSendAnyEmailsOrSms(String who) {
+    @ParameterizedTest
+    @ValueSource(strings = {"appellant", "representative", "appointee"})
+    void unsubscribeFromEmail_doesNotSendAnyEmailsOrSms(String who) {
         Subscription newSubscription = getSubscription().toBuilder().subscribeEmail(NotificationServiceBase.NO).subscribeSms(NotificationServiceBase.YES).build();
         doUnsubscribeWithAssertions(newSubscription, who);
     }
 
-    @Test
-    @Parameters({"appellant", "representative", "appointee"})
-    public void unsubscribeFromSms_doesNotSendAnyEmailsOrSms(String who) {
+    @ParameterizedTest
+    @ValueSource(strings = {"appellant", "representative", "appointee"})
+    void unsubscribeFromSms_doesNotSendAnyEmailsOrSms(String who) {
         Subscription newSubscription = getSubscription().toBuilder().subscribeEmail(NotificationServiceBase.YES).subscribeSms(NotificationServiceBase.NO).build();
         doUnsubscribeWithAssertions(newSubscription, who);
     }
 
-    @Test
-    @Parameters({"appellant", "representative", "appointee"})
-    public void subscribeEmail_willSendSubscriptionEmail(String who) throws NotificationClientException {
+    @ParameterizedTest
+    @ValueSource(strings = {"appellant", "representative", "appointee"})
+    void subscribeEmail_willSendSubscriptionEmail(String who) throws NotificationClientException {
         Subscription newSubscription = getSubscription().toBuilder().email(NotificationServiceBase.EMAIL_TEST_2).subscribeEmail(NotificationServiceBase.YES).subscribeSms(NotificationServiceBase.NO).build();
         Subscription oldSubscription = getSubscription().toBuilder().subscribeEmail(NotificationServiceBase.NO).subscribeSms(NotificationServiceBase.NO).build();
         SscsCaseData newSscsCaseData = getSscsCaseData(newSubscription, who);
@@ -95,7 +78,7 @@ public class NotificationServiceForSubscriptionUpdatedTest extends NotificationS
     }
 
     @Test
-    public void subscribeMobileForAppellant_willSendSubscriptionSms() throws NotificationClientException {
+    void subscribeMobileForAppellant_willSendSubscriptionSms() throws NotificationClientException {
         String appellant = "appellant";
         Subscription newSubscription = getSubscription().toBuilder().mobile(NotificationServiceBase.MOBILE_NUMBER_2).subscribeEmail(NotificationServiceBase.NO).subscribeSms(NotificationServiceBase.YES).build();
         Subscription oldSubscription = getSubscription().toBuilder().subscribeEmail(NotificationServiceBase.NO).subscribeSms(NotificationServiceBase.NO).build();
@@ -109,7 +92,7 @@ public class NotificationServiceForSubscriptionUpdatedTest extends NotificationS
     }
 
     @Test
-    public void subscribeMobileForAppointee_willSendSubscriptionSms() throws NotificationClientException {
+    void subscribeMobileForAppointee_willSendSubscriptionSms() throws NotificationClientException {
         String appointee = "appointee";
         Subscription newSubscription = getSubscription().toBuilder().mobile(NotificationServiceBase.MOBILE_NUMBER_2).subscribeEmail(NotificationServiceBase.NO).subscribeSms(NotificationServiceBase.YES).build();
         Subscription oldSubscription = getSubscription().toBuilder().subscribeEmail(NotificationServiceBase.NO).subscribeSms(NotificationServiceBase.NO).build();
@@ -123,7 +106,7 @@ public class NotificationServiceForSubscriptionUpdatedTest extends NotificationS
     }
 
     @Test
-    public void subscribeMobileForRepresentative_willSendSubscriptionSms() throws NotificationClientException {
+    void subscribeMobileForRepresentative_willSendSubscriptionSms() throws NotificationClientException {
         String representative = "representative";
         Subscription newSubscription = getSubscription().toBuilder().mobile(NotificationServiceBase.MOBILE_NUMBER_2).subscribeEmail(NotificationServiceBase.NO).subscribeSms(NotificationServiceBase.YES).build();
         Subscription oldSubscription = getSubscription().toBuilder().subscribeEmail(NotificationServiceBase.NO).subscribeSms(NotificationServiceBase.NO).build();
@@ -137,7 +120,7 @@ public class NotificationServiceForSubscriptionUpdatedTest extends NotificationS
     }
 
     @Test
-    public void subscribeMobileAndEmailForAppellant_willSendSubscriptionEmailAndSms() throws NotificationClientException {
+    void subscribeMobileAndEmailForAppellant_willSendSubscriptionEmailAndSms() throws NotificationClientException {
         String appellant = "appellant";
         Subscription newSubscription = getSubscription().toBuilder().email(NotificationServiceBase.EMAIL_TEST_2).mobile(NotificationServiceBase.MOBILE_NUMBER_2).subscribeEmail(NotificationServiceBase.YES).subscribeSms(NotificationServiceBase.YES).build();
         Subscription oldSubscription = getSubscription().toBuilder().subscribeEmail(NotificationServiceBase.NO).subscribeSms(NotificationServiceBase.NO).build();
@@ -153,7 +136,7 @@ public class NotificationServiceForSubscriptionUpdatedTest extends NotificationS
     }
 
     @Test
-    public void subscribeMobileAndEmailForAppointee_willSendSubscriptionEmailAndSms() throws NotificationClientException {
+    void subscribeMobileAndEmailForAppointee_willSendSubscriptionEmailAndSms() throws NotificationClientException {
         String appointee = "appointee";
         Subscription newSubscription = getSubscription().toBuilder().email(NotificationServiceBase.EMAIL_TEST_2).mobile(NotificationServiceBase.MOBILE_NUMBER_2).subscribeEmail(NotificationServiceBase.YES).subscribeSms(NotificationServiceBase.YES).build();
         Subscription oldSubscription = getSubscription().toBuilder().subscribeEmail(NotificationServiceBase.NO).subscribeSms(NotificationServiceBase.NO).build();
@@ -169,7 +152,7 @@ public class NotificationServiceForSubscriptionUpdatedTest extends NotificationS
     }
 
     @Test
-    public void subscribeMobileAndEmailForRepresentative_willSendSubscriptionEmailAndSms() throws NotificationClientException {
+    void subscribeMobileAndEmailForRepresentative_willSendSubscriptionEmailAndSms() throws NotificationClientException {
         String representative = "representative";
         Subscription newSubscription = getSubscription().toBuilder().email(NotificationServiceBase.EMAIL_TEST_2).mobile(NotificationServiceBase.MOBILE_NUMBER_2).subscribeEmail(NotificationServiceBase.YES).subscribeSms(NotificationServiceBase.YES).build();
         Subscription oldSubscription = getSubscription().toBuilder().subscribeEmail(NotificationServiceBase.NO).subscribeSms(NotificationServiceBase.NO).build();
@@ -184,9 +167,9 @@ public class NotificationServiceForSubscriptionUpdatedTest extends NotificationS
         verifyNoMoreInteractions(getNotificationSender());
     }
 
-    @Test
-    @Parameters({"appellant", "representative", "appointee"})
-    public void changeEmail_willSendChangeEmailToOldAndNewEmail(String who) throws NotificationClientException {
+    @ParameterizedTest
+    @ValueSource(strings = {"appellant", "representative", "appointee"})
+    void changeEmail_willSendChangeEmailToOldAndNewEmail(String who) throws NotificationClientException {
         SscsCaseData newSscsCaseData = getSscsCaseData(getSubscription(), who);
 
         Subscription oldSubscription = getSubscription().toBuilder().email(NotificationServiceBase.EMAIL_TEST_2).build();
@@ -203,7 +186,7 @@ public class NotificationServiceForSubscriptionUpdatedTest extends NotificationS
     }
 
     @Test
-    public void changeMobileForAppellant_willSendChangeSmsToOldAndNewMobile() throws NotificationClientException {
+    void changeMobileForAppellant_willSendChangeSmsToOldAndNewMobile() throws NotificationClientException {
         String appellant = "appellant";
         SscsCaseData newSscsCaseData = getSscsCaseData(getSubscription(), appellant);
 
@@ -221,7 +204,7 @@ public class NotificationServiceForSubscriptionUpdatedTest extends NotificationS
     }
 
     @Test
-    public void changeMobileForAppointee_willSendChangeSmsToOldAndNewMobile() throws NotificationClientException {
+    void changeMobileForAppointee_willSendChangeSmsToOldAndNewMobile() throws NotificationClientException {
         String appointee = "appointee";
         SscsCaseData newSscsCaseData = getSscsCaseData(getSubscription(), appointee);
 
@@ -239,7 +222,7 @@ public class NotificationServiceForSubscriptionUpdatedTest extends NotificationS
     }
 
     @Test
-    public void changeMobileForRepresentative_willSendChangeSmsToOldAndNewMobile() throws NotificationClientException {
+    void changeMobileForRepresentative_willSendChangeSmsToOldAndNewMobile() throws NotificationClientException {
         String representative = "representative";
 
         SscsCaseData newSscsCaseData = getSscsCaseData(getSubscription(), representative);
@@ -258,7 +241,7 @@ public class NotificationServiceForSubscriptionUpdatedTest extends NotificationS
     }
 
     @Test
-    public void changeMobileAndEmailForAppellant_willSendChangeSmsToOldAndNewMobileAndEmail() throws NotificationClientException {
+    void changeMobileAndEmailForAppellant_willSendChangeSmsToOldAndNewMobileAndEmail() throws NotificationClientException {
         String appellant = "appellant";
         SscsCaseData newSscsCaseData = getSscsCaseData(getSubscription(), appellant);
 
@@ -278,7 +261,7 @@ public class NotificationServiceForSubscriptionUpdatedTest extends NotificationS
     }
 
     @Test
-    public void changeMobileAndEmailForAppointee_willSendChangeSmsToOldAndNewMobileAndEmail() throws NotificationClientException {
+    void changeMobileAndEmailForAppointee_willSendChangeSmsToOldAndNewMobileAndEmail() throws NotificationClientException {
         String appointee = "appointee";
         SscsCaseData newSscsCaseData = getSscsCaseData(getSubscription(), appointee);
 
@@ -298,7 +281,7 @@ public class NotificationServiceForSubscriptionUpdatedTest extends NotificationS
     }
 
     @Test
-    public void changeMobileAndEmailForRepresentative_willSendChangeSmsToOldAndNewMobileAndEmail() throws NotificationClientException {
+    void changeMobileAndEmailForRepresentative_willSendChangeSmsToOldAndNewMobileAndEmail() throws NotificationClientException {
         String representative = "representative";
         SscsCaseData newSscsCaseData = getSscsCaseData(getSubscription(), representative);
 

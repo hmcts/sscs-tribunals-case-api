@@ -1,7 +1,6 @@
 package uk.gov.hmcts.reform.sscs.callback;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNull;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -15,17 +14,13 @@ import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.stream.Collectors;
-import junitparams.JUnitParamsRunner;
-import junitparams.NamedParameters;
-import junitparams.Parameters;
 import org.apache.commons.io.FileUtils;
-import org.junit.Assert;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.ArgumentCaptor;
 import org.springframework.http.HttpStatus;
 import org.springframework.mock.web.MockHttpServletResponse;
@@ -39,8 +34,7 @@ import uk.gov.hmcts.reform.sscs.model.docassembly.Paragraph;
 import uk.gov.hmcts.reform.sscs.model.docassembly.TemplateComponent;
 import uk.gov.hmcts.reform.sscs.model.docassembly.WriteFinalDecisionTemplateContent;
 
-@RunWith(JUnitParamsRunner.class)
-public class GenWriteFinalDecisionIt extends WriteFinalDecisionItBase {
+class GenWriteFinalDecisionIt extends WriteFinalDecisionItBase {
 
     @Test
     public void callToMidEventCallback_willValidateTheDate() throws Exception {
@@ -51,8 +45,8 @@ public class GenWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(1, result.getErrors().size());
-        assertEquals("Decision notice end date must be after decision notice start date", result.getErrors().toArray()[0]);
+        assertThat(result.getErrors()).hasSize(1);
+        assertThat(result.getErrors().toArray()[0]).isEqualTo("Decision notice end date must be after decision notice start date");
     }
 
     @Test
@@ -61,177 +55,30 @@ public class GenWriteFinalDecisionIt extends WriteFinalDecisionItBase {
     }
 
     @Test
-    public void callToAboutToSubmitHandler_willWriteManuallyUploadedFinalDecisionToCase() throws Exception {
+    void callToAboutToSubmitHandler_willWriteManuallyUploadedFinalDecisionToCase() throws Exception {
         setup("callback/writeFinalDecisionManualUploadDescriptorDLA.json");
 
         MockHttpServletResponse response = getResponse(getRequestWithAuthHeader(json, "/ccdAboutToSubmit"));
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(Collections.EMPTY_SET, result.getErrors());
+        assertThat(result.getErrors()).isEmpty();
 
-        assertNull(result.getData().getOutcome());
+        assertThat(result.getData().getOutcome()).isNull();
 
-        assertEquals(DRAFT_DECISION_NOTICE.getValue(), result.getData().getInternalCaseDocumentData().getSscsInternalDocument().getFirst().getValue().getDocumentType());
-        assertEquals(LocalDate.now().toString(), result.getData().getInternalCaseDocumentData().getSscsInternalDocument().getFirst().getValue().getDocumentDateAdded());
-        assertEquals("Draft Decision Notice generated on " + LocalDate.now().format(DateTimeFormatter.ofPattern("dd-MM-yyyy")) + ".pdf", result.getData().getInternalCaseDocumentData().getSscsInternalDocument().getFirst().getValue().getDocumentFileName());
+        assertThat(result.getData().getInternalCaseDocumentData().getSscsInternalDocument().getFirst().getValue().getDocumentType()).isEqualTo(DRAFT_DECISION_NOTICE.getValue());
+        assertThat(result.getData().getInternalCaseDocumentData().getSscsInternalDocument().getFirst().getValue().getDocumentDateAdded()).isEqualTo(LocalDate.now().toString());
+        assertThat(result.getData().getInternalCaseDocumentData().getSscsInternalDocument().getFirst().getValue().getDocumentFileName()).isEqualTo("Draft Decision Notice generated on " + LocalDate.now().format(DateTimeFormatter.ofPattern("dd-MM-yyyy")) + ".pdf");
     }
 
-    @NamedParameters("noAwardComparisons")
-    @SuppressWarnings("unused")
-    private Object[] noAwardComparisons() {
-        return new Object[] {
-            new Object[] {"lower", false, true, false},
-            new Object[] {"same", false, false, false},
-            new Object[] {"lower", false, true, true},
-            new Object[] {"same", false, false, true}
-        };
-    }
-
-    @NamedParameters("noAwardNoAwardComparisons")
-    @SuppressWarnings("unused")
-    private Object[] noAwardNoAwardComparisons() {
-        return new Object[] {
-            new Object[] {"lower", "lower", false, true, false},
-            new Object[] {"lower", "same", false, true, false},
-            new Object[] {"same", "lower", false, true, false},
-            new Object[] {"same", "same", false, false, false},
-            new Object[] {"lower", "lower", false, true, true},
-            new Object[] {"lower", "same", false, true, true},
-            new Object[] {"same", "lower", false, true, true},
-            new Object[] {"same", "same", false, false, true}
-        };
-    }
-
-    @NamedParameters("noAwardStandardRateComparisons")
-    @SuppressWarnings("unused")
-    private Object[] noAwardStandardRateComparisons() {
-        return new Object[] {
-            new Object[] {"lower", "lower", false, true, false},
-            new Object[] {"lower", "same", false, true, false},
-            new Object[] {"lower", "higher", true, true, false},
-            new Object[] {"same", "lower", false, true, false},
-            new Object[] {"same", "same", false, false, false},
-            new Object[] {"same", "higher", true, true, false},
-            new Object[] {"lower", "lower", false, true, true},
-            new Object[] {"lower", "same", false, true, true},
-            new Object[] {"lower", "higher", true, true, true},
-            new Object[] {"same", "lower", false, true, true},
-            new Object[] {"same", "same", false, false, true},
-            new Object[] {"same", "higher", true, true, true}
-        };
-    }
-
-    @NamedParameters("noAwardEnhancedRateComparisons")
-    @SuppressWarnings("unused")
-    private Object[] noAwardEnhancedRateComparisons() {
-        return new Object[] {
-            new Object[] {"lower", "same", false, true, false},
-            new Object[] {"lower", "higher", true, true, false},
-            new Object[] {"same", "same", false, false, false},
-            new Object[] {"same", "higher", true, true, false},
-            new Object[] {"lower", "same", false, true, true},
-            new Object[] {"lower", "higher", true, true, true},
-            new Object[] {"same", "same", false, false, true},
-            new Object[] {"same", "higher", true, true, true}
-        };
-    }
-
-    @NamedParameters("standardRateComparisons")
-    @SuppressWarnings("unused")
-    private Object[] standardRateComparisons() {
-        return new Object[] {
-            new Object[] {"lower", false, true, false},
-            new Object[] {"same", false, false, false},
-            new Object[] {"higher", true, true, false},
-            new Object[] {"lower", false, true, true},
-            new Object[] {"same", false, false, true},
-            new Object[] {"higher", true, true, true}
-        };
-    }
-
-    @NamedParameters("allowed")
-    @SuppressWarnings("unused")
-    private Object[] allowed() {
+    private static Object[] allowed() {
         return new Object[] {
             new Object[] {false},
             new Object[] {true}
         };
     }
 
-    @NamedParameters("standardRateStandardRateComparisons")
-    @SuppressWarnings("unused")
-    private Object[] standardRateStandardRateComparisons() {
-        return new Object[] {
-            new Object[] {"lower", "lower", false, true, false},
-            new Object[] {"same", "lower", false, true, false},
-            new Object[] {"higher", "lower", true, true, false},
-            new Object[] {"lower", "same", false, true, false},
-            new Object[] {"same", "same", false, false, false},
-            new Object[] {"higher", "same", true, true, false},
-            new Object[] {"lower", "higher", true, true, false},
-            new Object[] {"same", "higher", true, true, false},
-            new Object[] {"higher", "higher", true, true, false},
-            new Object[] {"lower", "lower", false, true, true},
-            new Object[] {"same", "lower", false, true, true},
-            new Object[] {"higher", "lower", true, true, true},
-            new Object[] {"lower", "same", false, true, true},
-            new Object[] {"same", "same", false, false, true},
-            new Object[] {"higher", "same", true, true, true},
-            new Object[] {"lower", "higher", true, true, true},
-            new Object[] {"same", "higher", true, true, true},
-            new Object[] {"higher", "higher", true, true, true},
-        };
-    }
-
-    @NamedParameters("standardRateEnhancedRateComparisons")
-    @SuppressWarnings("unused")
-    private Object[] standardRateEnhancedRateComparisons() {
-        return new Object[] {
-            new Object[] {"lower", "same", false, true, false},
-            new Object[] {"same", "same", false, false, false},
-            new Object[] {"higher", "same", true, true, false},
-            new Object[] {"lower", "higher", true, true, false},
-            new Object[] {"same", "higher", true, true, false},
-            new Object[] {"higher", "higher", true, true, false},
-            new Object[] {"lower", "same", false, true, true},
-            new Object[] {"same", "same", false, false, true},
-            new Object[] {"higher", "same", true, true, true},
-            new Object[] {"lower", "higher", true, true, true},
-            new Object[] {"same", "higher", true, true, true},
-            new Object[] {"higher", "higher", true, true, true}
-        };
-    }
-
-    @NamedParameters("enhancedRateEnhancedRateComparisons")
-    @SuppressWarnings("unused")
-    private Object[] enhancedRateEnhancedRateComparisons() {
-        return new Object[] {
-            new Object[] {"same", "same", false, false, false},
-            new Object[] {"higher", "same", true, true, false},
-            new Object[] {"same", "higher", true, true, false},
-            new Object[] {"higher", "higher", true, true, false},
-            new Object[] {"same", "same", false, false, true},
-            new Object[] {"higher", "same", true, true, true},
-            new Object[] {"same", "higher", true, true, true},
-            new Object[] {"higher", "higher", true, true, true}
-        };
-    }
-
-    @NamedParameters("enhancedRateComparisons")
-    @SuppressWarnings("unused")
-    private Object[] enhancedRateComparisons() {
-        return new Object[] {
-            new Object[] {"same", false, false, false},
-            new Object[] {"higher", true, true, false},
-            new Object[] {"same", false, false, true},
-            new Object[] {"higher", true, true, true}
-        };
-    }
-
-    @NamedParameters("hearingTypeCombinations")
-    @SuppressWarnings("unused")
-    private Object[] hearingTypeCombinations() {
+    private static Object[] hearingTypeCombinations() {
         return new Object[] {
             new Object[] {"video", true, false},
             new Object[] {"video", true, true},
@@ -256,13 +103,14 @@ public class GenWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         };
     }
 
+    @Override
     protected String getJson(String fileLocation) throws IOException {
         String path = Objects.requireNonNull(getClass().getClassLoader()
             .getResource(fileLocation)).getFile();
         return FileUtils.readFileToString(new File(path), StandardCharsets.UTF_8.name());
     }
 
-    public String getJsonCallbackForTestAndReplace(String fileLocation, List<String> replaceKeys, List<String> replaceValues) throws IOException {
+    String getJsonCallbackForTestAndReplace(String fileLocation, List<String> replaceKeys, List<String> replaceValues) throws IOException {
         String result = getJson(fileLocation);
         for (int i = 0; i < replaceKeys.size(); i++) {
             result = result.replace(replaceKeys.get(i), replaceValues.get(i));
@@ -270,37 +118,32 @@ public class GenWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         return result;
     }
 
-    private String replaceNewLines(String pdfText) {
-        return pdfText.replaceAll("-\n", "-").replaceAll("[\\n\\t]", " ").replaceAll("\\s{2,}", " ");
-    }
-
     private void assertIsParagraphWithText(List<TemplateComponent<?>> components, int paragraphNumber, String text) {
         List<TemplateComponent<?>> filteredComponents = components.stream().filter(c -> c.isParagraph()).collect(Collectors.toList());
         Paragraph paragraph = Paragraph.class.cast(filteredComponents.get(paragraphNumber - 1));
-        Assert.assertEquals(text, paragraph.getContent());
+        assertThat(paragraph.getContent()).isEqualTo(text);
     }
 
     private void assertIsDescriptorTableWithDescriptors(List<TemplateComponent<?>> components, int componentIndex, Descriptor... descriptors) {
         DescriptorTable table = DescriptorTable.class.cast(components.get(componentIndex));
         List<Descriptor> tableDescriptors = table.getContent();
         tableDescriptors.forEach(c -> System.out.println(c.getActivityQuestionValue()));
-        Assert.assertEquals(descriptors.length, tableDescriptors.size());
+        assertThat(tableDescriptors.size()).isEqualTo(descriptors.length);
         for (int i = 0; i < descriptors.length; i++) {
-            System.out.println(tableDescriptors.get(i));
-            Assert.assertEquals(descriptors[i].getActivityAnswerPoints(), tableDescriptors.get(i).getActivityAnswerPoints());
-            Assert.assertEquals(descriptors[i].getActivityAnswerValue(), tableDescriptors.get(i).getActivityAnswerValue());
-            Assert.assertEquals(descriptors[i].getActivityQuestionValue(), tableDescriptors.get(i).getActivityQuestionValue());
-            Assert.assertEquals(descriptors[i].getActivityQuestionNumber(), tableDescriptors.get(i).getActivityQuestionNumber());
-            Assert.assertEquals(descriptors[i].getActivityAnswerLetter(), tableDescriptors.get(i).getActivityAnswerLetter());
+            assertThat(tableDescriptors.get(i).getActivityAnswerPoints()).isEqualTo(descriptors[i].getActivityAnswerPoints());
+            assertThat(tableDescriptors.get(i).getActivityAnswerValue()).isEqualTo(descriptors[i].getActivityAnswerValue());
+            assertThat(tableDescriptors.get(i).getActivityQuestionValue()).isEqualTo(descriptors[i].getActivityQuestionValue());
+            assertThat(tableDescriptors.get(i).getActivityQuestionNumber()).isEqualTo(descriptors[i].getActivityQuestionNumber());
+            assertThat(tableDescriptors.get(i).getActivityAnswerLetter()).isEqualTo(descriptors[i].getActivityAnswerLetter());
         }
     }
 
-    @Test
-    @Parameters(named = "allowed")
-    public void nonDescriptorFlow_shouldGeneratePdfWithExpectedText(boolean allowed) throws Exception {
+    @ParameterizedTest
+    @MethodSource("allowed")
+    void nonDescriptorFlow_shouldGeneratePdfWithExpectedText(boolean allowed) throws Exception {
         setup();
         String json = getJsonCallbackForTestAndReplace("callback/dlaScenarioCallbackNonDescriptorFlow.json", Arrays.asList("ALLOWED_OR_REFUSED"),
-            Arrays.asList(allowed ? "allowed" : "refused"));
+            List.of(allowed ? "allowed" : "refused"));
 
         String documentUrl = "document.url";
         when(generateFile.assemble(any())).thenReturn(documentUrl);
@@ -314,9 +157,9 @@ public class GenWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(Collections.EMPTY_SET, result.getErrors());
+        assertThat(result.getErrors()).isEmpty();
 
-        assertEquals(documentUrl, result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl());
+        assertThat(result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl()).isEqualTo(documentUrl);
 
         ArgumentCaptor<GenerateFileParams> capture = ArgumentCaptor.forClass(GenerateFileParams.class);
         verify(generateFile).assemble(capture.capture());
@@ -336,12 +179,12 @@ public class GenWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertIsParagraphWithText(components, 6, "Anything else.");
         assertIsParagraphWithText(components, 7,
                 "This has been a remote hearing in the form of a video hearing. The following people attended: Joe Bloggs the appellant and a representative from the First Tier Agency. The Tribunal considered the appeal bundle to page B7.");
-        Assert.assertEquals(7, components.size());
+        assertThat(components).hasSize(7);
     }
 
-    @Test
-    @Parameters(named = "allowed")
-    public void nonDescriptorFlowHmrc_shouldGeneratePdfWithExpectedText(boolean allowed) throws Exception {
+    @ParameterizedTest
+    @MethodSource("allowed")
+    void nonDescriptorFlowHmrc_shouldGeneratePdfWithExpectedText(boolean allowed) throws Exception {
         setup();
         String json = getJsonCallbackForTestAndReplace("callback/hmrcScenarioCallbackNonDescriptorFlow.json", Arrays.asList("ALLOWED_OR_REFUSED"),
             List.of(allowed ? "allowed" : "refused"));
@@ -358,9 +201,9 @@ public class GenWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(Collections.EMPTY_SET, result.getErrors());
+        assertThat(result.getErrors()).isEmpty();
 
-        assertEquals(documentUrl, result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl());
+        assertThat(result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl()).isEqualTo(documentUrl);
 
         ArgumentCaptor<GenerateFileParams> capture = ArgumentCaptor.forClass(GenerateFileParams.class);
         verify(generateFile).assemble(capture.capture());
@@ -380,12 +223,12 @@ public class GenWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertIsParagraphWithText(components, 6, "Anything else.");
         assertIsParagraphWithText(components, 7,
                 "This has been a remote hearing in the form of a video hearing. The following people attended: Joe Bloggs the appellant and a representative from the First Tier Agency. The Tribunal considered the appeal bundle to page B7.");
-        Assert.assertEquals(7, components.size());
+        assertThat(components).hasSize(7);
     }
 
-    @Test
-    @Parameters(named = "hearingTypeCombinations")
-    public void notConsideredNoAward_shouldGeneratePdfWithExpectedTextForHearingType(String hearingType, boolean appellantAttended, boolean presentingOfficerAttended) throws Exception {
+    @ParameterizedTest
+    @MethodSource("hearingTypeCombinations")
+    void notConsideredNoAward_shouldGeneratePdfWithExpectedTextForHearingType(String hearingType, boolean appellantAttended, boolean presentingOfficerAttended) throws Exception {
         setup();
         String comparedToDwpMobility = "lower";
 
@@ -421,9 +264,9 @@ public class GenWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(Collections.EMPTY_SET, result.getErrors());
+        assertThat(result.getErrors()).isEmpty();
 
-        assertEquals(documentUrl, result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl());
+        assertThat(result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl()).isEqualTo(documentUrl);
 
         ArgumentCaptor<GenerateFileParams> capture = ArgumentCaptor.forClass(GenerateFileParams.class);
         verify(generateFile).assemble(capture.capture());
@@ -515,9 +358,9 @@ public class GenWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         }
 
         if (additionalParagraph) {
-            Assert.assertEquals(10, components.size());
+            assertThat(components).hasSize(10);
         } else {
-            Assert.assertEquals(9, components.size());
+            assertThat(components).hasSize(9);
         }
     }
 

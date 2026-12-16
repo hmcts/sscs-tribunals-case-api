@@ -17,14 +17,12 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
 import java.util.List;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.test.context.junit.jupiter.SpringExtension;
 import uk.gov.hmcts.reform.sscs.ccd.domain.Adjournment;
 import uk.gov.hmcts.reform.sscs.ccd.domain.Appeal;
 import uk.gov.hmcts.reform.sscs.ccd.domain.Appellant;
@@ -57,12 +55,11 @@ import uk.gov.hmcts.reform.sscs.service.VenueService;
 import uk.gov.hmcts.reform.sscs.service.hmc.topic.HearingRequestHandler;
 import uk.gov.hmcts.reform.sscs.service.holder.ReferenceDataServiceHolder;
 
-@ExtendWith(SpringExtension.class)
 @SpringBootTest
 @AutoConfigureMockMvc(addFilters = false)
 @ActiveProfiles("integration")
 @TestPropertySource(locations = "classpath:config/application_it_updateCaseV2.properties")
-public class HearingRequestHandlerIT {
+class HearingRequestHandlerIT {
     private static final String CASE_ID = "1234123412341234";
     private static final String PROCESSING_VENUE_1 = "Cardiff";
 
@@ -96,7 +93,7 @@ public class HearingRequestHandlerIT {
     private SignLanguagesService signLanguagesService;
 
     @Test
-    public void testHearingsUpdateCaseV2() throws UpdateCaseException, TribunalsEventProcessingException, GetCaseException {
+    void testHearingsUpdateCaseV2() throws UpdateCaseException, TribunalsEventProcessingException, GetCaseException {
 
         hearingRequestHandler = new HearingRequestHandler(hearingsService, updateCcdCaseService,
                 idamService);
@@ -136,7 +133,7 @@ public class HearingRequestHandlerIT {
     }
 
     private SscsCaseDetails createSscsCaseDetails() {
-        SscsCaseDetails sscsCaseDetails = SscsCaseDetails.builder().data(
+        return SscsCaseDetails.builder().data(
             SscsCaseData.builder()
                 .ccdCaseId(CASE_ID)
                 .adjournment(Adjournment.builder().nextHearingDateType(FIRST_AVAILABLE_DATE).build())
@@ -153,18 +150,15 @@ public class HearingRequestHandlerIT {
                         .build())
                 .regionalProcessingCenter(RegionalProcessingCenter.builder().name("Bristol Magistrates").postcode("BA1 1AA").build())
                 .build()).build();
-        return sscsCaseDetails;
     }
 
     private HearingRequest deserialize(String source) {
         try {
-            HearingRequest hearingRequest = mapper.readValue(
+            return mapper.readValue(
                 source,
-                new TypeReference<HearingRequest>() {
+                new TypeReference<>() {
                 }
             );
-
-            return hearingRequest;
 
         } catch (IOException e) {
             throw new IllegalArgumentException("Could not deserialize HearingRequest", e);

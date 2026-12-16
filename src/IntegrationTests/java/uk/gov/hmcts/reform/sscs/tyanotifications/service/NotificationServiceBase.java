@@ -5,22 +5,17 @@ import static uk.gov.hmcts.reform.sscs.ccd.domain.EventType.APPEAL_RECEIVED;
 
 import java.util.ArrayList;
 import java.util.List;
-import junitparams.JUnitParamsRunner;
 import lombok.Getter;
 import lombok.Setter;
-import org.junit.Before;
-import org.junit.ClassRule;
-import org.junit.Rule;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
-import org.springframework.test.context.junit4.rules.SpringClassRule;
-import org.springframework.test.context.junit4.rules.SpringMethodRule;
 import uk.gov.hmcts.reform.sscs.ccd.domain.Address;
 import uk.gov.hmcts.reform.sscs.ccd.domain.Appeal;
 import uk.gov.hmcts.reform.sscs.ccd.domain.AppealReasons;
@@ -49,25 +44,20 @@ import uk.gov.hmcts.reform.sscs.tyanotifications.domain.notify.NotificationEvent
 import uk.gov.hmcts.reform.sscs.tyanotifications.factory.NotificationFactory;
 import uk.gov.hmcts.reform.sscs.tyanotifications.service.docmosis.PdfLetterService;
 
-@RunWith(JUnitParamsRunner.class)
 @SpringBootTest
 @ActiveProfiles("integration")
 @AutoConfigureMockMvc
 @Getter
-public class NotificationServiceBase {
-    @ClassRule
-    public static final SpringClassRule SPRING_CLASS_RULE = new SpringClassRule();
-    @Rule
-    public final SpringMethodRule springMethodRule = new SpringMethodRule();
-    static final String DATE = "2018-01-01T14:01:18.243";
+class NotificationServiceBase {
+    private static final String DATE = "2018-01-01T14:01:18.243";
     private static final String APPEAL_NUMBER = "GLSCRR";
     static final String YES = "Yes";
     static final String NO = "No";
-    static final String CASE_REFERENCE = "ABC123";
-    static final String CASE_ID = "1000001";
-    static final String EMAIL_TEST_1 = "test1@email.com";
+    private static final String CASE_REFERENCE = "ABC123";
+    private static final String CASE_ID = "1000001";
+    private static final String EMAIL_TEST_1 = "test1@email.com";
     static final String EMAIL_TEST_2 = "test2@email.com";
-    static final String MOBILE_NUMBER_1 = "+447983495065";
+    private static final String MOBILE_NUMBER_1 = "+447983495065";
     static final String MOBILE_NUMBER_2 = "+447123456789";
 
     @Setter
@@ -113,9 +103,11 @@ public class NotificationServiceBase {
         .build();
 
 
-    @Before
-    public void setup() {
-        openMocks(this);
+    private AutoCloseable mocks;
+
+    @BeforeEach
+    void setup() {
+        mocks = openMocks(this);
         notificationService = initialiseNotificationService();
 
         Mockito.when(outOfHoursCalculator.isItOutOfHours()).thenReturn(false);
@@ -127,6 +119,11 @@ public class NotificationServiceBase {
         Mockito.when(idamService.getIdamTokens()).thenReturn(idamTokens);
     }
 
+    @AfterEach
+    void closeMocks() throws Exception {
+        mocks.close();
+    }
+
     NotificationService initialiseNotificationService() {
         SendNotificationService sendNotificationService = new SendNotificationService(notificationSender,
             notificationHandler, notificationValidService, pdfLetterService, pdfStoreService);
@@ -135,7 +132,7 @@ public class NotificationServiceBase {
         );
     }
 
-    public SscsCaseData getSscsCaseData(Subscription subscription, String who) {
+    SscsCaseData getSscsCaseData(Subscription subscription, String who) {
         if (who.equals("appellant")) {
             return getSscsCaseData(subscription);
         } else if (who.equals("representative")) {
@@ -144,7 +141,7 @@ public class NotificationServiceBase {
         return getSscsCaseDataForAppointee(subscription);
     }
 
-    public SscsCaseData getSscsCaseData(Subscription subscription) {
+    SscsCaseData getSscsCaseData(Subscription subscription) {
         List<Event> events = new ArrayList<>();
         events.add(Event.builder().value(EventDetails.builder().date(NotificationServiceBase.DATE).type(APPEAL_RECEIVED.getCcdType()).build()).build());
 
@@ -176,7 +173,7 @@ public class NotificationServiceBase {
             .caseReference(NotificationServiceBase.CASE_REFERENCE).build();
     }
 
-    public SscsCaseData getSscsCaseDataForRep(Subscription subscription) {
+    SscsCaseData getSscsCaseDataForRep(Subscription subscription) {
         Subscription appellantSubscription = getSubscription().toBuilder().tya("APPELLANT_TYA").build();
         SscsCaseData sscsCaseData = getSscsCaseData(appellantSubscription);
         return sscsCaseData.toBuilder()
@@ -184,7 +181,7 @@ public class NotificationServiceBase {
             .build();
     }
 
-    public SscsCaseData getSscsCaseDataForAppointee(Subscription subscription) {
+    SscsCaseData getSscsCaseDataForAppointee(Subscription subscription) {
         SscsCaseData sscsCaseData = getSscsCaseData(subscription);
         sscsCaseData.getAppeal().getAppellant().setAppointee(Appointee.builder()
             .name(Name.builder().firstName("Appoin").lastName("Tee").build())
@@ -200,7 +197,7 @@ public class NotificationServiceBase {
             .build();
     }
 
-    public NotificationSscsCaseDataWrapper getSscsCaseDataWrapper(SscsCaseData newSscsCaseData, SscsCaseData oldSscsCaseData,
+    NotificationSscsCaseDataWrapper getSscsCaseDataWrapper(SscsCaseData newSscsCaseData, SscsCaseData oldSscsCaseData,
                                                                   NotificationEventType subscriptionUpdatedNotification) {
         return NotificationSscsCaseDataWrapper.builder()
             .newSscsCaseData(newSscsCaseData)

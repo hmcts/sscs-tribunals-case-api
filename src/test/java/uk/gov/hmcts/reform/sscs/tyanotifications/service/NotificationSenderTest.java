@@ -64,13 +64,13 @@ import uk.gov.service.notify.SendLetterResponse;
 import uk.gov.service.notify.SendSmsResponse;
 
 @ExtendWith(MockitoExtension.class)
-public class NotificationSenderTest {
+class NotificationSenderTest {
 
     private static final String SAMPLE_COVERSHEET = "pdf/direction-notice-coversheet-sample.pdf";
     private static final String LARGE_PDF = "pdf/eleven-page-test-document.pdf";
-    public static final String CASE_D = "78980909090099";
-    public static final SscsCaseData SSCS_CASE_DATA = SscsCaseData.builder().build();
-    public static final String SMS_SENDER = "sms-sender";
+    private static final String CASE_D = "78980909090099";
+    private static final SscsCaseData SSCS_CASE_DATA = SscsCaseData.builder().build();
+    private static final String SMS_SENDER = "sms-sender";
     private final String templateId = "templateId";
     private final Map<String, Object> personalisation = Collections.emptyMap();
     private final String reference = "reference";
@@ -114,7 +114,7 @@ public class NotificationSenderTest {
             .build());
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         final Boolean saveCorrespondence = false;
         notificationSender = new NotificationSender(
                 notificationClient,
@@ -128,7 +128,7 @@ public class NotificationSenderTest {
     }
 
     @Test
-    public void sendEmailToTestSenderIfMatchesPattern() throws NotificationClientException {
+    void sendEmailToTestSenderIfMatchesPattern() throws NotificationClientException {
         String emailAddress = "test123@hmcts.net";
         when(testNotificationClient.sendEmail(templateId, emailAddress, personalisation, reference))
             .thenReturn(sendEmailResponse);
@@ -146,7 +146,7 @@ public class NotificationSenderTest {
     }
 
     @Test
-    public void sendEmailToNormalSender() throws NotificationClientException {
+    void sendEmailToNormalSender() throws NotificationClientException {
         String emailAddress = "random@example.com";
         when(notificationClient.sendEmail(templateId, emailAddress, personalisation, reference))
             .thenReturn(sendEmailResponse);
@@ -160,7 +160,7 @@ public class NotificationSenderTest {
     }
 
     @Test
-    public void sendEmailToTestSenderIfOnBlacklist() throws NotificationClientException {
+    void sendEmailToTestSenderIfOnBlacklist() throws NotificationClientException {
         String emailAddress = "random@example.com";
         when(blacklist.getEmails()).thenReturn(Collections.singletonList(emailAddress));
         when(testNotificationClient.sendEmail(templateId, emailAddress, personalisation, reference))
@@ -175,7 +175,7 @@ public class NotificationSenderTest {
     }
 
     @Test
-    public void sendSmsToNormalSender() throws NotificationClientException {
+    void sendSmsToNormalSender() throws NotificationClientException {
         String phoneNumber = "07777777777";
         when(notificationClient.sendSms(templateId, phoneNumber, personalisation, reference, SMS_SENDER))
             .thenReturn(sendSmsResponse);
@@ -192,7 +192,7 @@ public class NotificationSenderTest {
     }
 
     @Test
-    public void sendSmsToTestSenderIfOnBlacklist() throws NotificationClientException {
+    void sendSmsToTestSenderIfOnBlacklist() throws NotificationClientException {
         String phoneNumber = "07777777777";
         when(blacklist.getSms()).thenReturn(Collections.singletonList(phoneNumber));
         when(testNotificationClient.sendSms(templateId, phoneNumber, personalisation, reference, SMS_SENDER))
@@ -211,7 +211,7 @@ public class NotificationSenderTest {
     }
 
     @Test
-    public void sendBundledLetterToNormalSender() throws IOException, NotificationClientException {
+    void sendBundledLetterToNormalSender() throws IOException, NotificationClientException {
         ReflectionTestUtils.setField(notificationSender, "saveCorrespondence", true);
         when(notificationClient.sendPrecompiledLetterWithInputStream(any(), any())).thenReturn(letterResponse);
         when(letterResponse.getNotificationId()).thenReturn(UUID.randomUUID());
@@ -227,7 +227,7 @@ public class NotificationSenderTest {
     }
 
     @Test
-    public void sendLargeBundledLetterToSender() throws IOException, NotificationClientException {
+    void sendLargeBundledLetterToSender() throws IOException, NotificationClientException {
         when(notificationClient.sendPrecompiledLetterWithInputStream(any(), any())).thenReturn(letterResponse);
         when(letterResponse.getNotificationId()).thenReturn(UUID.randomUUID());
         byte[] largeLetter =
@@ -240,7 +240,7 @@ public class NotificationSenderTest {
     }
 
     @Test
-    public void sendBundledLetterToSenderIfOnBlacklist() throws NotificationClientException {
+    void sendBundledLetterToSenderIfOnBlacklist() throws NotificationClientException {
         String postcode = "TS1 1ST";
         when(blacklist.getPostcodes()).thenReturn(Collections.singletonList(postcode));
         when(testNotificationClient.sendPrecompiledLetterWithInputStream(any(), any())).thenReturn(letterResponse);
@@ -255,7 +255,7 @@ public class NotificationSenderTest {
     }
 
     @Test
-    public void sendLetterToNormalSender() throws NotificationClientException {
+    void sendLetterToNormalSender() throws NotificationClientException {
         ReflectionTestUtils.setField(notificationSender, "saveCorrespondence", true);
         when(notificationClient.sendLetter(any(), any(), any())).thenReturn(sendLetterResponse);
         when(sendLetterResponse.getNotificationId()).thenReturn(UUID.randomUUID());
@@ -271,7 +271,7 @@ public class NotificationSenderTest {
     }
 
     @Test
-    public void sendLetterToSenderIfOnBlacklist() throws NotificationClientException {
+    void sendLetterToSenderIfOnBlacklist() throws NotificationClientException {
         String postcode = "TS1 1ST";
         when(blacklist.getPostcodes()).thenReturn(Collections.singletonList(postcode));
         when(testNotificationClient.sendLetter(any(), any(), any())).thenReturn(sendLetterResponse);
@@ -290,7 +290,7 @@ public class NotificationSenderTest {
     }
 
     @Test
-    public void whenAnEmailIsSentWillSaveEmailNotificationInCcd() throws NotificationClientException {
+    void whenAnEmailIsSentWillSaveEmailNotificationInCcd() throws NotificationClientException {
         ReflectionTestUtils.setField(notificationSender, "saveCorrespondence", true);
         String emailAddress = "random@example.com";
         when(notificationClient.sendEmail(templateId, emailAddress, personalisation, reference))
@@ -302,7 +302,7 @@ public class NotificationSenderTest {
 
         verifyNoInteractions(testNotificationClient);
         verify(notificationClient).sendEmail(templateId, emailAddress, personalisation, reference);
-        verify(markdownTransformationService).toHtml(eq(null));
+        verify(markdownTransformationService).toHtml(null);
 
         Correspondence expected = Correspondence.builder().value(CorrespondenceDetails.builder()
             .to(emailAddress)
@@ -316,7 +316,7 @@ public class NotificationSenderTest {
     }
 
     @Test
-    public void whenAnEmailIsSentAndEmailResponseIsNullThenWillNotSaveEmailNotificationInCcd()
+    void whenAnEmailIsSentAndEmailResponseIsNullThenWillNotSaveEmailNotificationInCcd()
             throws NotificationClientException {
         ReflectionTestUtils.setField(notificationSender, "saveCorrespondence", true);
         String emailAddress = "random@example.com";
@@ -333,7 +333,7 @@ public class NotificationSenderTest {
     }
 
     @Test
-    public void whenAnSmsIsSentWillSaveSmsNotificationInCcd() throws NotificationClientException {
+    void whenAnSmsIsSentWillSaveSmsNotificationInCcd() throws NotificationClientException {
         ReflectionTestUtils.setField(notificationSender, "saveCorrespondence", true);
 
         String smsNumber = "07999999000";
@@ -347,7 +347,7 @@ public class NotificationSenderTest {
 
         verifyNoInteractions(testNotificationClient);
         verify(notificationClient).sendSms(templateId, smsNumber, personalisation, reference, "Sender");
-        verify(markdownTransformationService).toHtml(eq(null));
+        verify(markdownTransformationService).toHtml(null);
 
         Correspondence expected = Correspondence.builder().value(CorrespondenceDetails.builder()
             .to(smsNumber)
@@ -365,7 +365,7 @@ public class NotificationSenderTest {
     }
 
     @Test
-    public void whenAnSmsIsSentAndSmsResponseIsNullThenWillNotSaveSmsNotificationInCcd()
+    void whenAnSmsIsSentAndSmsResponseIsNullThenWillNotSaveSmsNotificationInCcd()
             throws NotificationClientException {
 
         ReflectionTestUtils.setField(notificationSender, "saveCorrespondence", true);
@@ -386,7 +386,7 @@ public class NotificationSenderTest {
 
     @ParameterizedTest
     @CsvSource({"null", "NotificationClientException"})
-    public void shouldCatchAndThrowAnyExceptionFromGovNotifyOnSendEmail(String error)
+    void shouldCatchAndThrowAnyExceptionFromGovNotifyOnSendEmail(String error)
             throws NotificationClientException {
         String emailAddress = "test123@hmcts.net";
         Exception exception =
@@ -399,7 +399,7 @@ public class NotificationSenderTest {
 
     @ParameterizedTest
     @CsvSource({"null", "NotificationClientException"})
-    public void shouldCatchAndThrowAnyExceptionFromGovNotifyOnSendSms(String error) throws NotificationClientException {
+    void shouldCatchAndThrowAnyExceptionFromGovNotifyOnSendSms(String error) throws NotificationClientException {
         String smsNumber = "07999999000";
         Exception exception =
                 (error.equals("null")) ? new NullPointerException(error) : new NotificationClientException(error);
@@ -413,7 +413,7 @@ public class NotificationSenderTest {
 
     @ParameterizedTest
     @CsvSource({"null", "NotificationClientException"})
-    public void shouldCatchAndThrowAnyExceptionFromGovNotifyOnSendLetter(String error)
+    void shouldCatchAndThrowAnyExceptionFromGovNotifyOnSendLetter(String error)
             throws NotificationClientException {
         String postcode = "TS1 1ST";
         Address address = Address.builder()
@@ -428,7 +428,7 @@ public class NotificationSenderTest {
 
     @ParameterizedTest
     @CsvSource({"null", "NotificationClientException"})
-    public void shouldCatchAndThrowAnyExceptionFromGovNotifyOnSendBundledLetter(String error) throws NotificationClientException, IOException {
+    void shouldCatchAndThrowAnyExceptionFromGovNotifyOnSendBundledLetter(String error) throws NotificationClientException, IOException {
         Exception exception = (error.equals("null")) ? new NullPointerException(error) : new NotificationClientException(error);
         doThrow(exception).when(notificationClient).sendPrecompiledLetterWithInputStream(any(), any());
         byte[] sampleDirectionCoversheet =
@@ -439,7 +439,7 @@ public class NotificationSenderTest {
     }
 
     @Test
-    public void saveLetterCorrespondence() {
+    void saveLetterCorrespondence() {
         byte[] sampleLetter = "Letter".getBytes();
 
         notificationSender
@@ -456,26 +456,26 @@ public class NotificationSenderTest {
     }
 
     @Test
-    public void saveLetterCorrespondence_emptyLetter() {
+    void saveLetterCorrespondence_emptyLetter() {
         notificationSender
                 .saveLettersToReasonableAdjustment(null, APPEAL_RECEIVED, "Bob Squires", CASE_D, APPELLANT);
         verifyNoInteractions(saveCorrespondenceAsyncService);
     }
 
     @Test
-    public void recoverWillConsumeThrowable() {
+    void recoverWillConsumeThrowable() {
         notificationSender.getBackendResponseFallback(new NotificationClientException("400 BadRequestError"));
     }
 
     @Test
-    public void formatter_returnsCorrectYearAtEndOfYear() {
+    void formatter_returnsCorrectYearAtEndOfYear() {
         final String dateFormat = LocalDateTime.of(2020, 12, 31, 12, 0, 0)
                 .atZone(ZONE_ID_LONDON).format(DATE_TIME_FORMATTER);
         assertThat(dateFormat, is("31 Dec 2020 12:00"));
     }
 
     @Test
-    public void formatter_returnsCorrectYearAtStartOfYear() {
+    void formatter_returnsCorrectYearAtStartOfYear() {
         final String dateFormat = LocalDateTime.of(2021, 1, 1, 12, 0, 0)
                 .atZone(ZONE_ID_LONDON).format(DATE_TIME_FORMATTER);
         assertThat(dateFormat, is("1 Jan 2021 12:00"));

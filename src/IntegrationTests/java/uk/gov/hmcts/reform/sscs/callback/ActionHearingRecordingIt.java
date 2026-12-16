@@ -1,13 +1,8 @@
 package uk.gov.hmcts.reform.sscs.callback;
 
-import static org.hamcrest.MatcherAssert.assertThat;
-import static org.hamcrest.Matchers.empty;
-import static org.hamcrest.Matchers.not;
-import static org.hamcrest.core.Is.is;
-import static org.junit.Assert.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.BDDMockito.given;
-import static org.mockito.MockitoAnnotations.openMocks;
 import static uk.gov.hmcts.reform.sscs.ccd.callback.CallbackType.ABOUT_TO_START;
 import static uk.gov.hmcts.reform.sscs.ccd.callback.CallbackType.ABOUT_TO_SUBMIT;
 import static uk.gov.hmcts.reform.sscs.ccd.callback.CallbackType.MID_EVENT;
@@ -28,13 +23,12 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import junitparams.JUnitParamsRunner;
-import junitparams.Parameters;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import uk.gov.hmcts.reform.sscs.ccd.callback.PreSubmitCallbackResponse;
 import uk.gov.hmcts.reform.sscs.ccd.domain.Appeal;
@@ -65,17 +59,16 @@ import uk.gov.hmcts.reform.sscs.service.FooterService;
 
 @SpringBootTest
 @AutoConfigureMockMvc
-@RunWith(JUnitParamsRunner.class)
-public class ActionHearingRecordingIt extends AbstractEventIt {
+class ActionHearingRecordingIt extends AbstractEventIt {
 
     @MockitoBean
     private FooterService footerService;
 
     private SscsCaseData sscsCaseData;
 
-    @Before
-    public void setup() throws IOException {
-        openMocks(this);
+    @Override
+    @BeforeEach
+    void setup() throws IOException {
         super.setup();
 
         Hearing hearing1 = Hearing.builder().value(
@@ -112,9 +105,9 @@ public class ActionHearingRecordingIt extends AbstractEventIt {
 
 
 
-    @Test
-    @Parameters({"REPRESENTATIVE", "APPELLANT", "DWP", "JOINT_PARTY"})
-    public void midEventChangingRequestFromRefusedToGrantedReturnsWarning(PartyItemList party) throws Exception {
+    @ParameterizedTest
+    @ValueSource(strings = {"REPRESENTATIVE", "APPELLANT", "DWP", "JOINT_PARTY"})
+    void midEventChangingRequestFromRefusedToGrantedReturnsWarning(PartyItemList party) throws Exception {
 
         setRefusedHearingsForParty(sscsCaseData, party, null);
 
@@ -125,14 +118,14 @@ public class ActionHearingRecordingIt extends AbstractEventIt {
 
         PreSubmitCallbackResponse<SscsCaseData> response = assertResponseOkAndGetResult(MID_EVENT);
 
-        assertThat(response.getErrors().size(), is(0));
-        assertThat(response.getWarnings().size(), is(1));
-        assertThat(response.getWarnings().iterator().next(), is("Are you sure you want to change the request status"));
+        assertThat(response.getErrors()).isEmpty();
+        assertThat(response.getWarnings()).hasSize(1);
+        assertThat(response.getWarnings().iterator().next()).isEqualTo("Are you sure you want to change the request status");
     }
 
 
     @Test
-    public void midEventGivenCaseWithOtherPartiesAndExistingHearingRecordingRequestForSelectedHearing_thenBuildTheOtherPartyUi() throws Exception {
+    void midEventGivenCaseWithOtherPartiesAndExistingHearingRecordingRequestForSelectedHearing_thenBuildTheOtherPartyUi() throws Exception {
 
         sscsCaseData.getSscsHearingRecordingCaseData().setProcessHearingRecordingRequest(ProcessHearingRecordingRequest.builder()
                 .hearingId(HEARING.getValue().getHearingId())
@@ -156,27 +149,27 @@ public class ActionHearingRecordingIt extends AbstractEventIt {
         PreSubmitCallbackResponse<SscsCaseData> response = assertResponseOkAndGetResult(MID_EVENT, "selectHearing");
 
 
-        assertThat(response.getErrors().size(), is(0));
-        assertThat(response.getWarnings().size(), is(0));
-        assertThat(response.getData().getSscsHearingRecordingCaseData().getOtherPartyHearingRecordingReqUi().size(), is(2));
-        assertThat(response.getData().getSscsHearingRecordingCaseData().getOtherPartyHearingRecordingReqUi().get(0).getValue().getOtherPartyName(), is("Harry Kane"));
-        assertThat(response.getData().getSscsHearingRecordingCaseData().getOtherPartyHearingRecordingReqUi().get(0).getValue().getHearingRecordingStatus().getValue().getCode(), is("Granted"));
-        assertThat(response.getData().getSscsHearingRecordingCaseData().getOtherPartyHearingRecordingReqUi().get(0).getValue().getHearingRecordingStatus().getListItems().size(), is(2));
-        assertThat(response.getData().getSscsHearingRecordingCaseData().getOtherPartyHearingRecordingReqUi().get(1).getValue().getOtherPartyName(), is("Wendy Smith - Representative"));
-        assertThat(response.getData().getSscsHearingRecordingCaseData().getOtherPartyHearingRecordingReqUi().get(1).getValue().getHearingRecordingStatus().getValue().getCode(), is(""));
+        assertThat(response.getErrors()).isEmpty();
+        assertThat(response.getWarnings()).isEmpty();
+        assertThat(response.getData().getSscsHearingRecordingCaseData().getOtherPartyHearingRecordingReqUi()).hasSize(2);
+        assertThat(response.getData().getSscsHearingRecordingCaseData().getOtherPartyHearingRecordingReqUi().getFirst().getValue().getOtherPartyName()).isEqualTo("Harry Kane");
+        assertThat(response.getData().getSscsHearingRecordingCaseData().getOtherPartyHearingRecordingReqUi().getFirst().getValue().getHearingRecordingStatus().getValue().getCode()).isEqualTo("Granted");
+        assertThat(response.getData().getSscsHearingRecordingCaseData().getOtherPartyHearingRecordingReqUi().getFirst().getValue().getHearingRecordingStatus().getListItems()).hasSize(2);
+        assertThat(response.getData().getSscsHearingRecordingCaseData().getOtherPartyHearingRecordingReqUi().get(1).getValue().getOtherPartyName()).isEqualTo("Wendy Smith - Representative");
+        assertThat(response.getData().getSscsHearingRecordingCaseData().getOtherPartyHearingRecordingReqUi().get(1).getValue().getHearingRecordingStatus().getValue().getCode()).isEqualTo("");
     }
 
     @Test
-    public void aboutToStartGivenThereAreNoHearingRecordings_ReturnError() throws Exception {
+    void aboutToStartGivenThereAreNoHearingRecordings_ReturnError() throws Exception {
         sscsCaseData.getSscsHearingRecordingCaseData().setSscsHearingRecordings(null);
         setJson(sscsCaseData, ACTION_HEARING_RECORDING_REQUEST);
         PreSubmitCallbackResponse<SscsCaseData> response = assertResponseOkAndGetResult(ABOUT_TO_START);
-        assertEquals(1, response.getErrors().size());
-        assertEquals("No hearing recordings on this case", response.getErrors().toArray()[0]);
+        assertThat(response.getErrors()).hasSize(1);
+        assertThat(response.getErrors().toArray()[0]).isEqualTo("No hearing recordings on this case");
     }
 
     @Test
-    public void aboutToStartGivenThereAreMultipleHearingWithRecordings_thenAddToDynamicList() throws Exception {
+    void aboutToStartGivenThereAreMultipleHearingWithRecordings_thenAddToDynamicList() throws Exception {
         SscsHearingRecording recording1 = getHearingRecording("1");
         SscsHearingRecording recording2 = getHearingRecording("2");
         sscsCaseData.getSscsHearingRecordingCaseData().setSscsHearingRecordings(Arrays.asList(recording1, recording2));
@@ -189,18 +182,18 @@ public class ActionHearingRecordingIt extends AbstractEventIt {
         setJson(sscsCaseData, ACTION_HEARING_RECORDING_REQUEST);
         PreSubmitCallbackResponse<SscsCaseData> response = assertResponseOkAndGetResult(ABOUT_TO_START);
 
-        assertEquals(0, response.getErrors().size());
-        assertEquals(2, response.getData().getSscsHearingRecordingCaseData().getSelectHearingDetails().getListItems().size());
-        assertEquals("Venue Name2 13:00:00 01 Feb 2021", response.getData().getSscsHearingRecordingCaseData().getSelectHearingDetails().getListItems().get(0).getLabel());
-        assertEquals("2", response.getData().getSscsHearingRecordingCaseData().getSelectHearingDetails().getListItems().get(0).getCode());
-        assertEquals("Venue Name 12:00:00 01 Jan 2021", response.getData().getSscsHearingRecordingCaseData().getSelectHearingDetails().getListItems().get(1).getLabel());
-        assertEquals("1", response.getData().getSscsHearingRecordingCaseData().getSelectHearingDetails().getListItems().get(1).getCode());
+        assertThat(response.getErrors()).isEmpty();
+        assertThat(response.getData().getSscsHearingRecordingCaseData().getSelectHearingDetails().getListItems()).hasSize(2);
+        assertThat(response.getData().getSscsHearingRecordingCaseData().getSelectHearingDetails().getListItems().getFirst().getLabel()).isEqualTo("Venue Name2 13:00:00 01 Feb 2021");
+        assertThat(response.getData().getSscsHearingRecordingCaseData().getSelectHearingDetails().getListItems().getFirst().getCode()).isEqualTo("2");
+        assertThat(response.getData().getSscsHearingRecordingCaseData().getSelectHearingDetails().getListItems().get(1).getLabel()).isEqualTo("Venue Name 12:00:00 01 Jan 2021");
+        assertThat(response.getData().getSscsHearingRecordingCaseData().getSelectHearingDetails().getListItems().get(1).getCode()).isEqualTo("1");
     }
 
 
-    @Test
-    @Parameters({"appellant", "representative", "jointParty"})
-    public void aboutToSubmitGivenAGrantedFromRequestedCitizenHearingRecording_thenRemoveFromRequestedListAndAddToReleasedList(String party) throws Exception {
+    @ParameterizedTest
+    @ValueSource(strings = {"appellant", "representative", "jointParty"})
+    void aboutToSubmitGivenAGrantedFromRequestedCitizenHearingRecording_thenRemoveFromRequestedListAndAddToReleasedList(String party) throws Exception {
         SscsHearingRecordingDetails recording1 = SscsHearingRecordingDetails.builder().hearingId("1").build();
         HearingRecordingRequest request1 = HearingRecordingRequest.builder().value(HearingRecordingRequestDetails
                 .builder().sscsHearingRecording(recording1)
@@ -214,21 +207,17 @@ public class ActionHearingRecordingIt extends AbstractEventIt {
 
         SscsHearingRecordingCaseData sscsHearingRecordingCaseDataResponse = response.getData()
                 .getSscsHearingRecordingCaseData();
-        assertThat("Check RequestedHearings has been reduced",
-                sscsHearingRecordingCaseDataResponse.getRequestedHearings(), is(empty()));
-        assertThat("Check DwpReleasedHearings is populated",
-                sscsHearingRecordingCaseDataResponse.getCitizenReleasedHearings(), is(not(empty())));
-        assertThat("Check DwpReleasedHearings has the correct Hearing",
-                sscsHearingRecordingCaseDataResponse.getCitizenReleasedHearings().get(0).getValue()
-                        .getSscsHearingRecording().getHearingId(), is("1"));
-        assertThat("Check DwpReleasedHearings has the correct approved date",
-                sscsHearingRecordingCaseDataResponse.getCitizenReleasedHearings().get(0).getValue()
-                        .getDateApproved(), is(LocalDate.now().toString()));
+        assertThat(sscsHearingRecordingCaseDataResponse.getRequestedHearings()).as("Check RequestedHearings has been reduced").isEmpty();
+        assertThat(sscsHearingRecordingCaseDataResponse.getCitizenReleasedHearings()).as("Check DwpReleasedHearings is populated").isNotEmpty();
+        assertThat(sscsHearingRecordingCaseDataResponse.getCitizenReleasedHearings().getFirst().getValue()
+                        .getSscsHearingRecording().getHearingId()).as("Check DwpReleasedHearings has the correct Hearing").isEqualTo("1");
+        assertThat(sscsHearingRecordingCaseDataResponse.getCitizenReleasedHearings().getFirst().getValue()
+                        .getDateApproved()).as("Check DwpReleasedHearings has the correct approved date").isEqualTo(LocalDate.now().toString());
     }
 
-    @Test
-    @Parameters({"otherParty", "otherPartyRep"})
-    public void aboutToSubmitGivenAGrantedFromRequestedCitizenHearingRecordingForOtherPartyRequest_thenRemoveFromRequestedListAndAddToReleasedList(String party) throws Exception {
+    @ParameterizedTest
+    @ValueSource(strings = {"otherParty", "otherPartyRep"})
+    void aboutToSubmitGivenAGrantedFromRequestedCitizenHearingRecordingForOtherPartyRequest_thenRemoveFromRequestedListAndAddToReleasedList(String party) throws Exception {
         SscsHearingRecordingDetails recording1 = SscsHearingRecordingDetails.builder().hearingId("1").build();
         HearingRecordingRequest request1 = HearingRecordingRequest.builder().value(HearingRecordingRequestDetails
                 .builder().sscsHearingRecording(recording1)
@@ -245,24 +234,19 @@ public class ActionHearingRecordingIt extends AbstractEventIt {
 
         SscsHearingRecordingCaseData sscsHearingRecordingCaseDataResponse = response.getData()
                 .getSscsHearingRecordingCaseData();
-        assertThat("Check RequestedHearings has been reduced",
-                sscsHearingRecordingCaseDataResponse.getRequestedHearings(), is(empty()));
-        assertThat("Check DwpReleasedHearings is populated",
-                sscsHearingRecordingCaseDataResponse.getCitizenReleasedHearings(), is(not(empty())));
-        assertThat("Check DwpReleasedHearings has the correct Hearing",
-                sscsHearingRecordingCaseDataResponse.getCitizenReleasedHearings().get(0).getValue()
-                        .getSscsHearingRecording().getHearingId(), is("1"));
-        assertThat("Check DwpReleasedHearings has the correct approved date",
-                sscsHearingRecordingCaseDataResponse.getCitizenReleasedHearings().get(0).getValue()
-                        .getDateApproved(), is(LocalDate.now().toString()));
-        assertThat("Check DwpReleasedHearings has the correct other party id",
-                sscsHearingRecordingCaseDataResponse.getCitizenReleasedHearings().get(0).getValue()
-                        .getOtherPartyId(), is("op_id1"));
+        assertThat(sscsHearingRecordingCaseDataResponse.getRequestedHearings()).as("Check RequestedHearings has been reduced").isEmpty();
+        assertThat(sscsHearingRecordingCaseDataResponse.getCitizenReleasedHearings()).as("Check DwpReleasedHearings is populated").isNotEmpty();
+        assertThat(sscsHearingRecordingCaseDataResponse.getCitizenReleasedHearings().getFirst().getValue()
+                        .getSscsHearingRecording().getHearingId()).as("Check DwpReleasedHearings has the correct Hearing").isEqualTo("1");
+        assertThat(sscsHearingRecordingCaseDataResponse.getCitizenReleasedHearings().getFirst().getValue()
+                        .getDateApproved()).as("Check DwpReleasedHearings has the correct approved date").isEqualTo(LocalDate.now().toString());
+        assertThat(sscsHearingRecordingCaseDataResponse.getCitizenReleasedHearings().getFirst().getValue()
+                        .getOtherPartyId()).as("Check DwpReleasedHearings has the correct other party id").isEqualTo("op_id1");
     }
 
 
     @Test
-    public void aboutToSubmitGivenAGrantedFromRequestedDwpHearingRecording_thenRemoveFromRequestedListAndAddToReleasedListAndDwpStatusReleased() throws Exception {
+    void aboutToSubmitGivenAGrantedFromRequestedDwpHearingRecording_thenRemoveFromRequestedListAndAddToReleasedListAndDwpStatusReleased() throws Exception {
         SscsHearingRecordingDetails recording1 = SscsHearingRecordingDetails.builder().hearingId("1").build();
         HearingRecordingRequest request1 = HearingRecordingRequest.builder().value(HearingRecordingRequestDetails
                 .builder().sscsHearingRecording(recording1)
@@ -277,18 +261,13 @@ public class ActionHearingRecordingIt extends AbstractEventIt {
 
         SscsHearingRecordingCaseData sscsHearingRecordingCaseDataResponse = response.getData()
                 .getSscsHearingRecordingCaseData();
-        assertThat("Check RequestedHearings has been reduced",
-                sscsHearingRecordingCaseDataResponse.getRequestedHearings(), is(empty()));
-        assertThat("Check DwpReleasedHearings is populated",
-                sscsHearingRecordingCaseDataResponse.getDwpReleasedHearings(), is(not(empty())));
-        assertThat("Check DwpReleasedHearings has the correct Hearing",
-                sscsHearingRecordingCaseDataResponse.getDwpReleasedHearings().get(0).getValue()
-                        .getSscsHearingRecording().getHearingId(), is("1"));
-        assertThat("Check DwpReleasedHearings has the correct approved date",
-                sscsHearingRecordingCaseDataResponse.getDwpReleasedHearings().get(0).getValue()
-                        .getDateApproved(), is(LocalDate.now().toString()));
-        assertThat("Check DwpState is PROCESSED", response.getData().getDwpState(),
-                is(DwpState.HEARING_RECORDING_PROCESSED));
+        assertThat(sscsHearingRecordingCaseDataResponse.getRequestedHearings()).as("Check RequestedHearings has been reduced").isEmpty();
+        assertThat(sscsHearingRecordingCaseDataResponse.getDwpReleasedHearings()).as("Check DwpReleasedHearings is populated").isNotEmpty();
+        assertThat(sscsHearingRecordingCaseDataResponse.getDwpReleasedHearings().getFirst().getValue()
+                        .getSscsHearingRecording().getHearingId()).as("Check DwpReleasedHearings has the correct Hearing").isEqualTo("1");
+        assertThat(sscsHearingRecordingCaseDataResponse.getDwpReleasedHearings().getFirst().getValue()
+                        .getDateApproved()).as("Check DwpReleasedHearings has the correct approved date").isEqualTo(LocalDate.now().toString());
+        assertThat(response.getData().getDwpState()).as("Check DwpState is PROCESSED").isEqualTo(DwpState.HEARING_RECORDING_PROCESSED);
     }
 
 }

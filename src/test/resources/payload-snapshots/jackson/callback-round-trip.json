@@ -1,0 +1,175 @@
+{
+  "addedDocuments" : null,
+  "appeal" : {
+    "appealReasons" : { },
+    "appellant" : {
+      "address" : {
+        "county" : "Essex",
+        "line1" : "2 Drake Close",
+        "line2" : "Hutton",
+        "postcode" : "CM13 1AQ",
+        "town" : "Brentwood"
+      },
+      "appointee" : null,
+      "contact" : {
+        "email" : null,
+        "mobile" : null,
+        "phone" : "01424 752419"
+      },
+      "id" : "<uuid>",
+      "identity" : {
+        "dob" : "1900-01-01",
+        "nino" : "JT 12 34 56 D"
+      },
+      "isAddressSameAsAppointee" : null,
+      "isAppointee" : null,
+      "name" : {
+        "firstName" : "AN",
+        "lastName" : "Test",
+        "title" : "Miss"
+      },
+      "organisation" : null,
+      "role" : null
+    },
+    "benefitType" : {
+      "code" : "ESA",
+      "description" : "Employment Support Allowance"
+    },
+    "hearingOptions" : {
+      "languages" : null,
+      "other" : "No",
+      "wantsToAttend" : "No"
+    },
+    "hearingSubtype" : null,
+    "hearingType" : "paper",
+    "mrnDetails" : {
+      "dwpIssuingOffice" : null,
+      "mrnDate" : null,
+      "mrnLateReason" : null,
+      "mrnMissingReason" : null
+    },
+    "receivedVia" : "PAPER",
+    "rep" : {
+      "address" : {
+        "county" : "County",
+        "line1" : "123 Hairy Lane",
+        "line2" : "Off Hairy Park",
+        "postcode" : "TS3 3ST",
+        "town" : "Town"
+      },
+      "contact" : {
+        "email" : "harry.potter@wizards.com",
+        "mobile" : "07411999999",
+        "phone" : null
+      },
+      "hasRepresentative" : "Yes",
+      "id" : "<uuid>",
+      "identity" : null,
+      "name" : {
+        "firstName" : "Harry",
+        "lastName" : "Potter",
+        "title" : "Mr"
+      },
+      "organisation" : "HP Ltd"
+    },
+    "signer" : null
+  },
+  "caseReference" : "SC022/14/12423",
+  "createdInGapsFrom" : "CREATED_IN_GAPS_FROM",
+  "dwpTimeExtension" : [ ],
+  "events" : [ {
+    "value" : {
+      "date" : "2018-07-05T14:38:26.443",
+      "description" : "Appeal dormant",
+      "type" : "appealDormant"
+    }
+  }, {
+    "value" : {
+      "date" : "2018-05-09T11:16:01.867",
+      "description" : "Response received",
+      "type" : "responseReceived"
+    }
+  }, {
+    "value" : {
+      "date" : "2018-02-09T14:38:26.443",
+      "description" : "Hearing booked",
+      "type" : "hearingBooked"
+    }
+  }, {
+    "value" : {
+      "date" : "2017-10-06T09:38:25.190",
+      "description" : "Appeal received",
+      "type" : "appealReceived"
+    }
+  } ],
+  "evidence" : {
+    "documents" : [ ]
+  },
+  "evidencePresent" : "No",
+  "generatedDOB" : "1900-01-01",
+  "generatedNino" : "JT 12 34 56 D",
+  "generatedSurname" : "Test",
+  "hearings" : [ {
+    "value" : {
+      "adjourned" : "No",
+      "hearingDate" : "2018-06-01",
+      "hearingId" : "3698764",
+      "time" : "11:40:00",
+      "venue" : {
+        "address" : {
+          "county" : "",
+          "line1" : "2-10 Topping Street",
+          "line2" : "",
+          "postcode" : "FY1 3AB",
+          "town" : "Blackpool"
+        },
+        "googleMapLink" : "https://www.google.com/maps/place/2-10+Topping+Street+Blackpool+FY1+3AB/@53.820175,-3.050717",
+        "name" : "Prudential House"
+      }
+    }
+  } ],
+  "jointPartyId" : "<uuid>",
+  "region" : "BIRMINGHAM",
+  "regionalProcessingCenter" : {
+    "address1" : "HM Courts & Tribunals Service",
+    "address2" : "Social Security & Child Support Appeals",
+    "address3" : "Administrative Support Centre",
+    "address4" : "PO Box 14620",
+    "city" : "BIRMINGHAM",
+    "email" : null,
+    "epimsId" : null,
+    "faxNumber" : "0126 434 7983",
+    "hearingRoute" : null,
+    "name" : "BIRMINGHAM",
+    "phoneNumber" : "0300 123 1142",
+    "postcode" : "B16 6FR"
+  },
+  "subscriptions" : {
+    "appellantSubscription" : {
+      "email" : "sscstest+notify@greencroftconsulting.com",
+      "lastLoggedIntoMya" : null,
+      "mobile" : "07398785050",
+      "reason" : "",
+      "subscribeEmail" : "Yes",
+      "subscribeSms" : "Yes",
+      "tya" : "NpmhpYaFLa",
+      "wantSmsNotifications" : "Yes"
+    },
+    "appointeeSubscription" : null,
+    "jointPartySubscription" : null,
+    "representativeSubscription" : {
+      "email" : "",
+      "lastLoggedIntoMya" : null,
+      "mobile" : "",
+      "reason" : null,
+      "subscribeEmail" : "No",
+      "subscribeSms" : "No",
+      "tya" : "",
+      "wantSmsNotifications" : null
+    },
+    "supporterSubscription" : null
+  },
+  "workBasketHearingDate" : null,
+  "workBasketHearingDateIssued" : null,
+  "workBasketHearingEpimsId" : null
+}

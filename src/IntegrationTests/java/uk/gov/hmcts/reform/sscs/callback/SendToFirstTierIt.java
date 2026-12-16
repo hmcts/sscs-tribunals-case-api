@@ -16,8 +16,8 @@ import java.io.IOException;
 import java.util.Collections;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpStatus;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -47,7 +47,7 @@ import uk.gov.hmcts.reform.sscs.idam.IdamTokens;
     "feature.postHearingsB.enabled=true"
 })
 @AutoConfigureMockMvc
-public class SendToFirstTierIt extends AbstractEventIt {
+class SendToFirstTierIt extends AbstractEventIt {
 
     @MockitoSpyBean
     private CcdCallbackMapService ccdCallbackMapService;
@@ -65,7 +65,7 @@ public class SendToFirstTierIt extends AbstractEventIt {
     private SscsCcdConvertService sscsCcdConvertService;
 
     @BeforeEach
-    public void setup() throws IOException {
+    void setup() throws IOException {
         CcdCallbackController controller = new CcdCallbackController(authorisationService, deserializer, dispatcher);
         this.mockMvc = MockMvcBuilders.standaloneSetup(controller).build();
         mapper.findAndRegisterModules();
@@ -74,7 +74,7 @@ public class SendToFirstTierIt extends AbstractEventIt {
     }
 
     @Test
-    public void callToSubmittedHandler_SendToFirstTierSubmittedHandler() throws Exception {
+    void callToSubmittedHandler_SendToFirstTierSubmittedHandler() throws Exception {
         CaseDetails caseDetails = CaseDetails.builder().data(Collections.EMPTY_MAP).build();
 
         Callback<SscsCaseData> callback = sscsCaseCallbackDeserializer.deserialize(json);

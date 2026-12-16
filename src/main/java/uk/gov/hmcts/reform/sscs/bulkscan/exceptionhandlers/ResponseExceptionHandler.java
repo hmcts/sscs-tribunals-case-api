@@ -3,7 +3,7 @@ package uk.gov.hmcts.reform.sscs.bulkscan.exceptionhandlers;
 import static java.util.Collections.emptyList;
 import static org.springframework.http.HttpStatus.FORBIDDEN;
 import static org.springframework.http.HttpStatus.UNAUTHORIZED;
-import static org.springframework.http.HttpStatus.UNPROCESSABLE_ENTITY;
+import static org.springframework.http.HttpStatus.UNPROCESSABLE_CONTENT;
 import static org.springframework.http.ResponseEntity.status;
 
 import feign.FeignException;
@@ -67,6 +67,6 @@ public class ResponseExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(InvalidExceptionRecordException.class)
     protected ResponseEntity<ErrorResponse> handleInvalidExceptionRecord(InvalidExceptionRecordException exc) {
-        return status(UNPROCESSABLE_ENTITY).body(new ErrorResponse(exc.getErrors(), emptyList()));
+        return status(UNPROCESSABLE_CONTENT).body(new ErrorResponse(exc.getErrors(), emptyList()));
     }
 }

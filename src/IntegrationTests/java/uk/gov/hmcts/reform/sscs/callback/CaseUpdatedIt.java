@@ -1,6 +1,6 @@
 package uk.gov.hmcts.reform.sscs.callback;
 
-import static org.junit.Assert.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
@@ -10,10 +10,10 @@ import static uk.gov.hmcts.reform.sscs.idam.UserRole.SUPER_USER;
 
 import java.io.IOException;
 import java.util.List;
-import org.junit.Before;
-import org.junit.Test;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpStatus;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -28,7 +28,7 @@ import uk.gov.hmcts.reform.sscs.model.CourtVenue;
 
 @SpringBootTest
 @AutoConfigureMockMvc
-public class CaseUpdatedIt extends AbstractEventIt {
+class CaseUpdatedIt extends AbstractEventIt {
 
     @MockitoBean
     private IdamService idamService;
@@ -39,8 +39,8 @@ public class CaseUpdatedIt extends AbstractEventIt {
     @MockitoBean
     private RefDataApi refDataApi;
 
-    @Before
-    public void setup() throws IOException {
+    @BeforeEach
+    void setup() throws IOException {
         setup("callback/caseUpdated.json");
 
         when(idamService.getIdamTokens()).thenReturn(IdamTokens.builder().idamOauth2Token("Bearer Token:")
@@ -53,14 +53,14 @@ public class CaseUpdatedIt extends AbstractEventIt {
     }
 
     @Test
-    public void callToAboutToSubmit_willUpdateProcessingVenueWhenChanged() throws Exception {
+    void callToAboutToSubmit_willUpdateProcessingVenueWhenChanged() throws Exception {
         MockHttpServletResponse response = getResponse(getRequestWithAuthHeader(json, "/ccdAboutToSubmit"));
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
-        assertEquals(result.getErrors().size(), 0);
-        assertEquals("Basildon CC", result.getData().getProcessingVenue());
-        assertEquals("698118", result.getData().getCaseManagementLocation().getBaseLocation());
-        assertEquals("2", result.getData().getCaseManagementLocation().getRegion());
+        assertThat(result.getErrors()).isEmpty();
+        assertThat(result.getData().getProcessingVenue()).isEqualTo("Basildon CC");
+        assertThat(result.getData().getCaseManagementLocation().getBaseLocation()).isEqualTo("698118");
+        assertThat(result.getData().getCaseManagementLocation().getRegion()).isEqualTo("2");
     }
 
 }

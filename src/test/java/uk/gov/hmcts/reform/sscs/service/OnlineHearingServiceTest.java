@@ -47,7 +47,7 @@ import uk.gov.hmcts.reform.sscs.idam.IdamTokens;
 import uk.gov.hmcts.reform.sscs.util.LogCaptureExtension;
 
 @ExtendWith(MockitoExtension.class)
-public class OnlineHearingServiceTest {
+class OnlineHearingServiceTest {
     private CcdService ccdService;
 
     private OnlineHearingService underTest;
@@ -73,14 +73,13 @@ public class OnlineHearingServiceTest {
 
     @Test
     void getsACcdCaseByIdentifierFromCcdId() {
-        SscsCaseDetails caseDetails = createCaseDetails(someCaseId, "someCaseReference", "firstName", "lastName");
+        SscsCaseDetails caseDetails = createCaseDetails(someCaseId);
         when(idamService.getIdamTokens()).thenReturn(idamTokens);
         when(ccdService.getByCaseId(someCaseId, idamTokens)).thenReturn(caseDetails);
 
         Optional<SscsCaseDetails> sscsCaseDetails = underTest.getCcdCaseByIdentifier(someCaseId.toString());
 
-        assertThat(sscsCaseDetails.isPresent()).isTrue();
-        assertThat(sscsCaseDetails.get()).isSameAs(caseDetails);
+        assertThat(sscsCaseDetails).isPresent().containsSame(caseDetails);
     }
 
     @Test
@@ -89,7 +88,7 @@ public class OnlineHearingServiceTest {
 
         Optional<OnlineHearing> onlineHearing = underTest.loadHearing(sscsCaseDetails, null, "appellant@hmct.com");
 
-        assertOnlineHearing(onlineHearing, sscsCaseDetails, "firstname lastname");
+        assertOnlineHearing(onlineHearing, sscsCaseDetails);
     }
 
     @ParameterizedTest
@@ -131,8 +130,8 @@ public class OnlineHearingServiceTest {
     }
 
     private void assertOnlineHearingForOtherParty(Optional<OnlineHearing> onlineHearing, SscsCaseDetails sscsCaseDetails) {
-        assertThat(onlineHearing.isPresent()).isTrue();
-        assertThat(onlineHearing.get()).isEqualTo((new OnlineHearing(
+        assertThat(onlineHearing).isPresent();
+        assertThat(onlineHearing).contains((new OnlineHearing(
                 "firstname lastname",
                 "caseref",
                 1234321L,
@@ -157,8 +156,8 @@ public class OnlineHearingServiceTest {
     }
 
     private void assertOnlineHearingForJointParty(Optional<OnlineHearing> onlineHearing, SscsCaseDetails sscsCaseDetails) {
-        assertThat(onlineHearing.isPresent()).isTrue();
-        assertThat(onlineHearing.get()).isEqualTo(new OnlineHearing(
+        assertThat(onlineHearing).isPresent();
+        assertThat(onlineHearing).contains(new OnlineHearing(
                 "firstname lastname",
                 "caseref",
                 1234321L,
@@ -180,16 +179,16 @@ public class OnlineHearingServiceTest {
     }
 
     private void assertOnlineHearingForAppellant(Optional<OnlineHearing> onlineHearing, SscsCaseDetails sscsCaseDetails) {
-        assertOnlineHearing(onlineHearing, sscsCaseDetails, "firstname lastname");
+        assertOnlineHearing(onlineHearing, sscsCaseDetails);
         assertThat(onlineHearing.get().getUserDetails().getSubscriptions()).containsExactlyInAnyOrder(
                 new uk.gov.hmcts.reform.sscs.domain.wrapper.Subscription(UserType.APPELLANT.getType(), "appellant@hmct.com", "444"),
                 new uk.gov.hmcts.reform.sscs.domain.wrapper.Subscription(UserType.APPOINTEE.getType(), "appointee@hmct.com", "333")
         );
     }
 
-    private void assertOnlineHearing(Optional<OnlineHearing> onlineHearing, SscsCaseDetails sscsCaseDetails, String name) {
-        assertThat(onlineHearing.isPresent()).isTrue();
-        assertThat(onlineHearing.get()).isEqualTo(new OnlineHearing(
+    private void assertOnlineHearing(Optional<OnlineHearing> onlineHearing, SscsCaseDetails sscsCaseDetails) {
+        assertThat(onlineHearing).isPresent();
+        assertThat(onlineHearing).contains(new OnlineHearing(
                 "firstname lastname",
                 "caseref",
                 1234321L,
@@ -202,14 +201,15 @@ public class OnlineHearingServiceTest {
                         true,
                         "other arrangements"
                 ),
-                new UserDetails(UserType.APPELLANT.getType(), name, new AddressDetails("line1","line2","town", "county","postcode"),
+                new UserDetails(UserType.APPELLANT.getType(),
+                    "firstname lastname", new AddressDetails("line1","line2","town", "county","postcode"),
                         "email", "012", "120", List.of()),
                 new AppealDetails(sscsCaseDetails.getData().getCaseCreated(), "12-12-2019", "PIP", State.HEARING.getId())
         ));
     }
 
-    private SscsCaseDetails createCaseDetails(Long caseId, String expectedCaseReference, String firstName, String lastName) {
-        return createCaseDetails(caseId, expectedCaseReference, firstName, lastName, "cor");
+    private SscsCaseDetails createCaseDetails(Long caseId) {
+        return createCaseDetails(caseId, "someCaseReference", "firstName", "lastName", "cor");
     }
 
     private SscsCaseDetails createCaseDetails(Long caseId, String expectedCaseReference, String firstName, String lastName, String hearingType) {

@@ -1,7 +1,6 @@
 package uk.gov.hmcts.reform.sscs.controller;
 
-import static org.hamcrest.Matchers.hasSize;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.params.provider.Arguments.arguments;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.nullable;
@@ -39,6 +38,8 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.MediaType;
+import org.springframework.http.converter.StringHttpMessageConverter;
+import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
 import org.springframework.test.web.servlet.MockMvc;
 import uk.gov.hmcts.reform.sscs.domain.wrapper.Reason;
 import uk.gov.hmcts.reform.sscs.domain.wrapper.SyaAppellant;
@@ -80,7 +81,7 @@ import uk.gov.hmcts.reform.sscs.service.v2.SubmitAppealService;
 import uk.gov.hmcts.reform.sscs.util.LogCaptureExtension;
 
 @ExtendWith(MockitoExtension.class)
-public class SyaControllerTestV2 {
+class SyaControllerTestV2 {
 
     private static final String TEST_NINO = "AB877533C";
 
@@ -96,16 +97,13 @@ public class SyaControllerTestV2 {
 
     private SyaController controller;
 
-    boolean v2SubmitAppealIsEnable() {
-        return true;
-    }
-
-
     @BeforeEach
     void setUp() {
         controller = new SyaController(submitAppealServiceV2);
         submitAppealServiceBase = submitAppealServiceV2;
-        mockMvc = standaloneSetup(controller).build();
+        mockMvc = standaloneSetup(controller)
+            .setMessageConverters(new StringHttpMessageConverter(), new MappingJackson2HttpMessageConverter())
+            .build();
     }
 
     @Test
@@ -125,7 +123,7 @@ public class SyaControllerTestV2 {
 
     @Test
     void shouldReturnHttpStatusCode201ForTheSubmittedDraft() throws Exception {
-        mockSubmitAppealService(submitAppealServiceBase,  1L, SaveCaseOperation.CREATE);
+        mockSubmitAppealService(submitAppealServiceBase);
 
         String json = getSyaCaseWrapperJson("json/sya.json");
 
@@ -138,7 +136,7 @@ public class SyaControllerTestV2 {
 
     @Test
     void shouldReturnHttpStatusCode201ForTheSubmittedDraftWhenForceCreateTrue() throws Exception {
-        mockSubmitAppealService(submitAppealServiceBase,  1L, SaveCaseOperation.CREATE);
+        mockSubmitAppealService(submitAppealServiceBase);
 
         String json = getSyaCaseWrapperJson("json/sya.json");
 
@@ -151,7 +149,7 @@ public class SyaControllerTestV2 {
 
     @Test
     void shouldReturnHttpStatusCode201ForTheSubmittedDraftWhenForceCreateNotTrue() throws Exception {
-        mockSubmitAppealService(submitAppealServiceBase,  1L, SaveCaseOperation.CREATE);
+        mockSubmitAppealService(submitAppealServiceBase);
 
         String json = getSyaCaseWrapperJson("json/sya.json");
 
@@ -164,7 +162,7 @@ public class SyaControllerTestV2 {
 
     @Test
     void shouldReturnHttpStatusCode200ForTheUpdatedDraft() throws Exception {
-        mockSubmitAppealServiceUpdateDraftAppeal(submitAppealServiceBase, 1L, SaveCaseOperation.UPDATE);
+        mockSubmitAppealServiceUpdateDraftAppeal(submitAppealServiceBase);
 
         String json = getSyaCaseWrapperJson("json/sya_with_ccdId.json");
 
@@ -177,7 +175,7 @@ public class SyaControllerTestV2 {
 
     @Test
     void shouldReturnHttpStatusCode400ForInvalidAuthDraftUpdate() throws Exception {
-        mockSubmitAppealServiceUpdateDraftAppeal(submitAppealServiceBase, 1L, SaveCaseOperation.UPDATE);
+        mockSubmitAppealServiceUpdateDraftAppeal(submitAppealServiceBase);
 
         String json = getSyaCaseWrapperJson("json/sya_with_ccdId.json");
 
@@ -189,7 +187,7 @@ public class SyaControllerTestV2 {
 
     @Test
     void shouldReturnHttpStatusCode204ForInvalidCcdIdDraftUpdate() throws Exception {
-        mockSubmitAppealServiceUpdateDraftAppeal(submitAppealServiceBase,  1L, SaveCaseOperation.UPDATE);
+        mockSubmitAppealServiceUpdateDraftAppeal(submitAppealServiceBase);
 
         String json = getSyaCaseWrapperJson("json/sya.json");
 
@@ -202,7 +200,7 @@ public class SyaControllerTestV2 {
 
     @Test
     void shouldReturnHttpStatusCode200ForArchivedDraft() throws Exception {
-        mockSubmitAppealArchiveDraftAppeal(submitAppealServiceBase,  1L, SaveCaseOperation.ARCHIVE);
+        mockSubmitAppealArchiveDraftAppeal(submitAppealServiceBase);
 
         String json = getSyaCaseWrapperJson("json/sya_with_ccdId.json");
 
@@ -215,7 +213,7 @@ public class SyaControllerTestV2 {
 
     @Test
     void shouldReturnHttpStatusCode400ForInvalidAuthArchivedDraft() throws Exception {
-        mockSubmitAppealArchiveDraftAppeal(submitAppealServiceBase,  1L, SaveCaseOperation.ARCHIVE);
+        mockSubmitAppealArchiveDraftAppeal(submitAppealServiceBase);
 
         String json = getSyaCaseWrapperJson("json/sya_with_ccdId.json");
 
@@ -227,7 +225,7 @@ public class SyaControllerTestV2 {
 
     @Test
     void shouldReturnHttpStatusCode204ForInvalidDataArchivedDraft() throws Exception {
-        mockSubmitAppealArchiveDraftAppeal(submitAppealServiceBase,  1L, SaveCaseOperation.ARCHIVE);
+        mockSubmitAppealArchiveDraftAppeal(submitAppealServiceBase);
 
         String json = getSyaCaseWrapperJson("json/sya.json");
 
@@ -276,16 +274,18 @@ public class SyaControllerTestV2 {
         String validPayload = getSyaCaseWrapperJson("json/sya.json");
 
         String emptyPayload = "{}";
-        String noBenefitCode = "{\n"
-                + "  \"benefitType\": {\n"
-                + "    \"description\": \"Personal Independence Payment\"\n"
-                + "  }\n"
-                + "}";
-        String emptyBenefitCode = "{\n"
-                + "  \"benefitType\": {\n"
-                + "    \"code\": \"\"\n"
-                + "  }\n"
-                + "}";
+        String noBenefitCode = """
+            {
+              "benefitType": {
+                "description": "Personal Independence Payment"
+              }
+            }""";
+        String emptyBenefitCode = """
+            {
+              "benefitType": {
+                "code": ""
+              }
+            }""";
 
         String validUserToken = "Bearer myToken";
         String invalidUserToken = "";
@@ -303,24 +303,27 @@ public class SyaControllerTestV2 {
         String validPayload = getSyaCaseWrapperJson("json/sya_with_ccdId.json");
 
         String emptyPayload = "{}";
-        String noBenefitCode = "{\n"
-                + "  \"benefitType\": {\n"
-                + "    \"description\": \"Personal Independence Payment\"\n"
-                + "  },\n"
-                + "  \"ccdId\": 1234 \n"
-                + "}";
-        String emptyBenefitCode = "{\n"
-                + "  \"benefitType\": {\n"
-                + "    \"code\": \"\"\n"
-                + "  },\n"
-                + "  \"ccdId\": 1234 \n"
-                + "}";
+        String noBenefitCode = """
+            {
+              "benefitType": {
+                "description": "Personal Independence Payment"
+              },
+              "ccdId": 1234
+            }""";
+        String emptyBenefitCode = """
+            {
+              "benefitType": {
+                "code": ""
+              },
+              "ccdId": 1234
+            }""";
 
-        String emptyCcdId = "{\n"
-                + "  \"benefitType\": {\n"
-                + "    \"code\": \"ESA\"\n"
-                + "  }\n"
-                + "}";
+        String emptyCcdId = """
+            {
+              "benefitType": {
+                "code": "ESA"
+              }
+            }""";
 
         String validUserToken = "Bearer myToken";
         String invalidUserToken = "";
@@ -339,11 +342,12 @@ public class SyaControllerTestV2 {
         String validPayload = getSyaCaseWrapperJson("json/sya_with_ccdId.json");
 
         String emptyPayload = "{}";
-        String emptyCcdId = "{\n"
-                + "  \"benefitType\": {\n"
-                + "    \"code\": \"ESA\"\n"
-                + "  }\n"
-                + "}";
+        String emptyCcdId = """
+            {
+              "benefitType": {
+                "code": "ESA"
+              }
+            }""";
 
         String validUserToken = "Bearer myToken";
         String invalidUserToken = "";
@@ -452,7 +456,7 @@ public class SyaControllerTestV2 {
                 .andExpect(jsonPath("$.TextReminders.doYouWantTextMsgReminders").value("yes"))
                 .andExpect(jsonPath("$.SendToNumber.useSameNumber").value("yes"))
                 .andExpect(jsonPath("$.Representative.hasRepresentative").value("no"))
-                .andExpect(jsonPath("$.ReasonForAppealing.items", hasSize(1)))
+                .andExpect(jsonPath("$.ReasonForAppealing.items.length()").value(1))
                 .andExpect(jsonPath("$.ReasonForAppealing.items[0].whatYouDisagreeWith").value("Underpayment"))
                 .andExpect(jsonPath("$.ReasonForAppealing.items[0].reasonForAppealing").value("I think I should get more"))
                 .andExpect(jsonPath("$.OtherReasonForAppealing.otherReasonForAppealing").value("I can't think of anything else"))
@@ -703,7 +707,7 @@ public class SyaControllerTestV2 {
         reasons.setReasons(Collections.singletonList(reason));
         caseWithNullBenefitCode.setReasonsForAppealing(reasons);
 
-        assertThrows(NullPointerException.class, () -> controller.createAppeals(null, caseWithNullBenefitCode));
+        assertThatThrownBy(() -> controller.createAppeals(null, caseWithNullBenefitCode)).isInstanceOf(NullPointerException.class);
     }
 
     @Test
@@ -727,7 +731,7 @@ public class SyaControllerTestV2 {
         caseWithNullNino.setBenefitType(new SyaBenefitType("Universal Credit", "UC"));
         caseWithNullNino.setCcdCaseId("123456");
 
-        assertThrows(NullPointerException.class, () -> controller.createAppeals(null, caseWithNullNino));
+        assertThatThrownBy(() -> controller.createAppeals(null, caseWithNullNino)).isInstanceOf(NullPointerException.class);
     }
 
 
@@ -736,28 +740,27 @@ public class SyaControllerTestV2 {
         return String.join("\n", Files.readAllLines(Paths.get(Objects.requireNonNull(resource).toURI())));
     }
 
-    void mockSubmitAppealService(SubmitAppealServiceBase submitAppealServiceBase,
-                                 Long caseId, SaveCaseOperation saveCaseOperation) {
+    void mockSubmitAppealService(SubmitAppealServiceBase submitAppealServiceBase) {
         when(submitAppealServiceBase.submitDraftAppeal(any(), any(), any()))
                 .thenReturn(Optional.of(SaveCaseResult.builder()
-                        .caseDetailsId(caseId)
-                        .saveCaseOperation(saveCaseOperation)
+                        .caseDetailsId(1L)
+                        .saveCaseOperation(SaveCaseOperation.CREATE)
                         .build()));
     }
 
-    void mockSubmitAppealServiceUpdateDraftAppeal(SubmitAppealServiceBase submitAppealServiceBase, Long caseId, SaveCaseOperation saveCaseOperation) {
+    void mockSubmitAppealServiceUpdateDraftAppeal(SubmitAppealServiceBase submitAppealServiceBase) {
         lenient().when(submitAppealServiceBase.updateDraftAppeal(any(), any()))
                 .thenReturn(Optional.of(SaveCaseResult.builder()
-                        .caseDetailsId(caseId)
-                        .saveCaseOperation(saveCaseOperation)
+                        .caseDetailsId(1L)
+                        .saveCaseOperation(SaveCaseOperation.UPDATE)
                         .build()));
     }
 
-    void mockSubmitAppealArchiveDraftAppeal(SubmitAppealServiceBase submitAppealServiceBase, Long caseId, SaveCaseOperation saveCaseOperation) {
+    void mockSubmitAppealArchiveDraftAppeal(SubmitAppealServiceBase submitAppealServiceBase) {
         lenient().when(submitAppealServiceBase.archiveDraftAppeal(any(), any(), any()))
                 .thenReturn(Optional.of(SaveCaseResult.builder()
-                        .caseDetailsId(caseId)
-                        .saveCaseOperation(saveCaseOperation)
+                        .caseDetailsId(1L)
+                        .saveCaseOperation(SaveCaseOperation.ARCHIVE)
                         .build()));
     }
 }

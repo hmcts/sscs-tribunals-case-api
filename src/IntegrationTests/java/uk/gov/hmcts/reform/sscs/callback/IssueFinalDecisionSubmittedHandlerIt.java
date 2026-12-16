@@ -16,11 +16,10 @@ import static uk.gov.hmcts.reform.sscs.helper.IntegrationTestHelper.getRequestWi
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import java.io.IOException;
 import java.util.Collections;
-import java.util.function.Consumer;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpStatus;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -46,7 +45,7 @@ import uk.gov.hmcts.reform.sscs.idam.IdamTokens;
     "feature.postHearings.enabled=true"
 })
 @AutoConfigureMockMvc
-public class IssueFinalDecisionSubmittedHandlerIt extends AbstractEventIt {
+class IssueFinalDecisionSubmittedHandlerIt extends AbstractEventIt {
 
     @MockitoSpyBean
     private CcdCallbackMapService ccdCallbackMapService;
@@ -64,7 +63,7 @@ public class IssueFinalDecisionSubmittedHandlerIt extends AbstractEventIt {
     private SscsCcdConvertService sscsCcdConvertService;
 
     @BeforeEach
-    public void setup() throws IOException {
+    void setup() throws IOException {
         CcdCallbackController controller = new CcdCallbackController(authorisationService, deserializer, dispatcher);
         this.mockMvc = MockMvcBuilders.standaloneSetup(controller).build();
         mapper.registerModule(new JavaTimeModule());
@@ -75,7 +74,7 @@ public class IssueFinalDecisionSubmittedHandlerIt extends AbstractEventIt {
     }
 
     @Test
-    public void callToSubmittedHandler_willTriggerPostHearingRequestSubmittedHandler() throws Exception {
+    void callToSubmittedHandler_willTriggerPostHearingRequestSubmittedHandler() throws Exception {
         CaseDetails caseDetails = CaseDetails.builder().data(Collections.EMPTY_MAP).build();
 
         Callback<SscsCaseData> callback = sscsCaseCallbackDeserializer.deserialize(json);
@@ -114,7 +113,7 @@ public class IssueFinalDecisionSubmittedHandlerIt extends AbstractEventIt {
         assertHttpStatus(response, HttpStatus.OK);
 
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
-        verify(ccdCallbackMapService).handleCcdCallbackMapV2(isA(CcdCallbackMap.class), anyLong(), any(Consumer.class));
+        verify(ccdCallbackMapService).handleCcdCallbackMapV2(isA(CcdCallbackMap.class), anyLong(), any());
 
         assertThat(result.getErrors())
                 .isEmpty();

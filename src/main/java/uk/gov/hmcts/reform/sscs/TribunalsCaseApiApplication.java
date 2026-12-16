@@ -23,14 +23,15 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.ImportAutoConfiguration;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.boot.autoconfigure.flyway.FlywayMigrationInitializer;
-import org.springframework.boot.web.client.RestTemplateBuilder;
+import org.springframework.boot.flyway.autoconfigure.FlywayMigrationInitializer;
+import org.springframework.boot.restclient.RestTemplateBuilder;
 import org.springframework.cloud.openfeign.EnableFeignClients;
 import org.springframework.cloud.openfeign.FeignAutoConfiguration;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.MessageSource;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.FilterType;
 import org.springframework.context.annotation.Primary;
 import org.springframework.context.support.ReloadableResourceBundleMessageSource;
 import org.springframework.http.converter.ByteArrayHttpMessageConverter;
@@ -50,6 +51,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.DefaultUriBuilderFactory;
+import uk.gov.hmcts.reform.sendletter.SendLetterAutoConfiguration;
 import uk.gov.hmcts.reform.sscs.ccd.config.CcdRequestDetails;
 import uk.gov.hmcts.reform.sscs.ccd.deserialisation.SscsCaseCallbackDeserializer;
 import uk.gov.hmcts.reform.sscs.ccd.service.CcdService;
@@ -67,7 +69,7 @@ import uk.gov.hmcts.reform.sscs.tyanotifications.service.RetryNotificationServic
 import uk.gov.hmcts.reform.sscs.tyanotifications.service.scheduler.*;
 import uk.gov.service.notify.NotificationClient;
 
-@SpringBootApplication
+@SpringBootApplication(exclude = SendLetterAutoConfiguration.class)
 @EnableFeignClients(basePackages = {
     "uk.gov.hmcts.reform.authorisation",
     "uk.gov.hmcts.reform.sscs.idam",
@@ -76,12 +78,13 @@ import uk.gov.service.notify.NotificationClient;
     "uk.gov.hmcts.reform.sscs.thirdparty",
     "uk.gov.hmcts.reform.idam",
     "uk.gov.hmcts.reform.sscs.client",
-    "uk.gov.hmcts.reform.sendletter",
+    "uk.gov.hmcts.reform.sendletter.api",
     "uk.gov.hmcts.reform.ccd.client"
 })
 @ImportAutoConfiguration({FeignAutoConfiguration.class})
 @ComponentScan(basePackages = {"uk.gov.hmcts.reform", "uk.gov.hmcts.reform.sscs",
-    "uk.gov.hmcts.reform.ccd.document.am"})
+    "uk.gov.hmcts.reform.ccd.document.am"},
+    excludeFilters = @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE, classes = SendLetterAutoConfiguration.class))
 @EnableScheduling
 @EnableJms
 @EnableRetry

@@ -1,30 +1,27 @@
 package uk.gov.hmcts.reform.sscs.controller;
 
-import static org.junit.Assert.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.util.HashMap;
 import java.util.Map;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.test.context.junit4.SpringRunner;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import uk.gov.hmcts.reform.sscs.service.AirLookupService;
 import uk.gov.hmcts.reform.sscs.service.MessageAuthenticationService;
 
-@RunWith(SpringRunner.class)
 @SpringBootTest
 @TestPropertySource(locations = "classpath:config/application_it.properties")
 @AutoConfigureMockMvc(addFilters = false)
-public class SubscriptionsControllerIt {
+class SubscriptionsControllerIt {
 
     @MockitoBean
     protected AirLookupService airLookupService;
@@ -36,7 +33,7 @@ public class SubscriptionsControllerIt {
     MessageAuthenticationService macService;
 
     @Test
-    public void shouldValidateMacToken() throws Exception {
+    void shouldValidateMacToken() throws Exception {
         Map<String, Object> macResponseMap = getValidTokenResponseMap();
 
         when(macService.decryptMacToken("abcde12345"))
@@ -48,10 +45,10 @@ public class SubscriptionsControllerIt {
 
         String result = mvcResult.getResponse().getContentAsString();
 
-        assertEquals("{\"token\":"
+        assertThat(result).isEqualTo("{\"token\":"
                 + "{\"decryptedToken\":\"de-crypted-token\",\"benefitType\":\"002\","
                 + "\"subscriptionId\":\"subscriptionId\","
-                + "\"appealId\":\"dfdsf435345\"}}", result);
+                + "\"appealId\":\"dfdsf435345\"}}");
     }
 
 

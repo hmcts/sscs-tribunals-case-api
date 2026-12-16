@@ -1,16 +1,15 @@
 package uk.gov.hmcts.reform.sscs.callback;
 
-import static org.junit.Assert.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
 import static uk.gov.hmcts.reform.sscs.helper.IntegrationTestHelper.assertHttpStatus;
 import static uk.gov.hmcts.reform.sscs.helper.IntegrationTestHelper.getRequestWithAuthHeader;
 
 import java.io.IOException;
 import java.util.Arrays;
-import java.util.Collections;
-import org.junit.Before;
-import org.junit.Test;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpStatus;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -25,7 +24,7 @@ import uk.gov.hmcts.reform.sscs.controller.CcdCallbackController;
 
 @SpringBootTest
 @AutoConfigureMockMvc
-public class ReissueFurtherEvidenceIt extends AbstractEventIt {
+class ReissueFurtherEvidenceIt extends AbstractEventIt {
 
     @MockitoBean
     private CoreCaseDataApi coreCaseDataApi;
@@ -33,22 +32,16 @@ public class ReissueFurtherEvidenceIt extends AbstractEventIt {
     @MockitoBean
     private AuthTokenGenerator authTokenGenerator;
 
-    private String midEventPartialJson;
-
-    private String aboutToSubmitPartialJson;
-
-    @Before
-    public void setup() throws IOException {
+    @BeforeEach
+    void setup() throws IOException {
         CcdCallbackController controller = new CcdCallbackController(authorisationService, deserializer, dispatcher);
         this.mockMvc = MockMvcBuilders.standaloneSetup(controller).build();
         mapper.findAndRegisterModules();
         json = getJson("callback/reissueFurtherEvidenceCallback.json");
-        midEventPartialJson = getJson("callback/reissueFurtherEvidenceDocumentPartial.json");
-        aboutToSubmitPartialJson = getJson("callback/reissueFurtherEvidenceOriginalSenderPartial.json");
     }
 
     @Test
-    public void callAboutToStartHandler_willPopulateDocumentsToReissue() throws Exception {
+    void callAboutToStartHandler_willPopulateDocumentsToReissue() throws Exception {
         MockHttpServletResponse response = getResponse(getRequestWithAuthHeader(json, "/ccdAboutToStart"));
 
         assertHttpStatus(response, HttpStatus.OK);
@@ -59,8 +52,8 @@ public class ReissueFurtherEvidenceIt extends AbstractEventIt {
 
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(Collections.EMPTY_SET, result.getErrors());
-        assertEquals(expected, result.getData().getReissueArtifactUi().getReissueFurtherEvidenceDocument());
+        assertThat(result.getErrors()).isEmpty();
+        assertThat(result.getData().getReissueArtifactUi().getReissueFurtherEvidenceDocument()).isEqualTo(expected);
     }
 
 }

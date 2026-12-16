@@ -11,10 +11,10 @@ import static uk.gov.hmcts.reform.sscs.idam.UserRole.SUPER_USER;
 
 import java.io.IOException;
 import java.util.List;
-import org.junit.Before;
-import org.junit.Test;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.HttpStatus;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -29,15 +29,15 @@ import uk.gov.hmcts.reform.sscs.idam.UserDetails;
 
 @SpringBootTest
 @AutoConfigureMockMvc
-public class UpdateOtherPartyDataIt extends AbstractEventIt {
+class UpdateOtherPartyDataIt extends AbstractEventIt {
 
-    public static final String OTHER_PARTY_ID = "34c1ef28-b6c7-4b45-bb40-4bfe1e7133c5";
-    public static final int UUID_SIZE = 36;
+    private static final String OTHER_PARTY_ID = "34c1ef28-b6c7-4b45-bb40-4bfe1e7133c5";
+    private static final int UUID_SIZE = 36;
     @MockitoBean
     private IdamService idamService;
 
-    @Before
-    public void setup() throws IOException {
+    @BeforeEach
+    void setup() throws IOException {
         setup("callback/updateOtherPartyCallback.json");
         when(idamService.getIdamTokens()).thenReturn(IdamTokens.builder().build());
         when(idamService.getUserDetails(anyString())).thenReturn(
@@ -45,7 +45,7 @@ public class UpdateOtherPartyDataIt extends AbstractEventIt {
     }
 
     @Test
-    public void callToAboutToSubmit_willUpdateProcessingVenueWhenChanged() throws Exception {
+    void callToAboutToSubmit_willUpdateProcessingVenueWhenChanged() throws Exception {
         MockHttpServletResponse response = getResponse(getRequestWithAuthHeader(json, "/ccdAboutToSubmit"));
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());

@@ -1,10 +1,6 @@
 package uk.gov.hmcts.reform.sscs.callback;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -14,9 +10,7 @@ import static uk.gov.hmcts.reform.sscs.helper.IntegrationTestHelper.getRequestWi
 
 import java.time.LocalDate;
 import java.util.Arrays;
-import java.util.Collections;
-import org.junit.Assert;
-import org.junit.Test;
+import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
 import org.springframework.http.HttpStatus;
 import org.springframework.mock.web.MockHttpServletResponse;
@@ -39,8 +33,8 @@ public class EsaWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(1, result.getErrors().size());
-        assertEquals("Decision notice end date must be after decision notice start date", result.getErrors().toArray()[0]);
+        assertThat(result.getErrors()).hasSize(1);
+        assertThat(result.getErrors().toArray()[0]).isEqualTo("Decision notice end date must be after decision notice start date");
 
     }
 
@@ -61,66 +55,68 @@ public class EsaWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(Collections.EMPTY_SET, result.getErrors());
+        assertThat(result.getErrors()).isEmpty();
 
-        assertEquals(documentUrl, result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl());
+        assertThat(result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl()).isEqualTo(documentUrl);
 
         ArgumentCaptor<GenerateFileParams> capture = ArgumentCaptor.forClass(GenerateFileParams.class);
         verify(generateFile).assemble(capture.capture());
         final NoticeIssuedTemplateBody parentPayload = (NoticeIssuedTemplateBody) capture.getValue().getFormPayload();
         final WriteFinalDecisionTemplateBody payload = parentPayload.getWriteFinalDecisionTemplateBody();
 
-        assertEquals(AN_Test, parentPayload.getAppellantFullName());
-        assertEquals("12345656789", parentPayload.getCaseId());
-        assertEquals("JT 12 34 56 D", parentPayload.getNino());
-        assertEquals("DRAFT DECISION NOTICE", parentPayload.getNoticeType());
-        assertEquals("Judge Full Name", parentPayload.getUserName());
-        assertEquals(LocalDate.parse("2017-07-17"), payload.getHeldOn());
-        assertEquals("Chester Magistrate's Court", payload.getHeldAt());
-        assertEquals("Tribunal Judge Full Name, Panel Member 1 and Panel Member 2", payload.getHeldBefore());
-        assertEquals(true, payload.isAllowed());
-        assertEquals(true, payload.isSetAside());
-        assertEquals("2018-09-01", payload.getDateOfDecision());
-        assertEquals(AN_Test, payload.getAppellantName());
-        assertEquals("2018-10-10", payload.getStartDate());
-        assertEquals("2018-11-10", payload.getEndDate());
-        assertEquals(false, payload.isIndefinite());
-        assertEquals(true, payload.isEsaIsEntited());
-        assertEquals("lower rate", payload.getEsaAwardRate());
-        Assert.assertNotNull(payload.getEsaSchedule2Descriptors());
-        assertEquals(1, payload.getEsaSchedule2Descriptors().size());
-        assertEquals(15, payload.getEsaSchedule2Descriptors().get(0).getActivityAnswerPoints());
-        assertEquals("a", payload.getEsaSchedule2Descriptors().get(0).getActivityAnswerLetter());
-        assertEquals("Cannot, unaided by another person, either: (i) mobilise more than 50 metres on level ground without stopping in order to avoid significant discomfort or exhaustion; or (ii) repeatedly mobilise 50 metres within a reasonable timescale because of significant discomfort or exhaustion.", payload.getEsaSchedule2Descriptors().get(0).getActivityAnswerValue());
-        assertEquals("1. Mobilising unaided by another person with or without a walking stick, manual wheelchair or other aid if such aid is normally or could reasonably be worn or used.", payload.getEsaSchedule2Descriptors().get(0).getActivityQuestionValue());
-        assertEquals("1", payload.getEsaSchedule2Descriptors().get(0).getActivityQuestionNumber());
-        Assert.assertNotNull(payload.getEsaNumberOfPoints());
-        assertEquals(15, payload.getEsaNumberOfPoints().intValue());
-        assertNotNull(payload.getReasonsForDecision());
-        assertEquals(1, payload.getReasonsForDecision().size());
-        Assert.assertEquals("My reasons for decision", payload.getReasonsForDecision().get(0));
-        assertEquals("Something else.", payload.getAnythingElse());
-        assertNotNull(parentPayload.getWriteFinalDecisionTemplateContent());
-        assertNotNull(parentPayload.getWriteFinalDecisionTemplateContent());
-        assertEquals("The appeal is allowed.\n"
-                + "\n"
-                + "The decision made by the Secretary of State on 01/09/2018 is set aside.\n"
-                + "\n"
-                + "AN Test has limited capability for work.\n"
-                + "\n"
-                + "In applying the Work Capability Assessment 15 points were scored from the activities and descriptors in Schedule 2 of the Employment and Support Allowance (ESA) Regulations 2008 made up as follows:\n"
-                + "\n"
-                + "1. Mobilising unaided by another person with or without a walking stick, manual wheelchair or other aid if such aid is normally or could reasonably be worn or used.\ta.Cannot, unaided by another person, either: (i) mobilise more than 50 metres on level ground without stopping in order to avoid significant discomfort or exhaustion; or (ii) repeatedly mobilise 50 metres within a reasonable timescale because of significant discomfort or exhaustion.\t15\n"
-                + "\n"
-                + "\n"
-                + "AN Test does not have limited capability for work-related activity because no descriptor from Schedule 3 of the ESA Regulations applied. Regulation 35 did not apply.\n"
-                + "\n"
-                + "My reasons for decision\n"
-                + "\n"
-                + "Something else.\n"
-                + "\n"
-                + "This has been an oral (face to face) hearing. The following people attended: AN Test the appellant and a representative from the First Tier Agency. The Tribunal considered the appeal bundle to page A1.\n"
-                + "\n", parentPayload.getWriteFinalDecisionTemplateContent().toString());
+        assertThat(parentPayload.getAppellantFullName()).isEqualTo(AN_TEST);
+        assertThat(parentPayload.getCaseId()).isEqualTo("12345656789");
+        assertThat(parentPayload.getNino()).isEqualTo("JT 12 34 56 D");
+        assertThat(parentPayload.getNoticeType()).isEqualTo("DRAFT DECISION NOTICE");
+        assertThat(parentPayload.getUserName()).isEqualTo("Judge Full Name");
+        assertThat(payload.getHeldOn()).isEqualTo(LocalDate.parse("2017-07-17"));
+        assertThat(payload.getHeldAt()).isEqualTo("Chester Magistrate's Court");
+        assertThat(payload.getHeldBefore()).isEqualTo("Tribunal Judge Full Name, Panel Member 1 and Panel Member 2");
+        assertThat(payload.isAllowed()).isTrue();
+        assertThat(payload.isSetAside()).isTrue();
+        assertThat(payload.getDateOfDecision()).isEqualTo("2018-09-01");
+        assertThat(payload.getAppellantName()).isEqualTo(AN_TEST);
+        assertThat(payload.getStartDate()).isEqualTo("2018-10-10");
+        assertThat(payload.getEndDate()).isEqualTo("2018-11-10");
+        assertThat(payload.isIndefinite()).isFalse();
+        assertThat(payload.isEsaIsEntited()).isTrue();
+        assertThat(payload.getEsaAwardRate()).isEqualTo("lower rate");
+        assertThat(payload.getEsaSchedule2Descriptors()).isNotNull();
+        assertThat(payload.getEsaSchedule2Descriptors()).hasSize(1);
+        assertThat(payload.getEsaSchedule2Descriptors().getFirst().getActivityAnswerPoints()).isEqualTo(15);
+        assertThat(payload.getEsaSchedule2Descriptors().getFirst().getActivityAnswerLetter()).isEqualTo("a");
+        assertThat(payload.getEsaSchedule2Descriptors().getFirst().getActivityAnswerValue()).isEqualTo("Cannot, unaided by another person, either: (i) mobilise more than 50 metres on level ground without stopping in order to avoid significant discomfort or exhaustion; or (ii) repeatedly mobilise 50 metres within a reasonable timescale because of significant discomfort or exhaustion.");
+        assertThat(payload.getEsaSchedule2Descriptors().getFirst().getActivityQuestionValue()).isEqualTo("1. Mobilising unaided by another person with or without a walking stick, manual wheelchair or other aid if such aid is normally or could reasonably be worn or used.");
+        assertThat(payload.getEsaSchedule2Descriptors().getFirst().getActivityQuestionNumber()).isEqualTo("1");
+        assertThat(payload.getEsaNumberOfPoints()).isNotNull();
+        assertThat(payload.getEsaNumberOfPoints().intValue()).isEqualTo(15);
+        assertThat(payload.getReasonsForDecision()).isNotNull();
+        assertThat(payload.getReasonsForDecision()).hasSize(1);
+        assertThat(payload.getReasonsForDecision().getFirst()).isEqualTo("My reasons for decision");
+        assertThat(payload.getAnythingElse()).isEqualTo("Something else.");
+        assertThat(parentPayload.getWriteFinalDecisionTemplateContent()).isNotNull();
+        assertThat(parentPayload.getWriteFinalDecisionTemplateContent()).isNotNull();
+        assertThat(parentPayload.getWriteFinalDecisionTemplateContent().toString()).isEqualTo("""
+                The appeal is allowed.
+
+                The decision made by the Secretary of State on 01/09/2018 is set aside.
+
+                AN Test has limited capability for work.
+
+                In applying the Work Capability Assessment 15 points were scored from the activities and descriptors in Schedule 2 of the Employment and Support Allowance (ESA) Regulations 2008 made up as follows:
+
+                1. Mobilising unaided by another person with or without a walking stick, manual wheelchair or other aid if such aid is normally or could reasonably be worn or used.\ta.Cannot, unaided by another person, either: (i) mobilise more than 50 metres on level ground without stopping in order to avoid significant discomfort or exhaustion; or (ii) repeatedly mobilise 50 metres within a reasonable timescale because of significant discomfort or exhaustion.\t15
+
+
+                AN Test does not have limited capability for work-related activity because no descriptor from Schedule 3 of the ESA Regulations applied. Regulation 35 did not apply.
+
+                My reasons for decision
+
+                Something else.
+
+                This has been an oral (face to face) hearing. The following people attended: AN Test the appellant and a representative from the First Tier Agency. The Tribunal considered the appeal bundle to page A1.
+
+                """);
     }
 
     @Override
@@ -145,43 +141,43 @@ public class EsaWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(Collections.EMPTY_SET, result.getErrors());
+        assertThat(result.getErrors()).isEmpty();
 
 
-        assertEquals(documentUrl, result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl());
+        assertThat(result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl()).isEqualTo(documentUrl);
 
         ArgumentCaptor<GenerateFileParams> capture = ArgumentCaptor.forClass(GenerateFileParams.class);
         verify(generateFile).assemble(capture.capture());
         final NoticeIssuedTemplateBody parentPayload = (NoticeIssuedTemplateBody) capture.getValue().getFormPayload();
         final WriteFinalDecisionTemplateBody payload = parentPayload.getWriteFinalDecisionTemplateBody();
 
-        assertEquals(AN_Test, parentPayload.getAppellantFullName());
-        assertEquals("12345656789", parentPayload.getCaseId());
-        assertEquals("JT 12 34 56 D", parentPayload.getNino());
-        assertEquals("DRAFT DECISION NOTICE", parentPayload.getNoticeType());
-        assertEquals("Judge Full Name", parentPayload.getUserName());
-        assertEquals(LocalDate.parse("2017-07-17"), payload.getHeldOn());
-        assertEquals("Chester Magistrate's Court", payload.getHeldAt());
-        assertEquals("Tribunal Judge Full Name, Panel Member 1 and Panel Member 2", payload.getHeldBefore());
-        assertEquals(false, payload.isAllowed());
-        assertEquals(false, payload.isSetAside());
-        assertEquals("2018-09-01", payload.getDateOfDecision());
-        assertEquals(AN_Test, payload.getAppellantName());
-        assertEquals("2018-10-10", payload.getStartDate());
-        assertEquals("2018-11-10", payload.getEndDate());
-        assertEquals(false, payload.isIndefinite());
-        assertEquals(false, payload.isEsaIsEntited());
-        assertEquals("no award", payload.getEsaAwardRate());
-        Assert.assertNotNull(payload.getEsaSchedule2Descriptors());
-        assertEquals(0, payload.getEsaSchedule2Descriptors().size());
-        assertEquals(0, payload.getEsaNumberOfPoints().intValue());
-        assertNotNull(payload.getReasonsForDecision());
-        assertEquals(1, payload.getReasonsForDecision().size());
-        Assert.assertEquals("My reasons for decision", payload.getReasonsForDecision().get(0));
-        assertEquals("Something else.", payload.getAnythingElse());
-        assertNotNull(parentPayload.getWriteFinalDecisionTemplateContent());
+        assertThat(parentPayload.getAppellantFullName()).isEqualTo(AN_TEST);
+        assertThat(parentPayload.getCaseId()).isEqualTo("12345656789");
+        assertThat(parentPayload.getNino()).isEqualTo("JT 12 34 56 D");
+        assertThat(parentPayload.getNoticeType()).isEqualTo("DRAFT DECISION NOTICE");
+        assertThat(parentPayload.getUserName()).isEqualTo("Judge Full Name");
+        assertThat(payload.getHeldOn()).isEqualTo(LocalDate.parse("2017-07-17"));
+        assertThat(payload.getHeldAt()).isEqualTo("Chester Magistrate's Court");
+        assertThat(payload.getHeldBefore()).isEqualTo("Tribunal Judge Full Name, Panel Member 1 and Panel Member 2");
+        assertThat(payload.isAllowed()).isFalse();
+        assertThat(payload.isSetAside()).isFalse();
+        assertThat(payload.getDateOfDecision()).isEqualTo("2018-09-01");
+        assertThat(payload.getAppellantName()).isEqualTo(AN_TEST);
+        assertThat(payload.getStartDate()).isEqualTo("2018-10-10");
+        assertThat(payload.getEndDate()).isEqualTo("2018-11-10");
+        assertThat(payload.isIndefinite()).isFalse();
+        assertThat(payload.isEsaIsEntited()).isFalse();
+        assertThat(payload.getEsaAwardRate()).isEqualTo("no award");
+        assertThat(payload.getEsaSchedule2Descriptors()).isNotNull();
+        assertThat(payload.getEsaSchedule2Descriptors()).isEmpty();
+        assertThat(payload.getEsaNumberOfPoints().intValue()).isEqualTo(0);
+        assertThat(payload.getReasonsForDecision()).isNotNull();
+        assertThat(payload.getReasonsForDecision()).hasSize(1);
+        assertThat(payload.getReasonsForDecision().getFirst()).isEqualTo("My reasons for decision");
+        assertThat(payload.getAnythingElse()).isEqualTo("Something else.");
+        assertThat(parentPayload.getWriteFinalDecisionTemplateContent()).isNotNull();
         EsaTemplateContent esaTemplateContent = (EsaTemplateContent) parentPayload.getWriteFinalDecisionTemplateContent();
-        Assert.assertEquals(EsaScenario.SCENARIO_1, esaTemplateContent.getScenario());
+        assertThat(esaTemplateContent.getScenario()).isEqualTo(EsaScenario.SCENARIO_1);
     }
 
     @Test
@@ -201,48 +197,48 @@ public class EsaWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(Collections.EMPTY_SET, result.getErrors());
+        assertThat(result.getErrors()).isEmpty();
 
-        assertEquals(documentUrl, result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl());
+        assertThat(result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl()).isEqualTo(documentUrl);
 
         ArgumentCaptor<GenerateFileParams> capture = ArgumentCaptor.forClass(GenerateFileParams.class);
         verify(generateFile).assemble(capture.capture());
         final NoticeIssuedTemplateBody parentPayload = (NoticeIssuedTemplateBody) capture.getValue().getFormPayload();
         final WriteFinalDecisionTemplateBody payload = parentPayload.getWriteFinalDecisionTemplateBody();
 
-        assertEquals(AN_Test, parentPayload.getAppellantFullName());
-        assertEquals("12345656789", parentPayload.getCaseId());
-        assertEquals("JT 12 34 56 D", parentPayload.getNino());
-        assertEquals("DRAFT DECISION NOTICE", parentPayload.getNoticeType());
-        assertEquals("Judge Full Name", parentPayload.getUserName());
-        assertEquals(LocalDate.parse("2017-07-17"), payload.getHeldOn());
-        assertEquals("Chester Magistrate's Court", payload.getHeldAt());
-        assertEquals("Tribunal Judge Full Name, Panel Member 1 and Panel Member 2", payload.getHeldBefore());
-        assertEquals(false, payload.isAllowed());
-        assertEquals(false, payload.isSetAside());
-        assertEquals("2018-09-01", payload.getDateOfDecision());
-        assertEquals(AN_Test, payload.getAppellantName());
-        assertEquals("2018-10-10", payload.getStartDate());
-        assertEquals("2018-11-10", payload.getEndDate());
-        assertEquals(false, payload.isIndefinite());
-        assertEquals(false, payload.isEsaIsEntited());
-        assertEquals("no award", payload.getEsaAwardRate());
-        Assert.assertNotNull(payload.getEsaSchedule2Descriptors());
-        assertEquals(1, payload.getEsaSchedule2Descriptors().size());
-        assertEquals(9, payload.getEsaSchedule2Descriptors().get(0).getActivityAnswerPoints());
-        assertEquals("c", payload.getEsaSchedule2Descriptors().get(0).getActivityAnswerLetter());
-        assertEquals("Cannot, unaided by another person, either: (i) mobilise more than 100 metres on level ground without stopping in order to avoid significant discomfort or exhaustion; or (ii) repeatedly mobilise 100 metres within a reasonable timescale because of significant discomfort or exhaustion.", payload.getEsaSchedule2Descriptors().get(0).getActivityAnswerValue());
-        assertEquals("1. Mobilising unaided by another person with or without a walking stick, manual wheelchair or other aid if such aid is normally or could reasonably be worn or used.", payload.getEsaSchedule2Descriptors().get(0).getActivityQuestionValue());
-        assertEquals("1", payload.getEsaSchedule2Descriptors().get(0).getActivityQuestionNumber());
-        Assert.assertNotNull(payload.getEsaNumberOfPoints());
-        assertEquals(9, payload.getEsaNumberOfPoints().intValue());
-        assertNotNull(payload.getReasonsForDecision());
-        assertEquals(1, payload.getReasonsForDecision().size());
-        Assert.assertEquals("My reasons for decision", payload.getReasonsForDecision().get(0));
-        assertEquals("Something else.", payload.getAnythingElse());
-        assertNotNull(parentPayload.getWriteFinalDecisionTemplateContent());
+        assertThat(parentPayload.getAppellantFullName()).isEqualTo(AN_TEST);
+        assertThat(parentPayload.getCaseId()).isEqualTo("12345656789");
+        assertThat(parentPayload.getNino()).isEqualTo("JT 12 34 56 D");
+        assertThat(parentPayload.getNoticeType()).isEqualTo("DRAFT DECISION NOTICE");
+        assertThat(parentPayload.getUserName()).isEqualTo("Judge Full Name");
+        assertThat(payload.getHeldOn()).isEqualTo(LocalDate.parse("2017-07-17"));
+        assertThat(payload.getHeldAt()).isEqualTo("Chester Magistrate's Court");
+        assertThat(payload.getHeldBefore()).isEqualTo("Tribunal Judge Full Name, Panel Member 1 and Panel Member 2");
+        assertThat(payload.isAllowed()).isFalse();
+        assertThat(payload.isSetAside()).isFalse();
+        assertThat(payload.getDateOfDecision()).isEqualTo("2018-09-01");
+        assertThat(payload.getAppellantName()).isEqualTo(AN_TEST);
+        assertThat(payload.getStartDate()).isEqualTo("2018-10-10");
+        assertThat(payload.getEndDate()).isEqualTo("2018-11-10");
+        assertThat(payload.isIndefinite()).isFalse();
+        assertThat(payload.isEsaIsEntited()).isFalse();
+        assertThat(payload.getEsaAwardRate()).isEqualTo("no award");
+        assertThat(payload.getEsaSchedule2Descriptors()).isNotNull();
+        assertThat(payload.getEsaSchedule2Descriptors()).hasSize(1);
+        assertThat(payload.getEsaSchedule2Descriptors().getFirst().getActivityAnswerPoints()).isEqualTo(9);
+        assertThat(payload.getEsaSchedule2Descriptors().getFirst().getActivityAnswerLetter()).isEqualTo("c");
+        assertThat(payload.getEsaSchedule2Descriptors().getFirst().getActivityAnswerValue()).isEqualTo("Cannot, unaided by another person, either: (i) mobilise more than 100 metres on level ground without stopping in order to avoid significant discomfort or exhaustion; or (ii) repeatedly mobilise 100 metres within a reasonable timescale because of significant discomfort or exhaustion.");
+        assertThat(payload.getEsaSchedule2Descriptors().getFirst().getActivityQuestionValue()).isEqualTo("1. Mobilising unaided by another person with or without a walking stick, manual wheelchair or other aid if such aid is normally or could reasonably be worn or used.");
+        assertThat(payload.getEsaSchedule2Descriptors().getFirst().getActivityQuestionNumber()).isEqualTo("1");
+        assertThat(payload.getEsaNumberOfPoints()).isNotNull();
+        assertThat(payload.getEsaNumberOfPoints().intValue()).isEqualTo(9);
+        assertThat(payload.getReasonsForDecision()).isNotNull();
+        assertThat(payload.getReasonsForDecision()).hasSize(1);
+        assertThat(payload.getReasonsForDecision().getFirst()).isEqualTo("My reasons for decision");
+        assertThat(payload.getAnythingElse()).isEqualTo("Something else.");
+        assertThat(parentPayload.getWriteFinalDecisionTemplateContent()).isNotNull();
         EsaTemplateContent esaTemplateContent = (EsaTemplateContent) parentPayload.getWriteFinalDecisionTemplateContent();
-        Assert.assertEquals(EsaScenario.SCENARIO_1, esaTemplateContent.getScenario());
+        assertThat(esaTemplateContent.getScenario()).isEqualTo(EsaScenario.SCENARIO_1);
     }
 
     @Test
@@ -262,11 +258,11 @@ public class EsaWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(1, result.getErrors().size());
+        assertThat(result.getErrors()).hasSize(1);
         // Assert we get a user-friendly error message, as this combination is a possible (incorrect) combination selectable by the user
-        assertEquals("You have awarded less than 15 points, specified that the appeal is allowed and specified that Support Group Only Appeal does not apply, "
-                + "but have answered No for the Regulation 29 question. Please review your previous selection.", result.getErrors().iterator().next());
-        assertEquals("http://dm-store:5005/documents/7539160a-b124-4539-b7c1-f3dcfbcea94c", result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl());
+        assertThat(result.getErrors().iterator().next()).isEqualTo("You have awarded less than 15 points, specified that the appeal is allowed and specified that Support Group Only Appeal does not apply, "
+                + "but have answered No for the Regulation 29 question. Please review your previous selection.");
+        assertThat(result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl()).isEqualTo("http://dm-store:5005/documents/7539160a-b124-4539-b7c1-f3dcfbcea94c");
         verifyNoInteractions(generateFile);
     }
 
@@ -287,10 +283,10 @@ public class EsaWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(1, result.getErrors().size());
+        assertThat(result.getErrors()).hasSize(1);
 
         // This combination is not possible with the correctly configured ccd page flow - just assert that we defensively prevent document generation
-        assertEquals("http://dm-store:5005/documents/7539160a-b124-4539-b7c1-f3dcfbcea94c", result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl());
+        assertThat(result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl()).isEqualTo("http://dm-store:5005/documents/7539160a-b124-4539-b7c1-f3dcfbcea94c");
         verifyNoInteractions(generateFile);
     }
 
@@ -311,10 +307,10 @@ public class EsaWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(1, result.getErrors().size());
+        assertThat(result.getErrors()).hasSize(1);
 
         // This combination is not possible with the correctly configured ccd page flow - just assert that we defensively prevent document generation
-        assertEquals("http://dm-store:5005/documents/7539160a-b124-4539-b7c1-f3dcfbcea94c", result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl());
+        assertThat(result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl()).isEqualTo("http://dm-store:5005/documents/7539160a-b124-4539-b7c1-f3dcfbcea94c");
         verifyNoInteractions(generateFile);
     }
 
@@ -335,9 +331,9 @@ public class EsaWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(1, result.getErrors().size());
+        assertThat(result.getErrors()).hasSize(1);
         // Assert we get a user-friendly error message, as this combination is a possible (incorrect) combination selectable by the user
-        assertEquals("You have specified that the appeal is refused, but have a missing answer for the Support Group Only Appeal question. Please review your previous selection.", result.getErrors().iterator().next());
+        assertThat(result.getErrors().iterator().next()).isEqualTo("You have specified that the appeal is refused, but have a missing answer for the Support Group Only Appeal question. Please review your previous selection.");
         verifyNoInteractions(generateFile);
     }
 
@@ -358,10 +354,10 @@ public class EsaWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(1, result.getErrors().size());
+        assertThat(result.getErrors()).hasSize(1);
 
         // This combination is not possible with the correctly configured ccd page flow - just assert that we defensively prevent document generation
-        assertEquals("http://dm-store:5005/documents/7539160a-b124-4539-b7c1-f3dcfbcea94c", result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl());
+        assertThat(result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl()).isEqualTo("http://dm-store:5005/documents/7539160a-b124-4539-b7c1-f3dcfbcea94c");
         verifyNoInteractions(generateFile);
     }
 
@@ -383,10 +379,10 @@ public class EsaWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(1, result.getErrors().size());
+        assertThat(result.getErrors()).hasSize(1);
 
         // This combination is not possible with the correctly configured ccd page flow - just assert that we defensively prevent document generation
-        assertEquals("http://dm-store:5005/documents/7539160a-b124-4539-b7c1-f3dcfbcea94c", result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl());
+        assertThat(result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl()).isEqualTo("http://dm-store:5005/documents/7539160a-b124-4539-b7c1-f3dcfbcea94c");
         verifyNoInteractions(generateFile);
     }
 
@@ -407,41 +403,41 @@ public class EsaWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(Collections.EMPTY_SET, result.getErrors());
+        assertThat(result.getErrors()).isEmpty();
 
-        assertEquals(documentUrl, result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl());
+        assertThat(result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl()).isEqualTo(documentUrl);
 
         ArgumentCaptor<GenerateFileParams> capture = ArgumentCaptor.forClass(GenerateFileParams.class);
         verify(generateFile).assemble(capture.capture());
         final NoticeIssuedTemplateBody parentPayload = (NoticeIssuedTemplateBody) capture.getValue().getFormPayload();
         final WriteFinalDecisionTemplateBody payload = parentPayload.getWriteFinalDecisionTemplateBody();
 
-        assertEquals(AN_Test, parentPayload.getAppellantFullName());
-        assertEquals("12345656789", parentPayload.getCaseId());
-        assertEquals("JT 12 34 56 D", parentPayload.getNino());
-        assertEquals("DRAFT DECISION NOTICE", parentPayload.getNoticeType());
-        assertEquals("Judge Full Name", parentPayload.getUserName());
-        assertEquals(LocalDate.parse("2017-07-17"), payload.getHeldOn());
-        assertEquals("Chester Magistrate's Court", payload.getHeldAt());
-        assertEquals("Tribunal Judge Full Name, Panel Member 1 and Panel Member 2", payload.getHeldBefore());
-        assertEquals(false, payload.isAllowed());
-        assertEquals(false, payload.isSetAside());
-        assertEquals("2018-09-01", payload.getDateOfDecision());
-        assertEquals(AN_Test, payload.getAppellantName());
-        assertEquals("2018-10-10", payload.getStartDate());
-        assertEquals("2018-11-10", payload.getEndDate());
-        assertEquals(false, payload.isIndefinite());
-        assertEquals(true, payload.isEsaIsEntited());
-        assertEquals("lower rate", payload.getEsaAwardRate());
-        Assert.assertNull(payload.getEsaSchedule2Descriptors());
-        assertNull(payload.getEsaNumberOfPoints());
-        assertNotNull(payload.getReasonsForDecision());
-        assertEquals(1, payload.getReasonsForDecision().size());
-        Assert.assertEquals("My reasons for decision", payload.getReasonsForDecision().get(0));
-        assertEquals("Something else.", payload.getAnythingElse());
-        assertNotNull(parentPayload.getWriteFinalDecisionTemplateContent());
+        assertThat(parentPayload.getAppellantFullName()).isEqualTo(AN_TEST);
+        assertThat(parentPayload.getCaseId()).isEqualTo("12345656789");
+        assertThat(parentPayload.getNino()).isEqualTo("JT 12 34 56 D");
+        assertThat(parentPayload.getNoticeType()).isEqualTo("DRAFT DECISION NOTICE");
+        assertThat(parentPayload.getUserName()).isEqualTo("Judge Full Name");
+        assertThat(payload.getHeldOn()).isEqualTo(LocalDate.parse("2017-07-17"));
+        assertThat(payload.getHeldAt()).isEqualTo("Chester Magistrate's Court");
+        assertThat(payload.getHeldBefore()).isEqualTo("Tribunal Judge Full Name, Panel Member 1 and Panel Member 2");
+        assertThat(payload.isAllowed()).isFalse();
+        assertThat(payload.isSetAside()).isFalse();
+        assertThat(payload.getDateOfDecision()).isEqualTo("2018-09-01");
+        assertThat(payload.getAppellantName()).isEqualTo(AN_TEST);
+        assertThat(payload.getStartDate()).isEqualTo("2018-10-10");
+        assertThat(payload.getEndDate()).isEqualTo("2018-11-10");
+        assertThat(payload.isIndefinite()).isFalse();
+        assertThat(payload.isEsaIsEntited()).isTrue();
+        assertThat(payload.getEsaAwardRate()).isEqualTo("lower rate");
+        assertThat(payload.getEsaSchedule2Descriptors()).isNull();
+        assertThat(payload.getEsaNumberOfPoints()).isNull();
+        assertThat(payload.getReasonsForDecision()).isNotNull();
+        assertThat(payload.getReasonsForDecision()).hasSize(1);
+        assertThat(payload.getReasonsForDecision().getFirst()).isEqualTo("My reasons for decision");
+        assertThat(payload.getAnythingElse()).isEqualTo("Something else.");
+        assertThat(parentPayload.getWriteFinalDecisionTemplateContent()).isNotNull();
         EsaTemplateContent esaTemplateContent = (EsaTemplateContent) parentPayload.getWriteFinalDecisionTemplateContent();
-        Assert.assertEquals(EsaScenario.SCENARIO_2, esaTemplateContent.getScenario());
+        assertThat(esaTemplateContent.getScenario()).isEqualTo(EsaScenario.SCENARIO_2);
     }
 
     @Test
@@ -461,10 +457,10 @@ public class EsaWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(1, result.getErrors().size());
-        assertEquals("You have specified that the appeal is allowed, specified that Support Group Only Appeal applies and made no selections for the Schedule 3 Activities question, but have answered No for the Regulation 35 question. Please review your previous selection.", result.getErrors().iterator().next());
+        assertThat(result.getErrors()).hasSize(1);
+        assertThat(result.getErrors().iterator().next()).isEqualTo("You have specified that the appeal is allowed, specified that Support Group Only Appeal applies and made no selections for the Schedule 3 Activities question, but have answered No for the Regulation 35 question. Please review your previous selection.");
 
-        assertEquals("http://dm-store:5005/documents/7539160a-b124-4539-b7c1-f3dcfbcea94c", result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl());
+        assertThat(result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl()).isEqualTo("http://dm-store:5005/documents/7539160a-b124-4539-b7c1-f3dcfbcea94c");
         verifyNoInteractions(generateFile);
     }
 
@@ -485,10 +481,10 @@ public class EsaWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(1, result.getErrors().size());
+        assertThat(result.getErrors()).hasSize(1);
 
         // This combination is not possible with the correctly configured ccd page flow - just assert that we defensively prevent document generation
-        assertEquals("http://dm-store:5005/documents/7539160a-b124-4539-b7c1-f3dcfbcea94c", result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl());
+        assertThat(result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl()).isEqualTo("http://dm-store:5005/documents/7539160a-b124-4539-b7c1-f3dcfbcea94c");
         verifyNoInteractions(generateFile);
     }
 
@@ -509,10 +505,10 @@ public class EsaWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(1, result.getErrors().size());
+        assertThat(result.getErrors()).hasSize(1);
 
         // This combination is not possible with the correctly configured ccd page flow - just assert that we defensively prevent document generation
-        assertEquals("http://dm-store:5005/documents/7539160a-b124-4539-b7c1-f3dcfbcea94c", result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl());
+        assertThat(result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl()).isEqualTo("http://dm-store:5005/documents/7539160a-b124-4539-b7c1-f3dcfbcea94c");
         verifyNoInteractions(generateFile);
     }
 
@@ -534,41 +530,41 @@ public class EsaWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(Collections.EMPTY_SET, result.getErrors());
+        assertThat(result.getErrors()).isEmpty();
 
-        assertEquals(documentUrl, result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl());
+        assertThat(result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl()).isEqualTo(documentUrl);
 
         ArgumentCaptor<GenerateFileParams> capture = ArgumentCaptor.forClass(GenerateFileParams.class);
         verify(generateFile).assemble(capture.capture());
         final NoticeIssuedTemplateBody parentPayload = (NoticeIssuedTemplateBody) capture.getValue().getFormPayload();
         final WriteFinalDecisionTemplateBody payload = parentPayload.getWriteFinalDecisionTemplateBody();
 
-        assertEquals(AN_Test, parentPayload.getAppellantFullName());
-        assertEquals("12345656789", parentPayload.getCaseId());
-        assertEquals("JT 12 34 56 D", parentPayload.getNino());
-        assertEquals("DRAFT DECISION NOTICE", parentPayload.getNoticeType());
-        assertEquals("Judge Full Name", parentPayload.getUserName());
-        assertEquals(LocalDate.parse("2017-07-17"), payload.getHeldOn());
-        assertEquals("Chester Magistrate's Court", payload.getHeldAt());
-        assertEquals("Tribunal Judge Full Name, Panel Member 1 and Panel Member 2", payload.getHeldBefore());
-        assertEquals(true, payload.isAllowed());
-        assertEquals(true, payload.isSetAside());
-        assertEquals("2018-09-01", payload.getDateOfDecision());
-        assertEquals(AN_Test, payload.getAppellantName());
-        assertEquals("2018-10-10", payload.getStartDate());
-        assertEquals("2018-11-10", payload.getEndDate());
-        assertEquals(false, payload.isIndefinite());
-        assertEquals(true, payload.isEsaIsEntited());
-        assertEquals("higher rate", payload.getEsaAwardRate());
-        Assert.assertNull(payload.getEsaSchedule2Descriptors());
-        assertNull(payload.getEsaNumberOfPoints());
-        assertNotNull(payload.getReasonsForDecision());
-        assertEquals(1, payload.getReasonsForDecision().size());
-        Assert.assertEquals("My reasons for decision", payload.getReasonsForDecision().get(0));
-        assertEquals("Something else.", payload.getAnythingElse());
-        assertNotNull(parentPayload.getWriteFinalDecisionTemplateContent());
+        assertThat(parentPayload.getAppellantFullName()).isEqualTo(AN_TEST);
+        assertThat(parentPayload.getCaseId()).isEqualTo("12345656789");
+        assertThat(parentPayload.getNino()).isEqualTo("JT 12 34 56 D");
+        assertThat(parentPayload.getNoticeType()).isEqualTo("DRAFT DECISION NOTICE");
+        assertThat(parentPayload.getUserName()).isEqualTo("Judge Full Name");
+        assertThat(payload.getHeldOn()).isEqualTo(LocalDate.parse("2017-07-17"));
+        assertThat(payload.getHeldAt()).isEqualTo("Chester Magistrate's Court");
+        assertThat(payload.getHeldBefore()).isEqualTo("Tribunal Judge Full Name, Panel Member 1 and Panel Member 2");
+        assertThat(payload.isAllowed()).isTrue();
+        assertThat(payload.isSetAside()).isTrue();
+        assertThat(payload.getDateOfDecision()).isEqualTo("2018-09-01");
+        assertThat(payload.getAppellantName()).isEqualTo(AN_TEST);
+        assertThat(payload.getStartDate()).isEqualTo("2018-10-10");
+        assertThat(payload.getEndDate()).isEqualTo("2018-11-10");
+        assertThat(payload.isIndefinite()).isFalse();
+        assertThat(payload.isEsaIsEntited()).isTrue();
+        assertThat(payload.getEsaAwardRate()).isEqualTo("higher rate");
+        assertThat(payload.getEsaSchedule2Descriptors()).isNull();
+        assertThat(payload.getEsaNumberOfPoints()).isNull();
+        assertThat(payload.getReasonsForDecision()).isNotNull();
+        assertThat(payload.getReasonsForDecision()).hasSize(1);
+        assertThat(payload.getReasonsForDecision().getFirst()).isEqualTo("My reasons for decision");
+        assertThat(payload.getAnythingElse()).isEqualTo("Something else.");
+        assertThat(parentPayload.getWriteFinalDecisionTemplateContent()).isNotNull();
         EsaTemplateContent esaTemplateContent = (EsaTemplateContent) parentPayload.getWriteFinalDecisionTemplateContent();
-        Assert.assertEquals(EsaScenario.SCENARIO_3, esaTemplateContent.getScenario());
+        assertThat(esaTemplateContent.getScenario()).isEqualTo(EsaScenario.SCENARIO_3);
     }
 
     @Test
@@ -588,10 +584,10 @@ public class EsaWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(1, result.getErrors().size());
-        assertEquals("You have awarded less than 15 points, specified that the appeal is refused and specified that Support Group Only Appeal applies, but have answered Yes for the Regulation 35 question. Please review your previous selection.", result.getErrors().iterator().next());
+        assertThat(result.getErrors()).hasSize(1);
+        assertThat(result.getErrors().iterator().next()).isEqualTo("You have awarded less than 15 points, specified that the appeal is refused and specified that Support Group Only Appeal applies, but have answered Yes for the Regulation 35 question. Please review your previous selection.");
 
-        assertEquals("http://dm-store:5005/documents/7539160a-b124-4539-b7c1-f3dcfbcea94c", result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl());
+        assertThat(result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl()).isEqualTo("http://dm-store:5005/documents/7539160a-b124-4539-b7c1-f3dcfbcea94c");
         verifyNoInteractions(generateFile);
     }
 
@@ -612,10 +608,10 @@ public class EsaWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(1, result.getErrors().size());
+        assertThat(result.getErrors()).hasSize(1);
 
         // This combination is not possible with the correctly configured ccd page flow - just assert that we defensively prevent document generation
-        assertEquals("http://dm-store:5005/documents/7539160a-b124-4539-b7c1-f3dcfbcea94c", result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl());
+        assertThat(result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl()).isEqualTo("http://dm-store:5005/documents/7539160a-b124-4539-b7c1-f3dcfbcea94c");
         verifyNoInteractions(generateFile);
     }
 
@@ -636,10 +632,10 @@ public class EsaWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(1, result.getErrors().size());
+        assertThat(result.getErrors()).hasSize(1);
 
         // This combination is not possible with the correctly configured ccd page flow - just assert that we defensively prevent document generation
-        assertEquals("http://dm-store:5005/documents/7539160a-b124-4539-b7c1-f3dcfbcea94c", result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl());
+        assertThat(result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl()).isEqualTo("http://dm-store:5005/documents/7539160a-b124-4539-b7c1-f3dcfbcea94c");
         verifyNoInteractions(generateFile);
     }
 
@@ -660,41 +656,41 @@ public class EsaWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(Collections.EMPTY_SET, result.getErrors());
+        assertThat(result.getErrors()).isEmpty();
 
-        assertEquals(documentUrl, result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl());
+        assertThat(result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl()).isEqualTo(documentUrl);
 
         ArgumentCaptor<GenerateFileParams> capture = ArgumentCaptor.forClass(GenerateFileParams.class);
         verify(generateFile).assemble(capture.capture());
         final NoticeIssuedTemplateBody parentPayload = (NoticeIssuedTemplateBody) capture.getValue().getFormPayload();
         final WriteFinalDecisionTemplateBody payload = parentPayload.getWriteFinalDecisionTemplateBody();
 
-        assertEquals(AN_Test, parentPayload.getAppellantFullName());
-        assertEquals("12345656789", parentPayload.getCaseId());
-        assertEquals("JT 12 34 56 D", parentPayload.getNino());
-        assertEquals("DRAFT DECISION NOTICE", parentPayload.getNoticeType());
-        assertEquals("Judge Full Name", parentPayload.getUserName());
-        assertEquals(LocalDate.parse("2017-07-17"), payload.getHeldOn());
-        assertEquals("Chester Magistrate's Court", payload.getHeldAt());
-        assertEquals("Tribunal Judge Full Name, Panel Member 1 and Panel Member 2", payload.getHeldBefore());
-        assertEquals(true, payload.isAllowed());
-        assertEquals(true, payload.isSetAside());
-        assertEquals("2018-09-01", payload.getDateOfDecision());
-        assertEquals(AN_Test, payload.getAppellantName());
-        assertEquals("2018-10-10", payload.getStartDate());
-        assertEquals("2018-11-10", payload.getEndDate());
-        assertEquals(false, payload.isIndefinite());
-        assertEquals(true, payload.isEsaIsEntited());
-        assertEquals("higher rate", payload.getEsaAwardRate());
-        Assert.assertNull(payload.getEsaSchedule2Descriptors());
-        assertNull(payload.getEsaNumberOfPoints());
-        assertNotNull(payload.getReasonsForDecision());
-        assertEquals(1, payload.getReasonsForDecision().size());
-        Assert.assertEquals("My reasons for decision", payload.getReasonsForDecision().get(0));
-        assertEquals("Something else.", payload.getAnythingElse());
-        assertNotNull(parentPayload.getWriteFinalDecisionTemplateContent());
+        assertThat(parentPayload.getAppellantFullName()).isEqualTo(AN_TEST);
+        assertThat(parentPayload.getCaseId()).isEqualTo("12345656789");
+        assertThat(parentPayload.getNino()).isEqualTo("JT 12 34 56 D");
+        assertThat(parentPayload.getNoticeType()).isEqualTo("DRAFT DECISION NOTICE");
+        assertThat(parentPayload.getUserName()).isEqualTo("Judge Full Name");
+        assertThat(payload.getHeldOn()).isEqualTo(LocalDate.parse("2017-07-17"));
+        assertThat(payload.getHeldAt()).isEqualTo("Chester Magistrate's Court");
+        assertThat(payload.getHeldBefore()).isEqualTo("Tribunal Judge Full Name, Panel Member 1 and Panel Member 2");
+        assertThat(payload.isAllowed()).isTrue();
+        assertThat(payload.isSetAside()).isTrue();
+        assertThat(payload.getDateOfDecision()).isEqualTo("2018-09-01");
+        assertThat(payload.getAppellantName()).isEqualTo(AN_TEST);
+        assertThat(payload.getStartDate()).isEqualTo("2018-10-10");
+        assertThat(payload.getEndDate()).isEqualTo("2018-11-10");
+        assertThat(payload.isIndefinite()).isFalse();
+        assertThat(payload.isEsaIsEntited()).isTrue();
+        assertThat(payload.getEsaAwardRate()).isEqualTo("higher rate");
+        assertThat(payload.getEsaSchedule2Descriptors()).isNull();
+        assertThat(payload.getEsaNumberOfPoints()).isNull();
+        assertThat(payload.getReasonsForDecision()).isNotNull();
+        assertThat(payload.getReasonsForDecision()).hasSize(1);
+        assertThat(payload.getReasonsForDecision().getFirst()).isEqualTo("My reasons for decision");
+        assertThat(payload.getAnythingElse()).isEqualTo("Something else.");
+        assertThat(parentPayload.getWriteFinalDecisionTemplateContent()).isNotNull();
         EsaTemplateContent esaTemplateContent = (EsaTemplateContent) parentPayload.getWriteFinalDecisionTemplateContent();
-        Assert.assertEquals(EsaScenario.SCENARIO_4, esaTemplateContent.getScenario());
+        assertThat(esaTemplateContent.getScenario()).isEqualTo(EsaScenario.SCENARIO_4);
     }
 
     @Test
@@ -714,10 +710,10 @@ public class EsaWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(1, result.getErrors().size());
-        assertEquals("You have awarded less than 15 points, specified that the appeal is refused and specified that Support Group Only Appeal applies, but have made selections for the Schedule 3 Activities question and a missing answer for the Regulation 35 question. Please review your previous selection.", result.getErrors().iterator().next());
+        assertThat(result.getErrors()).hasSize(1);
+        assertThat(result.getErrors().iterator().next()).isEqualTo("You have awarded less than 15 points, specified that the appeal is refused and specified that Support Group Only Appeal applies, but have made selections for the Schedule 3 Activities question and a missing answer for the Regulation 35 question. Please review your previous selection.");
 
-        assertEquals("http://dm-store:5005/documents/7539160a-b124-4539-b7c1-f3dcfbcea94c", result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl());
+        assertThat(result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl()).isEqualTo("http://dm-store:5005/documents/7539160a-b124-4539-b7c1-f3dcfbcea94c");
         verifyNoInteractions(generateFile);
     }
 
@@ -739,10 +735,10 @@ public class EsaWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(1, result.getErrors().size());
+        assertThat(result.getErrors()).hasSize(1);
 
         // This combination is not possible with the correctly configured ccd page flow - just assert that we defensively prevent document generation
-        assertEquals("http://dm-store:5005/documents/7539160a-b124-4539-b7c1-f3dcfbcea94c", result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl());
+        assertThat(result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl()).isEqualTo("http://dm-store:5005/documents/7539160a-b124-4539-b7c1-f3dcfbcea94c");
         verifyNoInteractions(generateFile);
     }
 
@@ -763,48 +759,48 @@ public class EsaWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(Collections.EMPTY_SET, result.getErrors());
+        assertThat(result.getErrors()).isEmpty();
 
-        assertEquals(documentUrl, result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl());
+        assertThat(result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl()).isEqualTo(documentUrl);
 
         ArgumentCaptor<GenerateFileParams> capture = ArgumentCaptor.forClass(GenerateFileParams.class);
         verify(generateFile).assemble(capture.capture());
         final NoticeIssuedTemplateBody parentPayload = (NoticeIssuedTemplateBody) capture.getValue().getFormPayload();
         final WriteFinalDecisionTemplateBody payload = parentPayload.getWriteFinalDecisionTemplateBody();
 
-        assertEquals(AN_Test, parentPayload.getAppellantFullName());
-        assertEquals("12345656789", parentPayload.getCaseId());
-        assertEquals("JT 12 34 56 D", parentPayload.getNino());
-        assertEquals("DRAFT DECISION NOTICE", parentPayload.getNoticeType());
-        assertEquals("Judge Full Name", parentPayload.getUserName());
-        assertEquals(LocalDate.parse("2017-07-17"), payload.getHeldOn());
-        assertEquals("Chester Magistrate's Court", payload.getHeldAt());
-        assertEquals("Tribunal Judge Full Name, Panel Member 1 and Panel Member 2", payload.getHeldBefore());
-        assertEquals(true, payload.isAllowed());
-        assertEquals(true, payload.isSetAside());
-        assertEquals("2018-09-01", payload.getDateOfDecision());
-        assertEquals(AN_Test, payload.getAppellantName());
-        assertEquals("2018-10-10", payload.getStartDate());
-        assertEquals("2018-11-10", payload.getEndDate());
-        assertEquals(false, payload.isIndefinite());
-        assertEquals(true, payload.isEsaIsEntited());
-        assertEquals("lower rate", payload.getEsaAwardRate());
-        Assert.assertNotNull(payload.getEsaSchedule2Descriptors());
-        assertEquals(1, payload.getEsaSchedule2Descriptors().size());
-        assertEquals(15, payload.getEsaSchedule2Descriptors().get(0).getActivityAnswerPoints());
-        assertEquals("a", payload.getEsaSchedule2Descriptors().get(0).getActivityAnswerLetter());
-        assertEquals("Cannot, unaided by another person, either: (i) mobilise more than 50 metres on level ground without stopping in order to avoid significant discomfort or exhaustion; or (ii) repeatedly mobilise 50 metres within a reasonable timescale because of significant discomfort or exhaustion.", payload.getEsaSchedule2Descriptors().get(0).getActivityAnswerValue());
-        assertEquals("1. Mobilising unaided by another person with or without a walking stick, manual wheelchair or other aid if such aid is normally or could reasonably be worn or used.", payload.getEsaSchedule2Descriptors().get(0).getActivityQuestionValue());
-        assertEquals("1", payload.getEsaSchedule2Descriptors().get(0).getActivityQuestionNumber());
-        Assert.assertNotNull(payload.getEsaNumberOfPoints());
-        assertEquals(15, payload.getEsaNumberOfPoints().intValue());
-        assertNotNull(payload.getReasonsForDecision());
-        assertEquals(1, payload.getReasonsForDecision().size());
-        Assert.assertEquals("My reasons for decision", payload.getReasonsForDecision().get(0));
-        assertEquals("Something else.", payload.getAnythingElse());
-        assertNotNull(parentPayload.getWriteFinalDecisionTemplateContent());
+        assertThat(parentPayload.getAppellantFullName()).isEqualTo(AN_TEST);
+        assertThat(parentPayload.getCaseId()).isEqualTo("12345656789");
+        assertThat(parentPayload.getNino()).isEqualTo("JT 12 34 56 D");
+        assertThat(parentPayload.getNoticeType()).isEqualTo("DRAFT DECISION NOTICE");
+        assertThat(parentPayload.getUserName()).isEqualTo("Judge Full Name");
+        assertThat(payload.getHeldOn()).isEqualTo(LocalDate.parse("2017-07-17"));
+        assertThat(payload.getHeldAt()).isEqualTo("Chester Magistrate's Court");
+        assertThat(payload.getHeldBefore()).isEqualTo("Tribunal Judge Full Name, Panel Member 1 and Panel Member 2");
+        assertThat(payload.isAllowed()).isTrue();
+        assertThat(payload.isSetAside()).isTrue();
+        assertThat(payload.getDateOfDecision()).isEqualTo("2018-09-01");
+        assertThat(payload.getAppellantName()).isEqualTo(AN_TEST);
+        assertThat(payload.getStartDate()).isEqualTo("2018-10-10");
+        assertThat(payload.getEndDate()).isEqualTo("2018-11-10");
+        assertThat(payload.isIndefinite()).isFalse();
+        assertThat(payload.isEsaIsEntited()).isTrue();
+        assertThat(payload.getEsaAwardRate()).isEqualTo("lower rate");
+        assertThat(payload.getEsaSchedule2Descriptors()).isNotNull();
+        assertThat(payload.getEsaSchedule2Descriptors()).hasSize(1);
+        assertThat(payload.getEsaSchedule2Descriptors().getFirst().getActivityAnswerPoints()).isEqualTo(15);
+        assertThat(payload.getEsaSchedule2Descriptors().getFirst().getActivityAnswerLetter()).isEqualTo("a");
+        assertThat(payload.getEsaSchedule2Descriptors().getFirst().getActivityAnswerValue()).isEqualTo("Cannot, unaided by another person, either: (i) mobilise more than 50 metres on level ground without stopping in order to avoid significant discomfort or exhaustion; or (ii) repeatedly mobilise 50 metres within a reasonable timescale because of significant discomfort or exhaustion.");
+        assertThat(payload.getEsaSchedule2Descriptors().getFirst().getActivityQuestionValue()).isEqualTo("1. Mobilising unaided by another person with or without a walking stick, manual wheelchair or other aid if such aid is normally or could reasonably be worn or used.");
+        assertThat(payload.getEsaSchedule2Descriptors().getFirst().getActivityQuestionNumber()).isEqualTo("1");
+        assertThat(payload.getEsaNumberOfPoints()).isNotNull();
+        assertThat(payload.getEsaNumberOfPoints().intValue()).isEqualTo(15);
+        assertThat(payload.getReasonsForDecision()).isNotNull();
+        assertThat(payload.getReasonsForDecision()).hasSize(1);
+        assertThat(payload.getReasonsForDecision().getFirst()).isEqualTo("My reasons for decision");
+        assertThat(payload.getAnythingElse()).isEqualTo("Something else.");
+        assertThat(parentPayload.getWriteFinalDecisionTemplateContent()).isNotNull();
         EsaTemplateContent esaTemplateContent = (EsaTemplateContent) parentPayload.getWriteFinalDecisionTemplateContent();
-        Assert.assertEquals(EsaScenario.SCENARIO_5, esaTemplateContent.getScenario());
+        assertThat(esaTemplateContent.getScenario()).isEqualTo(EsaScenario.SCENARIO_5);
     }
 
     @Test
@@ -824,10 +820,10 @@ public class EsaWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(1, result.getErrors().size());
-        assertEquals("You have specified that the appeal is refused and specified that Support Group Only Appeal does not apply, but have not awarded less than 15 points, a missing answer for the Regulation 29 question, submitted an unexpected answer for the Schedule 3 Activities question and submitted an unexpected answer for the Regulation 35 question. Please review your previous selection.", result.getErrors().iterator().next());
+        assertThat(result.getErrors()).hasSize(1);
+        assertThat(result.getErrors().iterator().next()).isEqualTo("You have specified that the appeal is refused and specified that Support Group Only Appeal does not apply, but have not awarded less than 15 points, a missing answer for the Regulation 29 question, submitted an unexpected answer for the Schedule 3 Activities question and submitted an unexpected answer for the Regulation 35 question. Please review your previous selection.");
 
-        assertEquals("http://dm-store:5005/documents/7539160a-b124-4539-b7c1-f3dcfbcea94c", result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl());
+        assertThat(result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl()).isEqualTo("http://dm-store:5005/documents/7539160a-b124-4539-b7c1-f3dcfbcea94c");
         verifyNoInteractions(generateFile);
     }
 
@@ -848,10 +844,10 @@ public class EsaWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(1, result.getErrors().size());
+        assertThat(result.getErrors()).hasSize(1);
 
         // This combination is not possible with the correctly configured ccd page flow - just assert that we defensively prevent document generation
-        assertEquals("http://dm-store:5005/documents/7539160a-b124-4539-b7c1-f3dcfbcea94c", result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl());
+        assertThat(result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl()).isEqualTo("http://dm-store:5005/documents/7539160a-b124-4539-b7c1-f3dcfbcea94c");
         verifyNoInteractions(generateFile);
     }
 
@@ -872,12 +868,12 @@ public class EsaWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(1, result.getErrors().size());
+        assertThat(result.getErrors()).hasSize(1);
 
-        assertEquals("http://dm-store:5005/documents/7539160a-b124-4539-b7c1-f3dcfbcea94c", result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl());
+        assertThat(result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl()).isEqualTo("http://dm-store:5005/documents/7539160a-b124-4539-b7c1-f3dcfbcea94c");
 
         // This combination is not possible with the correctly configured ccd page flow - just assert that we defensively prevent document generation
-        assertEquals("http://dm-store:5005/documents/7539160a-b124-4539-b7c1-f3dcfbcea94c", result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl());
+        assertThat(result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl()).isEqualTo("http://dm-store:5005/documents/7539160a-b124-4539-b7c1-f3dcfbcea94c");
         verifyNoInteractions(generateFile);
     }
 
@@ -898,48 +894,48 @@ public class EsaWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(Collections.EMPTY_SET, result.getErrors());
+        assertThat(result.getErrors()).isEmpty();
 
-        assertEquals(documentUrl, result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl());
+        assertThat(result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl()).isEqualTo(documentUrl);
 
         ArgumentCaptor<GenerateFileParams> capture = ArgumentCaptor.forClass(GenerateFileParams.class);
         verify(generateFile).assemble(capture.capture());
         final NoticeIssuedTemplateBody parentPayload = (NoticeIssuedTemplateBody) capture.getValue().getFormPayload();
         final WriteFinalDecisionTemplateBody payload = parentPayload.getWriteFinalDecisionTemplateBody();
 
-        assertEquals(AN_Test, parentPayload.getAppellantFullName());
-        assertEquals("12345656789", parentPayload.getCaseId());
-        assertEquals("JT 12 34 56 D", parentPayload.getNino());
-        assertEquals("DRAFT DECISION NOTICE", parentPayload.getNoticeType());
-        assertEquals("Judge Full Name", parentPayload.getUserName());
-        assertEquals(LocalDate.parse("2017-07-17"), payload.getHeldOn());
-        assertEquals("Chester Magistrate's Court", payload.getHeldAt());
-        assertEquals("Tribunal Judge Full Name, Panel Member 1 and Panel Member 2", payload.getHeldBefore());
-        assertEquals(true, payload.isAllowed());
-        assertEquals(true, payload.isSetAside());
-        assertEquals("2018-09-01", payload.getDateOfDecision());
-        assertEquals(AN_Test, payload.getAppellantName());
-        assertEquals("2018-10-10", payload.getStartDate());
-        assertEquals("2018-11-10", payload.getEndDate());
-        assertEquals(false, payload.isIndefinite());
-        assertEquals(true, payload.isEsaIsEntited());
-        assertEquals("higher rate", payload.getEsaAwardRate());
-        Assert.assertNotNull(payload.getEsaSchedule2Descriptors());
-        assertEquals(1, payload.getEsaSchedule2Descriptors().size());
-        assertEquals(15, payload.getEsaSchedule2Descriptors().get(0).getActivityAnswerPoints());
-        assertEquals("a", payload.getEsaSchedule2Descriptors().get(0).getActivityAnswerLetter());
-        assertEquals("Cannot, unaided by another person, either: (i) mobilise more than 50 metres on level ground without stopping in order to avoid significant discomfort or exhaustion; or (ii) repeatedly mobilise 50 metres within a reasonable timescale because of significant discomfort or exhaustion.", payload.getEsaSchedule2Descriptors().get(0).getActivityAnswerValue());
-        assertEquals("1. Mobilising unaided by another person with or without a walking stick, manual wheelchair or other aid if such aid is normally or could reasonably be worn or used.", payload.getEsaSchedule2Descriptors().get(0).getActivityQuestionValue());
-        assertEquals("1", payload.getEsaSchedule2Descriptors().get(0).getActivityQuestionNumber());
-        Assert.assertNotNull(payload.getEsaNumberOfPoints());
-        assertEquals(15, payload.getEsaNumberOfPoints().intValue());
-        assertNotNull(payload.getReasonsForDecision());
-        assertEquals(1, payload.getReasonsForDecision().size());
-        Assert.assertEquals("My reasons for decision", payload.getReasonsForDecision().get(0));
-        assertEquals("Something else.", payload.getAnythingElse());
-        assertNotNull(parentPayload.getWriteFinalDecisionTemplateContent());
+        assertThat(parentPayload.getAppellantFullName()).isEqualTo(AN_TEST);
+        assertThat(parentPayload.getCaseId()).isEqualTo("12345656789");
+        assertThat(parentPayload.getNino()).isEqualTo("JT 12 34 56 D");
+        assertThat(parentPayload.getNoticeType()).isEqualTo("DRAFT DECISION NOTICE");
+        assertThat(parentPayload.getUserName()).isEqualTo("Judge Full Name");
+        assertThat(payload.getHeldOn()).isEqualTo(LocalDate.parse("2017-07-17"));
+        assertThat(payload.getHeldAt()).isEqualTo("Chester Magistrate's Court");
+        assertThat(payload.getHeldBefore()).isEqualTo("Tribunal Judge Full Name, Panel Member 1 and Panel Member 2");
+        assertThat(payload.isAllowed()).isTrue();
+        assertThat(payload.isSetAside()).isTrue();
+        assertThat(payload.getDateOfDecision()).isEqualTo("2018-09-01");
+        assertThat(payload.getAppellantName()).isEqualTo(AN_TEST);
+        assertThat(payload.getStartDate()).isEqualTo("2018-10-10");
+        assertThat(payload.getEndDate()).isEqualTo("2018-11-10");
+        assertThat(payload.isIndefinite()).isFalse();
+        assertThat(payload.isEsaIsEntited()).isTrue();
+        assertThat(payload.getEsaAwardRate()).isEqualTo("higher rate");
+        assertThat(payload.getEsaSchedule2Descriptors()).isNotNull();
+        assertThat(payload.getEsaSchedule2Descriptors()).hasSize(1);
+        assertThat(payload.getEsaSchedule2Descriptors().getFirst().getActivityAnswerPoints()).isEqualTo(15);
+        assertThat(payload.getEsaSchedule2Descriptors().getFirst().getActivityAnswerLetter()).isEqualTo("a");
+        assertThat(payload.getEsaSchedule2Descriptors().getFirst().getActivityAnswerValue()).isEqualTo("Cannot, unaided by another person, either: (i) mobilise more than 50 metres on level ground without stopping in order to avoid significant discomfort or exhaustion; or (ii) repeatedly mobilise 50 metres within a reasonable timescale because of significant discomfort or exhaustion.");
+        assertThat(payload.getEsaSchedule2Descriptors().getFirst().getActivityQuestionValue()).isEqualTo("1. Mobilising unaided by another person with or without a walking stick, manual wheelchair or other aid if such aid is normally or could reasonably be worn or used.");
+        assertThat(payload.getEsaSchedule2Descriptors().getFirst().getActivityQuestionNumber()).isEqualTo("1");
+        assertThat(payload.getEsaNumberOfPoints()).isNotNull();
+        assertThat(payload.getEsaNumberOfPoints().intValue()).isEqualTo(15);
+        assertThat(payload.getReasonsForDecision()).isNotNull();
+        assertThat(payload.getReasonsForDecision()).hasSize(1);
+        assertThat(payload.getReasonsForDecision().getFirst()).isEqualTo("My reasons for decision");
+        assertThat(payload.getAnythingElse()).isEqualTo("Something else.");
+        assertThat(parentPayload.getWriteFinalDecisionTemplateContent()).isNotNull();
         EsaTemplateContent esaTemplateContent = (EsaTemplateContent) parentPayload.getWriteFinalDecisionTemplateContent();
-        Assert.assertEquals(EsaScenario.SCENARIO_6, esaTemplateContent.getScenario());
+        assertThat(esaTemplateContent.getScenario()).isEqualTo(EsaScenario.SCENARIO_6);
     }
 
     @Test
@@ -959,10 +955,10 @@ public class EsaWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(1, result.getErrors().size());
-        assertEquals("You have specified that the appeal is refused and specified that Support Group Only Appeal does not apply, but have not awarded less than 15 points, a missing answer for the Regulation 29 question and submitted an unexpected answer for the Schedule 3 Activities question. Please review your previous selection.", result.getErrors().iterator().next());
+        assertThat(result.getErrors()).hasSize(1);
+        assertThat(result.getErrors().iterator().next()).isEqualTo("You have specified that the appeal is refused and specified that Support Group Only Appeal does not apply, but have not awarded less than 15 points, a missing answer for the Regulation 29 question and submitted an unexpected answer for the Schedule 3 Activities question. Please review your previous selection.");
 
-        assertEquals("http://dm-store:5005/documents/7539160a-b124-4539-b7c1-f3dcfbcea94c", result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl());
+        assertThat(result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl()).isEqualTo("http://dm-store:5005/documents/7539160a-b124-4539-b7c1-f3dcfbcea94c");
         verifyNoInteractions(generateFile);
     }
 
@@ -983,12 +979,12 @@ public class EsaWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(1, result.getErrors().size());
+        assertThat(result.getErrors()).hasSize(1);
 
-        assertEquals("http://dm-store:5005/documents/7539160a-b124-4539-b7c1-f3dcfbcea94c", result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl());
+        assertThat(result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl()).isEqualTo("http://dm-store:5005/documents/7539160a-b124-4539-b7c1-f3dcfbcea94c");
 
         // This combination is not possible with the correctly configured ccd page flow - just assert that we defensively prevent document generation
-        assertEquals("http://dm-store:5005/documents/7539160a-b124-4539-b7c1-f3dcfbcea94c", result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl());
+        assertThat(result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl()).isEqualTo("http://dm-store:5005/documents/7539160a-b124-4539-b7c1-f3dcfbcea94c");
         verifyNoInteractions(generateFile);
     }
 
@@ -1009,12 +1005,12 @@ public class EsaWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(1, result.getErrors().size());
+        assertThat(result.getErrors()).hasSize(1);
 
-        assertEquals("http://dm-store:5005/documents/7539160a-b124-4539-b7c1-f3dcfbcea94c", result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl());
+        assertThat(result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl()).isEqualTo("http://dm-store:5005/documents/7539160a-b124-4539-b7c1-f3dcfbcea94c");
 
         // This combination is not possible with the correctly configured ccd page flow - just assert that we defensively prevent document generation
-        assertEquals("http://dm-store:5005/documents/7539160a-b124-4539-b7c1-f3dcfbcea94c", result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl());
+        assertThat(result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl()).isEqualTo("http://dm-store:5005/documents/7539160a-b124-4539-b7c1-f3dcfbcea94c");
         verifyNoInteractions(generateFile);
     }
 
@@ -1035,12 +1031,12 @@ public class EsaWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(1, result.getErrors().size());
+        assertThat(result.getErrors()).hasSize(1);
 
-        assertEquals("http://dm-store:5005/documents/7539160a-b124-4539-b7c1-f3dcfbcea94c", result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl());
+        assertThat(result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl()).isEqualTo("http://dm-store:5005/documents/7539160a-b124-4539-b7c1-f3dcfbcea94c");
 
         // This combination is not possible with the correctly configured ccd page flow - just assert that we defensively prevent document generation
-        assertEquals("http://dm-store:5005/documents/7539160a-b124-4539-b7c1-f3dcfbcea94c", result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl());
+        assertThat(result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl()).isEqualTo("http://dm-store:5005/documents/7539160a-b124-4539-b7c1-f3dcfbcea94c");
         verifyNoInteractions(generateFile);
     }
 
@@ -1061,48 +1057,48 @@ public class EsaWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(Collections.EMPTY_SET, result.getErrors());
+        assertThat(result.getErrors()).isEmpty();
 
-        assertEquals(documentUrl, result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl());
+        assertThat(result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl()).isEqualTo(documentUrl);
 
         ArgumentCaptor<GenerateFileParams> capture = ArgumentCaptor.forClass(GenerateFileParams.class);
         verify(generateFile).assemble(capture.capture());
         final NoticeIssuedTemplateBody parentPayload = (NoticeIssuedTemplateBody) capture.getValue().getFormPayload();
         final WriteFinalDecisionTemplateBody payload = parentPayload.getWriteFinalDecisionTemplateBody();
 
-        assertEquals(AN_Test, parentPayload.getAppellantFullName());
-        assertEquals("12345656789", parentPayload.getCaseId());
-        assertEquals("JT 12 34 56 D", parentPayload.getNino());
-        assertEquals("DRAFT DECISION NOTICE", parentPayload.getNoticeType());
-        assertEquals("Judge Full Name", parentPayload.getUserName());
-        assertEquals(LocalDate.parse("2017-07-17"), payload.getHeldOn());
-        assertEquals("Chester Magistrate's Court", payload.getHeldAt());
-        assertEquals("Tribunal Judge Full Name, Panel Member 1 and Panel Member 2", payload.getHeldBefore());
-        assertEquals(true, payload.isAllowed());
-        assertEquals(true, payload.isSetAside());
-        assertEquals("2018-09-01", payload.getDateOfDecision());
-        assertEquals(AN_Test, payload.getAppellantName());
-        assertEquals("2018-10-10", payload.getStartDate());
-        assertEquals("2018-11-10", payload.getEndDate());
-        assertEquals(false, payload.isIndefinite());
-        assertEquals(true, payload.isEsaIsEntited());
-        assertEquals("lower rate", payload.getEsaAwardRate());
-        Assert.assertNotNull(payload.getEsaSchedule2Descriptors());
-        assertEquals(1, payload.getEsaSchedule2Descriptors().size());
-        assertEquals(9, payload.getEsaSchedule2Descriptors().get(0).getActivityAnswerPoints());
-        assertEquals("c", payload.getEsaSchedule2Descriptors().get(0).getActivityAnswerLetter());
-        assertEquals("Cannot, unaided by another person, either: (i) mobilise more than 100 metres on level ground without stopping in order to avoid significant discomfort or exhaustion; or (ii) repeatedly mobilise 100 metres within a reasonable timescale because of significant discomfort or exhaustion.", payload.getEsaSchedule2Descriptors().get(0).getActivityAnswerValue());
-        assertEquals("1. Mobilising unaided by another person with or without a walking stick, manual wheelchair or other aid if such aid is normally or could reasonably be worn or used.", payload.getEsaSchedule2Descriptors().get(0).getActivityQuestionValue());
-        assertEquals("1", payload.getEsaSchedule2Descriptors().get(0).getActivityQuestionNumber());
-        Assert.assertNotNull(payload.getEsaNumberOfPoints());
-        assertEquals(9, payload.getEsaNumberOfPoints().intValue());
-        assertNotNull(payload.getReasonsForDecision());
-        assertEquals(1, payload.getReasonsForDecision().size());
-        Assert.assertEquals("My reasons for decision", payload.getReasonsForDecision().get(0));
-        assertEquals("Something else.", payload.getAnythingElse());
-        assertNotNull(parentPayload.getWriteFinalDecisionTemplateContent());
+        assertThat(parentPayload.getAppellantFullName()).isEqualTo(AN_TEST);
+        assertThat(parentPayload.getCaseId()).isEqualTo("12345656789");
+        assertThat(parentPayload.getNino()).isEqualTo("JT 12 34 56 D");
+        assertThat(parentPayload.getNoticeType()).isEqualTo("DRAFT DECISION NOTICE");
+        assertThat(parentPayload.getUserName()).isEqualTo("Judge Full Name");
+        assertThat(payload.getHeldOn()).isEqualTo(LocalDate.parse("2017-07-17"));
+        assertThat(payload.getHeldAt()).isEqualTo("Chester Magistrate's Court");
+        assertThat(payload.getHeldBefore()).isEqualTo("Tribunal Judge Full Name, Panel Member 1 and Panel Member 2");
+        assertThat(payload.isAllowed()).isTrue();
+        assertThat(payload.isSetAside()).isTrue();
+        assertThat(payload.getDateOfDecision()).isEqualTo("2018-09-01");
+        assertThat(payload.getAppellantName()).isEqualTo(AN_TEST);
+        assertThat(payload.getStartDate()).isEqualTo("2018-10-10");
+        assertThat(payload.getEndDate()).isEqualTo("2018-11-10");
+        assertThat(payload.isIndefinite()).isFalse();
+        assertThat(payload.isEsaIsEntited()).isTrue();
+        assertThat(payload.getEsaAwardRate()).isEqualTo("lower rate");
+        assertThat(payload.getEsaSchedule2Descriptors()).isNotNull();
+        assertThat(payload.getEsaSchedule2Descriptors()).hasSize(1);
+        assertThat(payload.getEsaSchedule2Descriptors().getFirst().getActivityAnswerPoints()).isEqualTo(9);
+        assertThat(payload.getEsaSchedule2Descriptors().getFirst().getActivityAnswerLetter()).isEqualTo("c");
+        assertThat(payload.getEsaSchedule2Descriptors().getFirst().getActivityAnswerValue()).isEqualTo("Cannot, unaided by another person, either: (i) mobilise more than 100 metres on level ground without stopping in order to avoid significant discomfort or exhaustion; or (ii) repeatedly mobilise 100 metres within a reasonable timescale because of significant discomfort or exhaustion.");
+        assertThat(payload.getEsaSchedule2Descriptors().getFirst().getActivityQuestionValue()).isEqualTo("1. Mobilising unaided by another person with or without a walking stick, manual wheelchair or other aid if such aid is normally or could reasonably be worn or used.");
+        assertThat(payload.getEsaSchedule2Descriptors().getFirst().getActivityQuestionNumber()).isEqualTo("1");
+        assertThat(payload.getEsaNumberOfPoints()).isNotNull();
+        assertThat(payload.getEsaNumberOfPoints().intValue()).isEqualTo(9);
+        assertThat(payload.getReasonsForDecision()).isNotNull();
+        assertThat(payload.getReasonsForDecision()).hasSize(1);
+        assertThat(payload.getReasonsForDecision().getFirst()).isEqualTo("My reasons for decision");
+        assertThat(payload.getAnythingElse()).isEqualTo("Something else.");
+        assertThat(parentPayload.getWriteFinalDecisionTemplateContent()).isNotNull();
         EsaTemplateContent esaTemplateContent = (EsaTemplateContent) parentPayload.getWriteFinalDecisionTemplateContent();
-        Assert.assertEquals(EsaScenario.SCENARIO_7, esaTemplateContent.getScenario());
+        assertThat(esaTemplateContent.getScenario()).isEqualTo(EsaScenario.SCENARIO_7);
     }
 
     @Test
@@ -1122,10 +1118,10 @@ public class EsaWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(1, result.getErrors().size());
-        assertEquals("You have specified that the appeal is refused and specified that Support Group Only Appeal does not apply, but have answered Yes for the Regulation 29 question, submitted an unexpected answer for the Schedule 3 Activities question and submitted an unexpected answer for the Regulation 35 question. Please review your previous selection.", result.getErrors().iterator().next());
+        assertThat(result.getErrors()).hasSize(1);
+        assertThat(result.getErrors().iterator().next()).isEqualTo("You have specified that the appeal is refused and specified that Support Group Only Appeal does not apply, but have answered Yes for the Regulation 29 question, submitted an unexpected answer for the Schedule 3 Activities question and submitted an unexpected answer for the Regulation 35 question. Please review your previous selection.");
 
-        assertEquals("http://dm-store:5005/documents/7539160a-b124-4539-b7c1-f3dcfbcea94c", result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl());
+        assertThat(result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl()).isEqualTo("http://dm-store:5005/documents/7539160a-b124-4539-b7c1-f3dcfbcea94c");
         verifyNoInteractions(generateFile);
     }
 
@@ -1146,12 +1142,12 @@ public class EsaWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(1, result.getErrors().size());
+        assertThat(result.getErrors()).hasSize(1);
 
-        assertEquals("http://dm-store:5005/documents/7539160a-b124-4539-b7c1-f3dcfbcea94c", result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl());
+        assertThat(result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl()).isEqualTo("http://dm-store:5005/documents/7539160a-b124-4539-b7c1-f3dcfbcea94c");
 
         // This combination is not possible with the correctly configured ccd page flow - just assert that we defensively prevent document generation
-        assertEquals("http://dm-store:5005/documents/7539160a-b124-4539-b7c1-f3dcfbcea94c", result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl());
+        assertThat(result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl()).isEqualTo("http://dm-store:5005/documents/7539160a-b124-4539-b7c1-f3dcfbcea94c");
         verifyNoInteractions(generateFile);
     }
 
@@ -1172,12 +1168,12 @@ public class EsaWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(1, result.getErrors().size());
+        assertThat(result.getErrors()).hasSize(1);
 
-        assertEquals("http://dm-store:5005/documents/7539160a-b124-4539-b7c1-f3dcfbcea94c", result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl());
+        assertThat(result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl()).isEqualTo("http://dm-store:5005/documents/7539160a-b124-4539-b7c1-f3dcfbcea94c");
 
         // This combination is not possible with the correctly configured ccd page flow - just assert that we defensively prevent document generation
-        assertEquals("http://dm-store:5005/documents/7539160a-b124-4539-b7c1-f3dcfbcea94c", result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl());
+        assertThat(result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl()).isEqualTo("http://dm-store:5005/documents/7539160a-b124-4539-b7c1-f3dcfbcea94c");
         verifyNoInteractions(generateFile);
     }
 
@@ -1198,13 +1194,13 @@ public class EsaWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(1, result.getErrors().size());
-        assertEquals("You have awarded less than 15 points, specified that the appeal is allowed and specified that Support Group Only Appeal does not apply, but have answered No for the Regulation 29 question. Please review your previous selection.", result.getErrors().iterator().next());
+        assertThat(result.getErrors()).hasSize(1);
+        assertThat(result.getErrors().iterator().next()).isEqualTo("You have awarded less than 15 points, specified that the appeal is allowed and specified that Support Group Only Appeal does not apply, but have answered No for the Regulation 29 question. Please review your previous selection.");
 
-        assertEquals("http://dm-store:5005/documents/7539160a-b124-4539-b7c1-f3dcfbcea94c", result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl());
+        assertThat(result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl()).isEqualTo("http://dm-store:5005/documents/7539160a-b124-4539-b7c1-f3dcfbcea94c");
 
         // This combination is not possible with the correctly configured ccd page flow - just assert that we defensively prevent document generation
-        assertEquals("http://dm-store:5005/documents/7539160a-b124-4539-b7c1-f3dcfbcea94c", result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl());
+        assertThat(result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl()).isEqualTo("http://dm-store:5005/documents/7539160a-b124-4539-b7c1-f3dcfbcea94c");
         verifyNoInteractions(generateFile);
     }
 
@@ -1226,48 +1222,48 @@ public class EsaWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(Collections.EMPTY_SET, result.getErrors());
+        assertThat(result.getErrors()).isEmpty();
 
-        assertEquals(documentUrl, result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl());
+        assertThat(result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl()).isEqualTo(documentUrl);
 
         ArgumentCaptor<GenerateFileParams> capture = ArgumentCaptor.forClass(GenerateFileParams.class);
         verify(generateFile).assemble(capture.capture());
         final NoticeIssuedTemplateBody parentPayload = (NoticeIssuedTemplateBody) capture.getValue().getFormPayload();
         final WriteFinalDecisionTemplateBody payload = parentPayload.getWriteFinalDecisionTemplateBody();
 
-        assertEquals(AN_Test, parentPayload.getAppellantFullName());
-        assertEquals("12345656789", parentPayload.getCaseId());
-        assertEquals("JT 12 34 56 D", parentPayload.getNino());
-        assertEquals("DRAFT DECISION NOTICE", parentPayload.getNoticeType());
-        assertEquals("Judge Full Name", parentPayload.getUserName());
-        assertEquals(LocalDate.parse("2017-07-17"), payload.getHeldOn());
-        assertEquals("Chester Magistrate's Court", payload.getHeldAt());
-        assertEquals("Tribunal Judge Full Name, Panel Member 1 and Panel Member 2", payload.getHeldBefore());
-        assertEquals(true, payload.isAllowed());
-        assertEquals(true, payload.isSetAside());
-        assertEquals("2018-09-01", payload.getDateOfDecision());
-        assertEquals(AN_Test, payload.getAppellantName());
-        assertEquals("2018-10-10", payload.getStartDate());
-        assertEquals("2018-11-10", payload.getEndDate());
-        assertEquals(false, payload.isIndefinite());
-        assertEquals(true, payload.isEsaIsEntited());
-        assertEquals("higher rate", payload.getEsaAwardRate());
-        Assert.assertNotNull(payload.getEsaSchedule2Descriptors());
-        assertEquals(1, payload.getEsaSchedule2Descriptors().size());
-        assertEquals(9, payload.getEsaSchedule2Descriptors().get(0).getActivityAnswerPoints());
-        assertEquals("c", payload.getEsaSchedule2Descriptors().get(0).getActivityAnswerLetter());
-        assertEquals("Cannot, unaided by another person, either: (i) mobilise more than 100 metres on level ground without stopping in order to avoid significant discomfort or exhaustion; or (ii) repeatedly mobilise 100 metres within a reasonable timescale because of significant discomfort or exhaustion.", payload.getEsaSchedule2Descriptors().get(0).getActivityAnswerValue());
-        assertEquals("1. Mobilising unaided by another person with or without a walking stick, manual wheelchair or other aid if such aid is normally or could reasonably be worn or used.", payload.getEsaSchedule2Descriptors().get(0).getActivityQuestionValue());
-        assertEquals("1", payload.getEsaSchedule2Descriptors().get(0).getActivityQuestionNumber());
-        Assert.assertNotNull(payload.getEsaNumberOfPoints());
-        assertEquals(9, payload.getEsaNumberOfPoints().intValue());
-        assertNotNull(payload.getReasonsForDecision());
-        assertEquals(1, payload.getReasonsForDecision().size());
-        Assert.assertEquals("My reasons for decision", payload.getReasonsForDecision().get(0));
-        assertEquals("Something else.", payload.getAnythingElse());
-        assertNotNull(parentPayload.getWriteFinalDecisionTemplateContent());
+        assertThat(parentPayload.getAppellantFullName()).isEqualTo(AN_TEST);
+        assertThat(parentPayload.getCaseId()).isEqualTo("12345656789");
+        assertThat(parentPayload.getNino()).isEqualTo("JT 12 34 56 D");
+        assertThat(parentPayload.getNoticeType()).isEqualTo("DRAFT DECISION NOTICE");
+        assertThat(parentPayload.getUserName()).isEqualTo("Judge Full Name");
+        assertThat(payload.getHeldOn()).isEqualTo(LocalDate.parse("2017-07-17"));
+        assertThat(payload.getHeldAt()).isEqualTo("Chester Magistrate's Court");
+        assertThat(payload.getHeldBefore()).isEqualTo("Tribunal Judge Full Name, Panel Member 1 and Panel Member 2");
+        assertThat(payload.isAllowed()).isTrue();
+        assertThat(payload.isSetAside()).isTrue();
+        assertThat(payload.getDateOfDecision()).isEqualTo("2018-09-01");
+        assertThat(payload.getAppellantName()).isEqualTo(AN_TEST);
+        assertThat(payload.getStartDate()).isEqualTo("2018-10-10");
+        assertThat(payload.getEndDate()).isEqualTo("2018-11-10");
+        assertThat(payload.isIndefinite()).isFalse();
+        assertThat(payload.isEsaIsEntited()).isTrue();
+        assertThat(payload.getEsaAwardRate()).isEqualTo("higher rate");
+        assertThat(payload.getEsaSchedule2Descriptors()).isNotNull();
+        assertThat(payload.getEsaSchedule2Descriptors()).hasSize(1);
+        assertThat(payload.getEsaSchedule2Descriptors().getFirst().getActivityAnswerPoints()).isEqualTo(9);
+        assertThat(payload.getEsaSchedule2Descriptors().getFirst().getActivityAnswerLetter()).isEqualTo("c");
+        assertThat(payload.getEsaSchedule2Descriptors().getFirst().getActivityAnswerValue()).isEqualTo("Cannot, unaided by another person, either: (i) mobilise more than 100 metres on level ground without stopping in order to avoid significant discomfort or exhaustion; or (ii) repeatedly mobilise 100 metres within a reasonable timescale because of significant discomfort or exhaustion.");
+        assertThat(payload.getEsaSchedule2Descriptors().getFirst().getActivityQuestionValue()).isEqualTo("1. Mobilising unaided by another person with or without a walking stick, manual wheelchair or other aid if such aid is normally or could reasonably be worn or used.");
+        assertThat(payload.getEsaSchedule2Descriptors().getFirst().getActivityQuestionNumber()).isEqualTo("1");
+        assertThat(payload.getEsaNumberOfPoints()).isNotNull();
+        assertThat(payload.getEsaNumberOfPoints().intValue()).isEqualTo(9);
+        assertThat(payload.getReasonsForDecision()).isNotNull();
+        assertThat(payload.getReasonsForDecision()).hasSize(1);
+        assertThat(payload.getReasonsForDecision().getFirst()).isEqualTo("My reasons for decision");
+        assertThat(payload.getAnythingElse()).isEqualTo("Something else.");
+        assertThat(parentPayload.getWriteFinalDecisionTemplateContent()).isNotNull();
         EsaTemplateContent esaTemplateContent = (EsaTemplateContent) parentPayload.getWriteFinalDecisionTemplateContent();
-        Assert.assertEquals(EsaScenario.SCENARIO_8, esaTemplateContent.getScenario());
+        assertThat(esaTemplateContent.getScenario()).isEqualTo(EsaScenario.SCENARIO_8);
     }
 
     @Test
@@ -1287,10 +1283,10 @@ public class EsaWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(1, result.getErrors().size());
-        assertEquals("You have specified that the appeal is refused and specified that Support Group Only Appeal does not apply, but have answered Yes for the Regulation 29 question, submitted an unexpected answer for the Schedule 3 Activities question and submitted an unexpected answer for the Regulation 35 question. Please review your previous selection.", result.getErrors().iterator().next());
+        assertThat(result.getErrors()).hasSize(1);
+        assertThat(result.getErrors().iterator().next()).isEqualTo("You have specified that the appeal is refused and specified that Support Group Only Appeal does not apply, but have answered Yes for the Regulation 29 question, submitted an unexpected answer for the Schedule 3 Activities question and submitted an unexpected answer for the Regulation 35 question. Please review your previous selection.");
 
-        assertEquals("http://dm-store:5005/documents/7539160a-b124-4539-b7c1-f3dcfbcea94c", result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl());
+        assertThat(result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl()).isEqualTo("http://dm-store:5005/documents/7539160a-b124-4539-b7c1-f3dcfbcea94c");
         verifyNoInteractions(generateFile);
     }
 
@@ -1311,48 +1307,48 @@ public class EsaWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(Collections.EMPTY_SET, result.getErrors());
+        assertThat(result.getErrors()).isEmpty();
 
-        assertEquals(documentUrl, result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl());
+        assertThat(result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl()).isEqualTo(documentUrl);
 
         ArgumentCaptor<GenerateFileParams> capture = ArgumentCaptor.forClass(GenerateFileParams.class);
         verify(generateFile).assemble(capture.capture());
         final NoticeIssuedTemplateBody parentPayload = (NoticeIssuedTemplateBody) capture.getValue().getFormPayload();
         final WriteFinalDecisionTemplateBody payload = parentPayload.getWriteFinalDecisionTemplateBody();
 
-        assertEquals(AN_Test, parentPayload.getAppellantFullName());
-        assertEquals("12345656789", parentPayload.getCaseId());
-        assertEquals("JT 12 34 56 D", parentPayload.getNino());
-        assertEquals("DRAFT DECISION NOTICE", parentPayload.getNoticeType());
-        assertEquals("Judge Full Name", parentPayload.getUserName());
-        assertEquals(LocalDate.parse("2017-07-17"), payload.getHeldOn());
-        assertEquals("Chester Magistrate's Court", payload.getHeldAt());
-        assertEquals("Tribunal Judge Full Name, Panel Member 1 and Panel Member 2", payload.getHeldBefore());
-        assertEquals(true, payload.isAllowed());
-        assertEquals(true, payload.isSetAside());
-        assertEquals("2018-09-01", payload.getDateOfDecision());
-        assertEquals(AN_Test, payload.getAppellantName());
-        assertEquals("2018-10-10", payload.getStartDate());
-        assertEquals("2018-11-10", payload.getEndDate());
-        assertEquals(false, payload.isIndefinite());
-        assertEquals(true, payload.isEsaIsEntited());
-        assertEquals("higher rate", payload.getEsaAwardRate());
-        Assert.assertNotNull(payload.getEsaSchedule2Descriptors());
-        assertEquals(1, payload.getEsaSchedule2Descriptors().size());
-        assertEquals(9, payload.getEsaSchedule2Descriptors().get(0).getActivityAnswerPoints());
-        assertEquals("c", payload.getEsaSchedule2Descriptors().get(0).getActivityAnswerLetter());
-        assertEquals("Cannot, unaided by another person, either: (i) mobilise more than 100 metres on level ground without stopping in order to avoid significant discomfort or exhaustion; or (ii) repeatedly mobilise 100 metres within a reasonable timescale because of significant discomfort or exhaustion.", payload.getEsaSchedule2Descriptors().get(0).getActivityAnswerValue());
-        assertEquals("1. Mobilising unaided by another person with or without a walking stick, manual wheelchair or other aid if such aid is normally or could reasonably be worn or used.", payload.getEsaSchedule2Descriptors().get(0).getActivityQuestionValue());
-        assertEquals("1", payload.getEsaSchedule2Descriptors().get(0).getActivityQuestionNumber());
-        Assert.assertNotNull(payload.getEsaNumberOfPoints());
-        assertEquals(9, payload.getEsaNumberOfPoints().intValue());
-        assertNotNull(payload.getReasonsForDecision());
-        assertEquals(1, payload.getReasonsForDecision().size());
-        Assert.assertEquals("My reasons for decision", payload.getReasonsForDecision().get(0));
-        assertEquals("Something else.", payload.getAnythingElse());
-        assertNotNull(parentPayload.getWriteFinalDecisionTemplateContent());
+        assertThat(parentPayload.getAppellantFullName()).isEqualTo(AN_TEST);
+        assertThat(parentPayload.getCaseId()).isEqualTo("12345656789");
+        assertThat(parentPayload.getNino()).isEqualTo("JT 12 34 56 D");
+        assertThat(parentPayload.getNoticeType()).isEqualTo("DRAFT DECISION NOTICE");
+        assertThat(parentPayload.getUserName()).isEqualTo("Judge Full Name");
+        assertThat(payload.getHeldOn()).isEqualTo(LocalDate.parse("2017-07-17"));
+        assertThat(payload.getHeldAt()).isEqualTo("Chester Magistrate's Court");
+        assertThat(payload.getHeldBefore()).isEqualTo("Tribunal Judge Full Name, Panel Member 1 and Panel Member 2");
+        assertThat(payload.isAllowed()).isTrue();
+        assertThat(payload.isSetAside()).isTrue();
+        assertThat(payload.getDateOfDecision()).isEqualTo("2018-09-01");
+        assertThat(payload.getAppellantName()).isEqualTo(AN_TEST);
+        assertThat(payload.getStartDate()).isEqualTo("2018-10-10");
+        assertThat(payload.getEndDate()).isEqualTo("2018-11-10");
+        assertThat(payload.isIndefinite()).isFalse();
+        assertThat(payload.isEsaIsEntited()).isTrue();
+        assertThat(payload.getEsaAwardRate()).isEqualTo("higher rate");
+        assertThat(payload.getEsaSchedule2Descriptors()).isNotNull();
+        assertThat(payload.getEsaSchedule2Descriptors()).hasSize(1);
+        assertThat(payload.getEsaSchedule2Descriptors().getFirst().getActivityAnswerPoints()).isEqualTo(9);
+        assertThat(payload.getEsaSchedule2Descriptors().getFirst().getActivityAnswerLetter()).isEqualTo("c");
+        assertThat(payload.getEsaSchedule2Descriptors().getFirst().getActivityAnswerValue()).isEqualTo("Cannot, unaided by another person, either: (i) mobilise more than 100 metres on level ground without stopping in order to avoid significant discomfort or exhaustion; or (ii) repeatedly mobilise 100 metres within a reasonable timescale because of significant discomfort or exhaustion.");
+        assertThat(payload.getEsaSchedule2Descriptors().getFirst().getActivityQuestionValue()).isEqualTo("1. Mobilising unaided by another person with or without a walking stick, manual wheelchair or other aid if such aid is normally or could reasonably be worn or used.");
+        assertThat(payload.getEsaSchedule2Descriptors().getFirst().getActivityQuestionNumber()).isEqualTo("1");
+        assertThat(payload.getEsaNumberOfPoints()).isNotNull();
+        assertThat(payload.getEsaNumberOfPoints().intValue()).isEqualTo(9);
+        assertThat(payload.getReasonsForDecision()).isNotNull();
+        assertThat(payload.getReasonsForDecision()).hasSize(1);
+        assertThat(payload.getReasonsForDecision().getFirst()).isEqualTo("My reasons for decision");
+        assertThat(payload.getAnythingElse()).isEqualTo("Something else.");
+        assertThat(parentPayload.getWriteFinalDecisionTemplateContent()).isNotNull();
         EsaTemplateContent esaTemplateContent = (EsaTemplateContent) parentPayload.getWriteFinalDecisionTemplateContent();
-        Assert.assertEquals(EsaScenario.SCENARIO_9, esaTemplateContent.getScenario());
+        assertThat(esaTemplateContent.getScenario()).isEqualTo(EsaScenario.SCENARIO_9);
     }
 
     @Test
@@ -1372,10 +1368,10 @@ public class EsaWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(1, result.getErrors().size());
-        assertEquals("You have specified that the appeal is refused and specified that Support Group Only Appeal does not apply, but have answered Yes for the Regulation 29 question and submitted an unexpected answer for the Schedule 3 Activities question. Please review your previous selection.", result.getErrors().iterator().next());
+        assertThat(result.getErrors()).hasSize(1);
+        assertThat(result.getErrors().iterator().next()).isEqualTo("You have specified that the appeal is refused and specified that Support Group Only Appeal does not apply, but have answered Yes for the Regulation 29 question and submitted an unexpected answer for the Schedule 3 Activities question. Please review your previous selection.");
 
-        assertEquals("http://dm-store:5005/documents/7539160a-b124-4539-b7c1-f3dcfbcea94c", result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl());
+        assertThat(result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl()).isEqualTo("http://dm-store:5005/documents/7539160a-b124-4539-b7c1-f3dcfbcea94c");
         verifyNoInteractions(generateFile);
     }
 
@@ -1396,41 +1392,41 @@ public class EsaWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(Collections.EMPTY_SET, result.getErrors());
+        assertThat(result.getErrors()).isEmpty();
 
-        assertEquals(documentUrl, result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl());
+        assertThat(result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl()).isEqualTo(documentUrl);
 
         ArgumentCaptor<GenerateFileParams> capture = ArgumentCaptor.forClass(GenerateFileParams.class);
         verify(generateFile).assemble(capture.capture());
         final NoticeIssuedTemplateBody parentPayload = (NoticeIssuedTemplateBody) capture.getValue().getFormPayload();
         final WriteFinalDecisionTemplateBody payload = parentPayload.getWriteFinalDecisionTemplateBody();
 
-        assertEquals(AN_Test, parentPayload.getAppellantFullName());
-        assertEquals("12345656789", parentPayload.getCaseId());
-        assertEquals("JT 12 34 56 D", parentPayload.getNino());
-        assertEquals("DRAFT DECISION NOTICE", parentPayload.getNoticeType());
-        assertEquals("Judge Full Name", parentPayload.getUserName());
-        assertEquals(LocalDate.parse("2017-07-17"), payload.getHeldOn());
-        assertEquals("Chester Magistrate's Court", payload.getHeldAt());
-        assertEquals("Tribunal Judge Full Name, Panel Member 1 and Panel Member 2", payload.getHeldBefore());
-        assertFalse(payload.isAllowed());
-        assertFalse(payload.isSetAside());
-        assertEquals("2018-09-01", payload.getDateOfDecision());
-        assertEquals(AN_Test, payload.getAppellantName());
-        assertEquals("2018-10-10", payload.getStartDate());
-        assertEquals("2018-11-10", payload.getEndDate());
-        assertFalse(payload.isIndefinite());
-        assertFalse(payload.isEsaIsEntited());
-        assertNull(payload.getEsaAwardRate());
-        Assert.assertNull(payload.getEsaSchedule2Descriptors());
-        Assert.assertNull(payload.getEsaNumberOfPoints());
-        assertNotNull(payload.getReasonsForDecision());
-        assertEquals(1, payload.getReasonsForDecision().size());
-        Assert.assertEquals("My reasons for decision", payload.getReasonsForDecision().get(0));
-        assertEquals("Something else.", payload.getAnythingElse());
-        assertNotNull(parentPayload.getWriteFinalDecisionTemplateContent());
-        assertNotNull(parentPayload.getWriteFinalDecisionTemplateContent());
-        assertEquals("""
+        assertThat(parentPayload.getAppellantFullName()).isEqualTo(AN_TEST);
+        assertThat(parentPayload.getCaseId()).isEqualTo("12345656789");
+        assertThat(parentPayload.getNino()).isEqualTo("JT 12 34 56 D");
+        assertThat(parentPayload.getNoticeType()).isEqualTo("DRAFT DECISION NOTICE");
+        assertThat(parentPayload.getUserName()).isEqualTo("Judge Full Name");
+        assertThat(payload.getHeldOn()).isEqualTo(LocalDate.parse("2017-07-17"));
+        assertThat(payload.getHeldAt()).isEqualTo("Chester Magistrate's Court");
+        assertThat(payload.getHeldBefore()).isEqualTo("Tribunal Judge Full Name, Panel Member 1 and Panel Member 2");
+        assertThat(payload.isAllowed()).isFalse();
+        assertThat(payload.isSetAside()).isFalse();
+        assertThat(payload.getDateOfDecision()).isEqualTo("2018-09-01");
+        assertThat(payload.getAppellantName()).isEqualTo(AN_TEST);
+        assertThat(payload.getStartDate()).isEqualTo("2018-10-10");
+        assertThat(payload.getEndDate()).isEqualTo("2018-11-10");
+        assertThat(payload.isIndefinite()).isFalse();
+        assertThat(payload.isEsaIsEntited()).isFalse();
+        assertThat(payload.getEsaAwardRate()).isNull();
+        assertThat(payload.getEsaSchedule2Descriptors()).isNull();
+        assertThat(payload.getEsaNumberOfPoints()).isNull();
+        assertThat(payload.getReasonsForDecision()).isNotNull();
+        assertThat(payload.getReasonsForDecision()).hasSize(1);
+        assertThat(payload.getReasonsForDecision().getFirst()).isEqualTo("My reasons for decision");
+        assertThat(payload.getAnythingElse()).isEqualTo("Something else.");
+        assertThat(parentPayload.getWriteFinalDecisionTemplateContent()).isNotNull();
+        assertThat(parentPayload.getWriteFinalDecisionTemplateContent()).isNotNull();
+        assertThat(parentPayload.getWriteFinalDecisionTemplateContent().toString()).isEqualTo("""
             The appeal is refused.
 
             The decision made by the Secretary of State on 01/09/2018 is confirmed.
@@ -1443,9 +1439,9 @@ public class EsaWriteFinalDecisionIt extends WriteFinalDecisionItBase {
 
             This has been an oral (face to face) hearing. The following people attended: AN Test the appellant and a representative from the First Tier Agency. The Tribunal considered the appeal bundle to page A1.
 
-            """, parentPayload.getWriteFinalDecisionTemplateContent().toString());
+            """);
         EsaTemplateContent esaTemplateContent = (EsaTemplateContent) parentPayload.getWriteFinalDecisionTemplateContent();
-        Assert.assertEquals(EsaScenario.SCENARIO_10, esaTemplateContent.getScenario());
+        assertThat(esaTemplateContent.getScenario()).isEqualTo(EsaScenario.SCENARIO_10);
     }
 
     @Test
@@ -1465,54 +1461,56 @@ public class EsaWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(Collections.EMPTY_SET, result.getErrors());
+        assertThat(result.getErrors()).isEmpty();
 
-        assertEquals(documentUrl, result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl());
+        assertThat(result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl()).isEqualTo(documentUrl);
 
         ArgumentCaptor<GenerateFileParams> capture = ArgumentCaptor.forClass(GenerateFileParams.class);
         verify(generateFile).assemble(capture.capture());
         final NoticeIssuedTemplateBody parentPayload = (NoticeIssuedTemplateBody) capture.getValue().getFormPayload();
         final WriteFinalDecisionTemplateBody payload = parentPayload.getWriteFinalDecisionTemplateBody();
 
-        assertEquals(AN_Test, parentPayload.getAppellantFullName());
-        assertEquals("12345656789", parentPayload.getCaseId());
-        assertEquals("JT 12 34 56 D", parentPayload.getNino());
-        assertEquals("DRAFT DECISION NOTICE", parentPayload.getNoticeType());
-        assertEquals("Judge Full Name", parentPayload.getUserName());
-        assertEquals(LocalDate.parse("2017-07-17"), payload.getHeldOn());
-        assertEquals("Chester Magistrate's Court", payload.getHeldAt());
-        assertEquals("Tribunal Judge Full Name, Panel Member 1 and Panel Member 2", payload.getHeldBefore());
-        assertEquals(true, payload.isAllowed());
-        assertEquals(true, payload.isSetAside());
-        assertEquals("2018-09-01", payload.getDateOfDecision());
-        assertEquals(AN_Test, payload.getAppellantName());
-        assertEquals("2018-10-10", payload.getStartDate());
-        assertEquals("2018-11-10", payload.getEndDate());
-        assertEquals(false, payload.isIndefinite());
-        assertEquals(false, payload.isEsaIsEntited());
-        assertNull(payload.getEsaAwardRate());
-        Assert.assertNull(payload.getEsaSchedule2Descriptors());
-        Assert.assertNull(payload.getEsaNumberOfPoints());
-        assertNotNull(payload.getReasonsForDecision());
-        assertEquals(1, payload.getReasonsForDecision().size());
-        Assert.assertEquals("My reasons for decision", payload.getReasonsForDecision().get(0));
-        assertEquals("Something else.", payload.getAnythingElse());
-        assertNotNull(parentPayload.getWriteFinalDecisionTemplateContent());
-        assertNotNull(parentPayload.getWriteFinalDecisionTemplateContent());
-        assertEquals("The appeal is allowed.\n"
-                + "\n"
-                + "The decision made by the Secretary of State on 01/09/2018 is set aside.\n"
-                + "\n"
-                + "This is my summary.\n"
-                + "\n"
-                + "My reasons for decision\n"
-                + "\n"
-                + "Something else.\n"
-                + "\n"
-                + "This has been an oral (face to face) hearing. The following people attended: AN Test the appellant and a representative from the First Tier Agency. The Tribunal considered the appeal bundle to page A1.\n"
-                + "\n", parentPayload.getWriteFinalDecisionTemplateContent().toString());
+        assertThat(parentPayload.getAppellantFullName()).isEqualTo(AN_TEST);
+        assertThat(parentPayload.getCaseId()).isEqualTo("12345656789");
+        assertThat(parentPayload.getNino()).isEqualTo("JT 12 34 56 D");
+        assertThat(parentPayload.getNoticeType()).isEqualTo("DRAFT DECISION NOTICE");
+        assertThat(parentPayload.getUserName()).isEqualTo("Judge Full Name");
+        assertThat(payload.getHeldOn()).isEqualTo(LocalDate.parse("2017-07-17"));
+        assertThat(payload.getHeldAt()).isEqualTo("Chester Magistrate's Court");
+        assertThat(payload.getHeldBefore()).isEqualTo("Tribunal Judge Full Name, Panel Member 1 and Panel Member 2");
+        assertThat(payload.isAllowed()).isTrue();
+        assertThat(payload.isSetAside()).isTrue();
+        assertThat(payload.getDateOfDecision()).isEqualTo("2018-09-01");
+        assertThat(payload.getAppellantName()).isEqualTo(AN_TEST);
+        assertThat(payload.getStartDate()).isEqualTo("2018-10-10");
+        assertThat(payload.getEndDate()).isEqualTo("2018-11-10");
+        assertThat(payload.isIndefinite()).isFalse();
+        assertThat(payload.isEsaIsEntited()).isFalse();
+        assertThat(payload.getEsaAwardRate()).isNull();
+        assertThat(payload.getEsaSchedule2Descriptors()).isNull();
+        assertThat(payload.getEsaNumberOfPoints()).isNull();
+        assertThat(payload.getReasonsForDecision()).isNotNull();
+        assertThat(payload.getReasonsForDecision()).hasSize(1);
+        assertThat(payload.getReasonsForDecision().getFirst()).isEqualTo("My reasons for decision");
+        assertThat(payload.getAnythingElse()).isEqualTo("Something else.");
+        assertThat(parentPayload.getWriteFinalDecisionTemplateContent()).isNotNull();
+        assertThat(parentPayload.getWriteFinalDecisionTemplateContent()).isNotNull();
+        assertThat(parentPayload.getWriteFinalDecisionTemplateContent().toString()).isEqualTo("""
+                The appeal is allowed.
+
+                The decision made by the Secretary of State on 01/09/2018 is set aside.
+
+                This is my summary.
+
+                My reasons for decision
+
+                Something else.
+
+                This has been an oral (face to face) hearing. The following people attended: AN Test the appellant and a representative from the First Tier Agency. The Tribunal considered the appeal bundle to page A1.
+
+                """);
         EsaTemplateContent esaTemplateContent = (EsaTemplateContent) parentPayload.getWriteFinalDecisionTemplateContent();
-        Assert.assertEquals(EsaScenario.SCENARIO_10, esaTemplateContent.getScenario());
+        assertThat(esaTemplateContent.getScenario()).isEqualTo(EsaScenario.SCENARIO_10);
     }
 
 
@@ -1533,41 +1531,41 @@ public class EsaWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(Collections.EMPTY_SET, result.getErrors());
+        assertThat(result.getErrors()).isEmpty();
 
-        assertEquals(documentUrl, result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl());
+        assertThat(result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl()).isEqualTo(documentUrl);
 
         ArgumentCaptor<GenerateFileParams> capture = ArgumentCaptor.forClass(GenerateFileParams.class);
         verify(generateFile).assemble(capture.capture());
         final NoticeIssuedTemplateBody parentPayload = (NoticeIssuedTemplateBody) capture.getValue().getFormPayload();
         final WriteFinalDecisionTemplateBody payload = parentPayload.getWriteFinalDecisionTemplateBody();
 
-        assertEquals(AN_Test, parentPayload.getAppellantFullName());
-        assertEquals("12345656789", parentPayload.getCaseId());
-        assertEquals("JT 12 34 56 D", parentPayload.getNino());
-        assertEquals("DRAFT DECISION NOTICE", parentPayload.getNoticeType());
-        assertEquals("Judge Full Name", parentPayload.getUserName());
-        assertEquals(LocalDate.parse("2017-07-17"), payload.getHeldOn());
-        assertEquals("Chester Magistrate's Court", payload.getHeldAt());
-        assertEquals("Tribunal Judge Full Name, Panel Member 1 and Panel Member 2", payload.getHeldBefore());
-        assertTrue(payload.isAllowed());
-        assertTrue(payload.isSetAside());
-        assertEquals("2018-09-01", payload.getDateOfDecision());
-        assertEquals(AN_Test, payload.getAppellantName());
-        assertEquals("2018-10-10", payload.getStartDate());
-        assertEquals("2018-11-10", payload.getEndDate());
-        assertFalse(payload.isIndefinite());
-        assertFalse(payload.isEsaIsEntited());
-        assertNull(payload.getEsaAwardRate());
-        Assert.assertNull(payload.getEsaSchedule2Descriptors());
-        Assert.assertNull(payload.getEsaNumberOfPoints());
-        assertNotNull(payload.getReasonsForDecision());
-        assertEquals(1, payload.getReasonsForDecision().size());
-        Assert.assertEquals("My reasons for decision", payload.getReasonsForDecision().getFirst());
-        assertEquals("Something else.", payload.getAnythingElse());
-        assertNotNull(parentPayload.getWriteFinalDecisionTemplateContent());
-        assertNotNull(parentPayload.getWriteFinalDecisionTemplateContent());
-        assertEquals("""
+        assertThat(parentPayload.getAppellantFullName()).isEqualTo(AN_TEST);
+        assertThat(parentPayload.getCaseId()).isEqualTo("12345656789");
+        assertThat(parentPayload.getNino()).isEqualTo("JT 12 34 56 D");
+        assertThat(parentPayload.getNoticeType()).isEqualTo("DRAFT DECISION NOTICE");
+        assertThat(parentPayload.getUserName()).isEqualTo("Judge Full Name");
+        assertThat(payload.getHeldOn()).isEqualTo(LocalDate.parse("2017-07-17"));
+        assertThat(payload.getHeldAt()).isEqualTo("Chester Magistrate's Court");
+        assertThat(payload.getHeldBefore()).isEqualTo("Tribunal Judge Full Name, Panel Member 1 and Panel Member 2");
+        assertThat(payload.isAllowed()).isTrue();
+        assertThat(payload.isSetAside()).isTrue();
+        assertThat(payload.getDateOfDecision()).isEqualTo("2018-09-01");
+        assertThat(payload.getAppellantName()).isEqualTo(AN_TEST);
+        assertThat(payload.getStartDate()).isEqualTo("2018-10-10");
+        assertThat(payload.getEndDate()).isEqualTo("2018-11-10");
+        assertThat(payload.isIndefinite()).isFalse();
+        assertThat(payload.isEsaIsEntited()).isFalse();
+        assertThat(payload.getEsaAwardRate()).isNull();
+        assertThat(payload.getEsaSchedule2Descriptors()).isNull();
+        assertThat(payload.getEsaNumberOfPoints()).isNull();
+        assertThat(payload.getReasonsForDecision()).isNotNull();
+        assertThat(payload.getReasonsForDecision()).hasSize(1);
+        assertThat(payload.getReasonsForDecision().getFirst()).isEqualTo("My reasons for decision");
+        assertThat(payload.getAnythingElse()).isEqualTo("Something else.");
+        assertThat(parentPayload.getWriteFinalDecisionTemplateContent()).isNotNull();
+        assertThat(parentPayload.getWriteFinalDecisionTemplateContent()).isNotNull();
+        assertThat(parentPayload.getWriteFinalDecisionTemplateContent().toString()).isEqualTo("""
             The appeal is allowed.
 
             The decision made by the Secretary of State on 01/09/2018 is set aside.
@@ -1580,7 +1578,7 @@ public class EsaWriteFinalDecisionIt extends WriteFinalDecisionItBase {
 
             This has been an oral (face to face) hearing. The following people attended: AN Test the appellant and a representative from the First Tier Agency. The Tribunal considered the appeal bundle to page A1.
 
-            """, parentPayload.getWriteFinalDecisionTemplateContent().toString());
+            """);
     }
 
     @Test
@@ -1600,48 +1598,48 @@ public class EsaWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(Collections.EMPTY_SET, result.getErrors());
+        assertThat(result.getErrors()).isEmpty();
 
-        assertEquals(documentUrl, result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl());
+        assertThat(result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl()).isEqualTo(documentUrl);
 
         ArgumentCaptor<GenerateFileParams> capture = ArgumentCaptor.forClass(GenerateFileParams.class);
         verify(generateFile).assemble(capture.capture());
         final NoticeIssuedTemplateBody parentPayload = (NoticeIssuedTemplateBody) capture.getValue().getFormPayload();
         final WriteFinalDecisionTemplateBody payload = parentPayload.getWriteFinalDecisionTemplateBody();
 
-        assertEquals(AN_Test, parentPayload.getAppellantFullName());
-        assertEquals("12345656789", parentPayload.getCaseId());
-        assertEquals("JT 12 34 56 D", parentPayload.getNino());
-        assertEquals("DRAFT DECISION NOTICE", parentPayload.getNoticeType());
-        assertEquals("Judge Full Name", parentPayload.getUserName());
-        assertEquals(LocalDate.parse("2017-07-17"), payload.getHeldOn());
-        assertEquals("Chester Magistrate's Court", payload.getHeldAt());
-        assertEquals("Tribunal Judge Full Name, Panel Member 1 and Panel Member 2", payload.getHeldBefore());
-        assertEquals(true, payload.isAllowed());
-        assertEquals(true, payload.isSetAside());
-        assertEquals("2018-09-01", payload.getDateOfDecision());
-        assertEquals(AN_Test, payload.getAppellantName());
-        assertEquals("2018-10-10", payload.getStartDate());
-        assertEquals("2018-11-10", payload.getEndDate());
-        assertEquals(false, payload.isIndefinite());
-        assertEquals(true, payload.isEsaIsEntited());
-        assertEquals("higher rate", payload.getEsaAwardRate());
-        Assert.assertNotNull(payload.getEsaSchedule2Descriptors());
-        assertEquals(1, payload.getEsaSchedule2Descriptors().size());
-        assertEquals(15, payload.getEsaSchedule2Descriptors().get(0).getActivityAnswerPoints());
-        assertEquals("a", payload.getEsaSchedule2Descriptors().get(0).getActivityAnswerLetter());
-        assertEquals("Cannot, unaided by another person, either: (i) mobilise more than 50 metres on level ground without stopping in order to avoid significant discomfort or exhaustion; or (ii) repeatedly mobilise 50 metres within a reasonable timescale because of significant discomfort or exhaustion.", payload.getEsaSchedule2Descriptors().get(0).getActivityAnswerValue());
-        assertEquals("1. Mobilising unaided by another person with or without a walking stick, manual wheelchair or other aid if such aid is normally or could reasonably be worn or used.", payload.getEsaSchedule2Descriptors().get(0).getActivityQuestionValue());
-        assertEquals("1", payload.getEsaSchedule2Descriptors().get(0).getActivityQuestionNumber());
-        Assert.assertNotNull(payload.getEsaNumberOfPoints());
-        assertEquals(15, payload.getEsaNumberOfPoints().intValue());
-        assertNotNull(payload.getReasonsForDecision());
-        assertEquals(1, payload.getReasonsForDecision().size());
-        Assert.assertEquals("My reasons for decision", payload.getReasonsForDecision().get(0));
-        assertEquals("Something else.", payload.getAnythingElse());
-        assertNotNull(parentPayload.getWriteFinalDecisionTemplateContent());
+        assertThat(parentPayload.getAppellantFullName()).isEqualTo(AN_TEST);
+        assertThat(parentPayload.getCaseId()).isEqualTo("12345656789");
+        assertThat(parentPayload.getNino()).isEqualTo("JT 12 34 56 D");
+        assertThat(parentPayload.getNoticeType()).isEqualTo("DRAFT DECISION NOTICE");
+        assertThat(parentPayload.getUserName()).isEqualTo("Judge Full Name");
+        assertThat(payload.getHeldOn()).isEqualTo(LocalDate.parse("2017-07-17"));
+        assertThat(payload.getHeldAt()).isEqualTo("Chester Magistrate's Court");
+        assertThat(payload.getHeldBefore()).isEqualTo("Tribunal Judge Full Name, Panel Member 1 and Panel Member 2");
+        assertThat(payload.isAllowed()).isTrue();
+        assertThat(payload.isSetAside()).isTrue();
+        assertThat(payload.getDateOfDecision()).isEqualTo("2018-09-01");
+        assertThat(payload.getAppellantName()).isEqualTo(AN_TEST);
+        assertThat(payload.getStartDate()).isEqualTo("2018-10-10");
+        assertThat(payload.getEndDate()).isEqualTo("2018-11-10");
+        assertThat(payload.isIndefinite()).isFalse();
+        assertThat(payload.isEsaIsEntited()).isTrue();
+        assertThat(payload.getEsaAwardRate()).isEqualTo("higher rate");
+        assertThat(payload.getEsaSchedule2Descriptors()).isNotNull();
+        assertThat(payload.getEsaSchedule2Descriptors()).hasSize(1);
+        assertThat(payload.getEsaSchedule2Descriptors().getFirst().getActivityAnswerPoints()).isEqualTo(15);
+        assertThat(payload.getEsaSchedule2Descriptors().getFirst().getActivityAnswerLetter()).isEqualTo("a");
+        assertThat(payload.getEsaSchedule2Descriptors().getFirst().getActivityAnswerValue()).isEqualTo("Cannot, unaided by another person, either: (i) mobilise more than 50 metres on level ground without stopping in order to avoid significant discomfort or exhaustion; or (ii) repeatedly mobilise 50 metres within a reasonable timescale because of significant discomfort or exhaustion.");
+        assertThat(payload.getEsaSchedule2Descriptors().getFirst().getActivityQuestionValue()).isEqualTo("1. Mobilising unaided by another person with or without a walking stick, manual wheelchair or other aid if such aid is normally or could reasonably be worn or used.");
+        assertThat(payload.getEsaSchedule2Descriptors().getFirst().getActivityQuestionNumber()).isEqualTo("1");
+        assertThat(payload.getEsaNumberOfPoints()).isNotNull();
+        assertThat(payload.getEsaNumberOfPoints().intValue()).isEqualTo(15);
+        assertThat(payload.getReasonsForDecision()).isNotNull();
+        assertThat(payload.getReasonsForDecision()).hasSize(1);
+        assertThat(payload.getReasonsForDecision().getFirst()).isEqualTo("My reasons for decision");
+        assertThat(payload.getAnythingElse()).isEqualTo("Something else.");
+        assertThat(parentPayload.getWriteFinalDecisionTemplateContent()).isNotNull();
         EsaTemplateContent esaTemplateContent = (EsaTemplateContent) parentPayload.getWriteFinalDecisionTemplateContent();
-        Assert.assertEquals(EsaScenario.SCENARIO_12, esaTemplateContent.getScenario());
+        assertThat(esaTemplateContent.getScenario()).isEqualTo(EsaScenario.SCENARIO_12);
     }
 
     @Test
@@ -1661,10 +1659,10 @@ public class EsaWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(1, result.getErrors().size());
-        assertEquals("You have specified that the appeal is refused and specified that Support Group Only Appeal does not apply, but have not awarded less than 15 points, a missing answer for the Regulation 29 question, submitted an unexpected answer for the Schedule 3 Activities question and submitted an unexpected answer for the Regulation 35 question. Please review your previous selection.", result.getErrors().iterator().next());
+        assertThat(result.getErrors()).hasSize(1);
+        assertThat(result.getErrors().iterator().next()).isEqualTo("You have specified that the appeal is refused and specified that Support Group Only Appeal does not apply, but have not awarded less than 15 points, a missing answer for the Regulation 29 question, submitted an unexpected answer for the Schedule 3 Activities question and submitted an unexpected answer for the Regulation 35 question. Please review your previous selection.");
 
-        assertEquals("http://dm-store:5005/documents/7539160a-b124-4539-b7c1-f3dcfbcea94c", result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl());
+        assertThat(result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl()).isEqualTo("http://dm-store:5005/documents/7539160a-b124-4539-b7c1-f3dcfbcea94c");
         verifyNoInteractions(generateFile);
     }
 
@@ -1686,10 +1684,10 @@ public class EsaWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(1, result.getErrors().size());
+        assertThat(result.getErrors()).hasSize(1);
 
         // This combination is not possible with the correctly configured ccd page flow - just assert that we defensively prevent document generation
-        assertEquals("http://dm-store:5005/documents/7539160a-b124-4539-b7c1-f3dcfbcea94c", result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl());
+        assertThat(result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl()).isEqualTo("http://dm-store:5005/documents/7539160a-b124-4539-b7c1-f3dcfbcea94c");
         verifyNoInteractions(generateFile);
     }
 
@@ -1710,10 +1708,10 @@ public class EsaWriteFinalDecisionIt extends WriteFinalDecisionItBase {
         assertHttpStatus(response, HttpStatus.OK);
         PreSubmitCallbackResponse<SscsCaseData> result = deserialize(response.getContentAsString());
 
-        assertEquals(1, result.getErrors().size());
+        assertThat(result.getErrors()).hasSize(1);
 
         // This combination is not possible with the correctly configured ccd page flow - just assert that we defensively prevent document generation
-        assertEquals("http://dm-store:5005/documents/7539160a-b124-4539-b7c1-f3dcfbcea94c", result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl());
+        assertThat(result.getData().getSscsFinalDecisionCaseData().getWriteFinalDecisionPreviewDocument().getDocumentUrl()).isEqualTo("http://dm-store:5005/documents/7539160a-b124-4539-b7c1-f3dcfbcea94c");
         verifyNoInteractions(generateFile);
     }
 

@@ -1,8 +1,7 @@
 package uk.gov.hmcts.reform.sscs.tya;
 
 import static net.javacrumbs.jsonunit.JsonAssert.assertJsonEquals;
-import static org.hamcrest.MatcherAssert.assertThat;
-import static org.hamcrest.Matchers.is;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -13,15 +12,13 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.http.ResponseEntity;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
-import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import uk.gov.hmcts.reform.authorisation.generators.AuthTokenGenerator;
@@ -34,12 +31,10 @@ import uk.gov.hmcts.reform.sscs.idam.IdamTokens;
 import uk.gov.hmcts.reform.sscs.service.AirLookupService;
 import uk.gov.hmcts.reform.sscs.service.AuthorisationService;
 
-
-@ExtendWith(SpringExtension.class)
 @SpringBootTest
 @TestPropertySource(locations = "classpath:config/application_it.properties")
 @AutoConfigureMockMvc(addFilters = false)
-public class TyaEndpointsIt {
+class TyaEndpointsIt {
 
     private static final long CASE_ID = 123456789L;
     private static final String DOC_ID = "6819915a-52fa-4ee2-abb1-7880985806e7";
@@ -73,7 +68,7 @@ public class TyaEndpointsIt {
     IdamTokens idamTokens;
 
     @Test
-    public void shouldReturnAnAppealGivenACaseId() throws Exception {
+    void shouldReturnAnAppealGivenACaseId() throws Exception {
         idamTokens = IdamTokens.builder().build();
         when(idamService.getIdamTokens()).thenReturn(idamTokens);
         when(authTokenGenerator.generate()).thenReturn(AUTH_TOKEN);
@@ -95,7 +90,7 @@ public class TyaEndpointsIt {
     }
 
     @Test
-    public void shouldReturnTheDocumentGivenADmStoreUrl() throws Exception {
+    void shouldReturnTheDocumentGivenADmStoreUrl() throws Exception {
         when(authTokenGenerator.generate()).thenReturn(AUTH_TOKEN);
         when(documentDownloadClientApi.downloadBinary("oauth2Token", AUTH_TOKEN,"caseworker,citizen","sscs", URL))
                 .thenReturn(ResponseEntity.of(Optional.of(new ByteArrayResource(PDF.getBytes()))));
@@ -105,7 +100,7 @@ public class TyaEndpointsIt {
                 .andExpect(status().isOk())
                 .andReturn();
 
-        assertThat(mvcResult.getResponse().getContentAsString(), is(PDF));
+        assertThat(mvcResult.getResponse().getContentAsString()).isEqualTo(PDF);
     }
 
 }
