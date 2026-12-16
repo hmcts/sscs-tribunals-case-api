@@ -6,7 +6,8 @@ services:
     image: hmctsprod.azurecr.io/dg/docassembly:latest
     environment:
       - S2S_BASE_URI=http://host.docker.internal:4502
-      - IDAM_API_BASE_URI=${IDAM_STUB_SERVICE_NAME:-http://rse-idam-simulator:5062}
+      - IDAM_API_URL=${IDAM_STUB_SERVICE_NAME:-http://host.docker.internal:5062}
+      - IDAM_SECURITY_ALLOWED_ISSUERS_0=${IDAM_SIMULATOR_BASE_URL:-http://localhost:5062}/o
       - APPINSIGHTS_INSTRUMENTATIONKEY=test-key
       - OPEN_ID_API_BASE_URI=${IDAM_STUB_SERVICE_NAME:-http://host.docker.internal:5062}/o
       - DM_STORE_APP_URL=http://dm-store:5005
