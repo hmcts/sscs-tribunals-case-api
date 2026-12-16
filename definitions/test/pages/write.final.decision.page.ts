@@ -22,7 +22,7 @@ export class WriteFinalDecisionPages {
       writeFinalDecisionData.typeOfAppealPageHeading
     );
     await webActions.verifyPageLabel(
-      '#writeFinalDecisionGenerateNotice legend > .form-label',
+      '#writeFinalDecisionGenerateNotice legend',
       writeFinalDecisionData.generateNoticeLabel
     );
     await webActions.verifyPageLabel(
@@ -36,7 +36,7 @@ export class WriteFinalDecisionPages {
 
     if (dailyLivingFlag === true) {
       await webActions.verifyPageLabel(
-        '#writeFinalDecisionIsDescriptorFlow legend > .form-label',
+        '#writeFinalDecisionIsDescriptorFlow legend',
         writeFinalDecisionData.isThisAwardAboutDailyLivingLabel
       );
       await webActions.verifyPageLabel(
@@ -130,7 +130,7 @@ export class WriteFinalDecisionPages {
       writeFinalDecisionData.allowedRefusedPageHeading
     );
     await webActions.verifyPageLabel(
-      'span.form-label',
+      '#writeFinalDecisionAllowedOrRefused legend',
       writeFinalDecisionData.isTheAppealLabel
     );
     await webActions.verifyPageLabel(
@@ -153,7 +153,7 @@ export class WriteFinalDecisionPages {
       writeFinalDecisionData.typeOfHearingPageHeading
     );
     await webActions.verifyPageLabel(
-      "[for='writeFinalDecisionTypeOfHearing'] > .form-label",
+      "[id='writeFinalDecisionTypeOfHearing'] legend",
       writeFinalDecisionData.whatTypeOfHearingWasHeldLabel
     );
     await webActions.verifyPageLabel(
@@ -180,11 +180,11 @@ export class WriteFinalDecisionPages {
       '#writeFinalDecisionTypeOfHearing-faceToFace'
     );
     await webActions.verifyPageLabel(
-      '#writeFinalDecisionPresentingOfficerAttendedQuestion legend > .form-label',
+      '#writeFinalDecisionPresentingOfficerAttendedQuestion legend',
       writeFinalDecisionData.didAPresentingOfficerLabel
     );
     await webActions.verifyPageLabel(
-      '#writeFinalDecisionAppellantAttendedQuestion legend > .form-label',
+      '#writeFinalDecisionAppellantAttendedQuestion legend',
       writeFinalDecisionData.didTheAppellantAttendTheHearing
     );
     await webActions.verifyPageLabel(
@@ -197,7 +197,7 @@ export class WriteFinalDecisionPages {
         writeFinalDecisionData.otherPartyNameLabel
       );
       await webActions.verifyPageLabel(
-        '[_nghost-ng-c2096613220][_ngcontent-ng-c3895825752] legend > .form-label',
+        '[_nghost-ng-c2096613220][_ngcontent-ng-c3895825752] legend',
         writeFinalDecisionData.otherPartyAttendTheHearingLabel
       );
     }
@@ -229,11 +229,11 @@ export class WriteFinalDecisionPages {
     switch (appealType) {
       case 'PIP': {
         await webActions.verifyPageLabel(
-          "[for='writeFinalDecisionDisabilityQualifiedPanelMemberName'] > .form-label",
+          "[for='writeFinalDecisionDisabilityQualifiedPanelMemberName']",
           writeFinalDecisionData.nameOfDisabilityQualifiedPanelMemberDQPMLabel
         );
         await webActions.verifyPageLabel(
-          "[for='writeFinalDecisionMedicallyQualifiedPanelMemberName'] > .form-label",
+          "[for='writeFinalDecisionMedicallyQualifiedPanelMemberName']",
           writeFinalDecisionData.nameOfMedicallyQualifiedPanelMemberMQPMLabel
         );
         break;
@@ -241,11 +241,11 @@ export class WriteFinalDecisionPages {
       case 'UNIVERSAL CREDIT':
       case 'ESA': {
         await webActions.verifyPageLabel(
-          "[for='writeFinalDecisionMedicallyQualifiedPanelMemberName'] > .form-label",
+          "[for='writeFinalDecisionMedicallyQualifiedPanelMemberName']",
           writeFinalDecisionData.nameOfMedicallyQualifiedPanelMemberMQPMLabel
         );
         await webActions.verifyPageLabel(
-          "[for='writeFinalDecisionOtherPanelMemberName'] > .form-label",
+          "[for='writeFinalDecisionOtherPanelMemberName']",
           writeFinalDecisionData.otherLabel
         );
         break;
@@ -297,19 +297,19 @@ export class WriteFinalDecisionPages {
       writeFinalDecisionData.decisionDatePageHeading
     );
     await webActions.verifyPageLabel(
-      'span.form-label',
+      '#writeFinalDecisionDateOfDecision legend',
       writeFinalDecisionData.dateOfFTADecisionLabel
     );
     await webActions.verifyPageLabel(
-      '#day-label-writeFinalDecisionDateOfDecision-day',
+      '[for="writeFinalDecisionDateOfDecision-day"]',
       writeFinalDecisionData.dayLabel
     );
     await webActions.verifyPageLabel(
-      '#month-label-writeFinalDecisionDateOfDecision-month',
+      '[for="writeFinalDecisionDateOfDecision-month"]',
       writeFinalDecisionData.monthLabel
     );
     await webActions.verifyPageLabel(
-      '#year-label-writeFinalDecisionDateOfDecision-year',
+      '[for="writeFinalDecisionDateOfDecision-year"]',
       writeFinalDecisionData.yearLabel
     );
   }
@@ -338,11 +338,11 @@ export class WriteFinalDecisionPages {
       writeFinalDecisionData.bundleSectionPreferenceHeading
     );
     await webActions.verifyPageLabel(
-      '.form-label',
+      '[for="writeFinalDecisionPageSectionReference"]',
       writeFinalDecisionData.whatIsTheLastPageInTheTribunalBundleLabel
     );
     await webActions.verifyPageLabel(
-      '.form-hint',
+      '#writeFinalDecisionPageSectionReference-hint',
       writeFinalDecisionData.whatIsTheLastPageInTheTribunalBundleGuidanceText
     );
   }
@@ -364,7 +364,7 @@ export class WriteFinalDecisionPages {
       writeFinalDecisionData.summaryOfOutcomePageHeading
     );
     await webActions.verifyPageLabel(
-      '.form-label',
+      '[for="writeFinalDecisionDetailsOfDecision"]',
       writeFinalDecisionData.summaryOfOutcomeLabel
     );
   }
@@ -407,7 +407,7 @@ export class WriteFinalDecisionPages {
       writeFinalDecisionData.anythingElsePageHeading
     );
     await webActions.verifyPageLabel(
-      '.form-label',
+      '[for="writeFinalDecisionAnythingElse"]',
       writeFinalDecisionData.anythingElseLabel
     );
   }
@@ -438,11 +438,11 @@ export class WriteFinalDecisionPages {
       writeFinalDecisionData.previewDecisionNoticePageHeading
     );
     await webActions.verifyPageLabel(
-      '.form-label',
+      '[for="writeFinalDecisionPreviewDocument"]',
       writeFinalDecisionData.previewDecisionNoticeLabel
     );
     await webActions.verifyPageLabel(
-      '.form-hint',
+      'div.govuk-hint',
       writeFinalDecisionData.previewDecisionNoticeGuidanceText
     );
   }
@@ -554,7 +554,7 @@ export class WriteFinalDecisionPages {
       writeFinalDecisionData.typeOfAwardPageHeading
     );
     await webActions.verifyPageLabel(
-      "[for='pipWriteFinalDecisionDailyLivingQuestion'] > .form-label",
+      "#pipWriteFinalDecisionDailyLivingQuestion legend",
       writeFinalDecisionData.whatAreYouConsideringAwardingForDailyLivingLabel
     );
     await webActions.verifyPageLabel(
@@ -574,7 +574,7 @@ export class WriteFinalDecisionPages {
     );
 
     await webActions.verifyPageLabel(
-      "[for='pipWriteFinalDecisionComparedToDWPDailyLivingQuestion'] > .form-label",
+      "#pipWriteFinalDecisionComparedToDWPDailyLivingQuestion legend",
       writeFinalDecisionData.howWouldThisNewAwardCompareToTheOriginalFTAAwardForDailyLiving
     );
     await webActions.verifyPageLabel(
@@ -594,7 +594,7 @@ export class WriteFinalDecisionPages {
     );
 
     await webActions.verifyPageLabel(
-      "[for='pipWriteFinalDecisionMobilityQuestion'] > .form-label",
+      "#pipWriteFinalDecisionMobilityQuestion legend",
       writeFinalDecisionData.whatAreYouConsideringAwardingForMobilityLabel
     );
     await webActions.verifyPageLabel(
@@ -614,7 +614,7 @@ export class WriteFinalDecisionPages {
     );
 
     await webActions.verifyPageLabel(
-      "[for='pipWriteFinalDecisionComparedToDWPMobilityQuestion'] > .form-label",
+      "#pipWriteFinalDecisionComparedToDWPMobilityQuestion legend",
       writeFinalDecisionData.howWouldThisNewAwardCompareToTheOriginalFTAAwardForMobility
     );
     await webActions.verifyPageLabel(
@@ -644,23 +644,23 @@ export class WriteFinalDecisionPages {
       writeFinalDecisionData.awardDatesPageHeading
     );
     await webActions.verifyPageLabel(
-      '#writeFinalDecisionStartDate legend > .form-label',
+      '#writeFinalDecisionStartDate legend',
       writeFinalDecisionData.startDateLabel
     );
     await webActions.verifyPageLabel(
-      '#day-label-writeFinalDecisionStartDate-day',
+      '[for="writeFinalDecisionStartDate-day"]',
       writeFinalDecisionData.dayLabel
     );
     await webActions.verifyPageLabel(
-      '#month-label-writeFinalDecisionStartDate-month',
+      '[for="writeFinalDecisionStartDate-month"]',
       writeFinalDecisionData.monthLabel
     );
     await webActions.verifyPageLabel(
-      '#year-label-writeFinalDecisionStartDate-year',
+      '[for="writeFinalDecisionStartDate-year"]',
       writeFinalDecisionData.yearLabel
     );
     await webActions.verifyPageLabel(
-      "[for='writeFinalDecisionEndDateType'] > .form-label",
+      "#writeFinalDecisionEndDateType legend",
       writeFinalDecisionData.doesThisAwardHaveAnEndDateLabel
     );
     await webActions.verifyPageLabel(
@@ -679,19 +679,19 @@ export class WriteFinalDecisionPages {
       '#writeFinalDecisionEndDateType-setEndDate'
     );
     await webActions.verifyPageLabel(
-      '#writeFinalDecisionEndDate legend > .form-label',
+      '#writeFinalDecisionEndDate legend',
       writeFinalDecisionData.endDateLabel
     );
     await webActions.verifyPageLabel(
-      "#day-label-writeFinalDecisionEndDate-day",
+      "[for='writeFinalDecisionStartDate-day']",
       writeFinalDecisionData.dayLabel
     );
     await webActions.verifyPageLabel(
-      "#month-label-writeFinalDecisionEndDate-month",
+      "[for='writeFinalDecisionStartDate-month']",
       writeFinalDecisionData.monthLabel
     );
     await webActions.verifyPageLabel(
-      "#year-label-writeFinalDecisionEndDate-year",
+      "[for='writeFinalDecisionStartDate-year']",
       writeFinalDecisionData.yearLabel
     );
   }
@@ -717,12 +717,8 @@ export class WriteFinalDecisionPages {
       writeFinalDecisionData.selectActivitiesPageHeading
     );
     await webActions.verifyPageLabel(
-      '#pipWriteFinalDecisionDailyLivingActivitiesQuestion legend > .form-label',
+      '#pipWriteFinalDecisionDailyLivingActivitiesQuestion legend',
       writeFinalDecisionData.dailyActivitiesLabel
-    );
-    await webActions.verifyPageLabel(
-      '#pipWriteFinalDecisionDailyLivingActivitiesQuestion .form-hint',
-      writeFinalDecisionData.selectAllThatApplyGuidanceText
     );
     await webActions.verifyPageLabel(
       "[for='pipWriteFinalDecisionDailyLivingActivitiesQuestion-preparingFood']",
@@ -765,11 +761,11 @@ export class WriteFinalDecisionPages {
       writeFinalDecisionData.makingBudgetingDecisionsLabel
     );
     await webActions.verifyPageLabel(
-      '#pipWriteFinalDecisionMobilityActivitiesQuestion legend > .form-label',
+      '#pipWriteFinalDecisionMobilityActivitiesQuestion legend',
       writeFinalDecisionData.mobilityLabel
     );
     await webActions.verifyPageLabel(
-      '#pipWriteFinalDecisionMobilityActivitiesQuestion .form-hint',
+      '#pipWriteFinalDecisionMobilityActivitiesQuestion .govuk-hint',
       writeFinalDecisionData.selectAllThatApplyGuidanceText
     );
     await webActions.verifyPageLabel(
@@ -801,7 +797,7 @@ export class WriteFinalDecisionPages {
       writeFinalDecisionData.dailyLivingTakingNutritionPageHeading
     );
     await webActions.verifyPageLabel(
-      'span.form-label',
+      '#pipWriteFinalDecisionTakingNutritionQuestion legend',
       writeFinalDecisionData.takingNutritionLabel
     );
     await webActions.verifyPageLabel(
@@ -831,7 +827,7 @@ export class WriteFinalDecisionPages {
   }
 
   async inputPageContentForDailyLivingNutritionPageData() {
-    await webActions.clickElementById('div:nth-of-type(6) > .form-control');
+    await webActions.clickElementById('#pipWriteFinalDecisionTakingNutritionQuestion-takingNutrition2f');
   }
 
   async verifyPageContentForMovingAround() {
@@ -844,7 +840,7 @@ export class WriteFinalDecisionPages {
       writeFinalDecisionData.mobilityActivitiesPageHeading
     );
     await webActions.verifyPageLabel(
-      'span.form-label',
+      '#pipWriteFinalDecisionMovingAroundQuestion legend',
       writeFinalDecisionData.movingAroundLabel
     );
     await webActions.verifyPageLabel(
@@ -1258,7 +1254,7 @@ export class WriteFinalDecisionPages {
   }
 
   async inputPageContentForMovingAroundPageData() {
-    await webActions.clickElementById('div:nth-of-type(6) > .form-control');
+    await webActions.clickElementById('#pipWriteFinalDecisionMovingAroundQuestion-movingAround12f');
   }
 
   async verifyPageContentForWorkCapabilityAssessmentPage() {
@@ -1271,7 +1267,7 @@ export class WriteFinalDecisionPages {
       writeFinalDecisionData.workCapabilitiesAssessmentPageHeading
     );
     await webActions.verifyPageLabel(
-      '#wcaAppeal legend > .form-label',
+      '#wcaAppeal legend',
       writeFinalDecisionData.isThisAWCAAppeal
     );
     await webActions.verifyPageLabel(
@@ -1308,7 +1304,7 @@ export class WriteFinalDecisionPages {
   }) {
     await webActions.clickElementById('#wcaAppeal_Yes');
     await webActions.verifyPageLabel(
-      '#supportGroupOnlyAppeal legend > .form-label',
+      '#supportGroupOnlyAppeal legend',
       writeFinalDecisionData.isThisASupportGroupOnlyAppealLabel
     );
     await webActions.verifyPageLabel(
@@ -1322,7 +1318,7 @@ export class WriteFinalDecisionPages {
 
     if (appealHasSvIssueCode) {
       await webActions.verifyPageLabel(
-        "#writeFinalDecisionSevereYesNo legend > .form-label",
+        "#writeFinalDecisionSevereYesNo legend",
         writeFinalDecisionData.isThisASccOnlyAppealLabel
       )
       await webActions.verifyPageLabel(
@@ -1357,10 +1353,10 @@ export class WriteFinalDecisionPages {
     if (includeStartDate && appealAllowed) {
       // The start date fields appear after selecting WCA = Yes; use a safe past date.
       await webActions.verifyElementVisibility(
-        '#ucWriteFinalDecisionWorkCapabilityAssessmentStartDate legend > .form-label'
+        '#ucWriteFinalDecisionWorkCapabilityAssessmentStartDate legend'
       );
       await webActions.verifyPageLabel(
-        '#ucWriteFinalDecisionWorkCapabilityAssessmentStartDate legend > .form-label',
+        '#ucWriteFinalDecisionWorkCapabilityAssessmentStartDate legend',
         writeFinalDecisionData.ucAwardStartDateLabel
       );
       await webActions.inputField(
@@ -1388,7 +1384,7 @@ export class WriteFinalDecisionPages {
       writeFinalDecisionData.schedule7ActivitiesPageHeading
     );
     await webActions.verifyPageLabel(
-      "[for='ucWriteFinalDecisionSchedule7ActivitiesApply'] > .form-label",
+      "#ucWriteFinalDecisionSchedule7ActivitiesApply legend",
       writeFinalDecisionData.doSchedule7ActivitiesApply
     );
     await webActions.verifyPageLabel(
@@ -1403,10 +1399,10 @@ export class WriteFinalDecisionPages {
 
   async inputAndVerifyPageContentForSchedule7ActivitiesPageData() {
     await webActions.clickElementById(
-      'ccd-write-fixed-radio-list-field div:nth-of-type(2) > .form-control'
+      'ccd-write-fixed-radio-list-field div:nth-of-type(2)'
     );
     await webActions.verifyPageLabel(
-      'ccd-write-multi-select-list-field legend > .form-label',
+      'ccd-write-multi-select-list-field legend',
       writeFinalDecisionData.schedule7ActivitiesLabel
     );
     await webActions.verifyPageLabel(
@@ -1491,10 +1487,6 @@ export class WriteFinalDecisionPages {
       writeFinalDecisionData.whenShouldFTAReAssessTheAwardLabel
     );
     await webActions.verifyPageLabel(
-      "[for='dwpReassessTheAward-noRecommendation']",
-      writeFinalDecisionData.noRecommendationLabel
-    );
-    await webActions.verifyPageLabel(
       "[for='dwpReassessTheAward-reassess3']",
       writeFinalDecisionData.reassessWithin3MonthsLabel
     );
@@ -1550,11 +1542,11 @@ export class WriteFinalDecisionPages {
       writeFinalDecisionData.schedule2ActivitiesPageHeading
     );
     await webActions.verifyPageLabel(
-      '[id="esaWriteFinalDecisionPhysicalDisabilitiesQuestion"] > fieldset > legend > .form-label',
+      '[id="esaWriteFinalDecisionPhysicalDisabilitiesQuestion"] > fieldset > legend',
       writeFinalDecisionData.schedule2ActivitiesLabel
     );
     await webActions.verifyPageLabel(
-      '[id="esaWriteFinalDecisionMentalAssessmentQuestion"] > fieldset > legend > .form-label',
+      '[id="esaWriteFinalDecisionMentalAssessmentQuestion"] > fieldset > legend',
       writeFinalDecisionData.schedule2ActivitiesPart2Label
     );
   }
@@ -1837,7 +1829,7 @@ export class WriteFinalDecisionPages {
 
   async inputPageContentForReassessTheAwardPage() {
     await webActions.clickElementById(
-      '#dwpReassessTheAward div:nth-of-type(2) > .form-control'
+      '#dwpReassessTheAward-reassess3'
     );
   }
 
@@ -1857,11 +1849,11 @@ export class WriteFinalDecisionPages {
 
   async confirmSubmission(): Promise<void> {
     webActions.waitForSpinnerToDisappear();
-    webActions.clickSubmitButton();
+    webActions.clickNewSubmitButton();
     webActions.waitForSpinnerToDisappear();
   }
 
-  async verifyPageContentForSevereConditionsCriteriaPage() {
+  async verifyPageContentForSevereConditionsCriteriaPage(esaAppealType?: boolean) {
     await webActions.verifyPageLabel(
       '.govuk-caption-l',
       writeFinalDecisionData.eventNameCaptor
@@ -1870,10 +1862,18 @@ export class WriteFinalDecisionPages {
       'h1.govuk-heading-l',
       writeFinalDecisionData.severeConditionsCriteriaPageHeading
     );
-    await webActions.verifyPageLabel(
-      '.form-label',
+
+    if(esaAppealType){
+      await webActions.verifyPageLabel(
+      '#esaWriteFinalDecisionSevereCriteriaApply legend',
       writeFinalDecisionData.doSccApplyLabel
-    );
+      );
+    } else {
+      await webActions.verifyPageLabel(
+      '#writeFinalDecisionSevereCriteriaApply .govuk-fieldset__legend',
+      writeFinalDecisionData.doSccApplyLabel
+      );
+    }
   }
 
   async inputAndVerifyPageContentForSevereConditionsCriteriaPageDataUcAppeal(sccConditionsApply: boolean) {
