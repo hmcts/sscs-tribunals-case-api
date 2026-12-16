@@ -16,7 +16,7 @@ export class UploadRemoveOrMoveDocumentPage {
       'h1.govuk-heading-l',
       'Upload/remove or move a document'
     );
-    await webActions.verifyPageLabel('div.multiple-choice', [
+    await webActions.verifyPageLabel('div.govuk-radios__item', [
       'Upload/remove document',
       'Move document'
     ]);

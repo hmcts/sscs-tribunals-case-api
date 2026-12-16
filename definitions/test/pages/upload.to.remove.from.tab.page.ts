@@ -16,7 +16,7 @@ export class UploadToRemoveFromTabPage {
       'h1.govuk-heading-l',
       'Upload/remove document from which tab'
     );
-    await webActions.verifyPageLabel('div.multiple-choice', [
+    await webActions.verifyPageLabel('div.govuk-radios__item', [
       'Upload to/remove from Documents tab',
       'Upload to/remove from Tribunal internal documents tab'
     ]);

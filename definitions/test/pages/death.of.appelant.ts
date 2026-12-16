@@ -22,19 +22,19 @@ export class DeathOfAppellantPage {
       deathOfAnAppellant.deathOfAppellantHeading
     ); //Heading Text
     await webAction.verifyPageLabel(
-      "//span[.='Date of appellant death']",
+      "#dateOfAppellantDeath legend",
       deathOfAnAppellant.dateOfAppellantDeathTextFieldLabel
     ); //Field Label
     await webAction.verifyPageLabel(
-      '#day-label-dateOfAppellantDeath-day',
+      '[for="dateOfAppellantDeath-day"]',
       deathOfAnAppellant.dayAppellantDeathTextFieldLabel
     );
     await webAction.verifyPageLabel(
-      '#month-label-dateOfAppellantDeath-month',
+      '[for="dateOfAppellantDeath-month"]',
       deathOfAnAppellant.monthAppellantDeathTextFieldLabel
     );
     await webAction.verifyPageLabel(
-      '#year-label-dateOfAppellantDeath-year',
+      '[for="dateOfAppellantDeath-year"]',
       deathOfAnAppellant.yearAppellantDeathTextFieldLabel
     );
     await webAction.verifyPageLabel(
@@ -104,11 +104,11 @@ export class DeathOfAppellantPage {
 
   async confirmSubmission(): Promise<void> {
     await this.page.waitForTimeout(3000);
-    await webAction.clickSubmitButton();
+    await webAction.clickNewSubmitButton();
   }
 
   async signOut(): Promise<void> {
-    await webAction.clickElementById("//a[contains(.,'Sign out')]");
+    await webAction.clickElementById("//li/button[normalize-space()='Sign out']");
   }
 
   async verifyDeathDateNotBeIntheFutureErrorMsg(): Promise<void> {

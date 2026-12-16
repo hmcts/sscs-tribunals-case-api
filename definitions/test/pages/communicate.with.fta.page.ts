@@ -12,10 +12,9 @@ export class CommunicateWithFtaPage {
     }
 
     async verifyPageContent(isCommsToFta: boolean) {
-        await webActions.verifyPageLabel('span.form-label', 'Communication type');
         if(isCommsToFta){
             await webActions.verifyPageLabel('span.govuk-caption-l', 'Communication with FTA');
-            await webActions.verifyPageLabel('label.form-label',
+            await webActions.verifyPageLabel('.govuk-radios .govuk-radios__item label',
                 [
                     'New Request',
                     'Reply to FTA Query',
@@ -24,7 +23,7 @@ export class CommunicateWithFtaPage {
                 ]);
         } else {
             await webActions.verifyPageLabel('span.govuk-caption-l', 'Communication with Tribunal');
-            await webActions.verifyPageLabel('label.form-label',
+            await webActions.verifyPageLabel('.govuk-radios .govuk-radios__item label',
                 [
                     'New Request',
                     'Reply to Tribunal Query',
@@ -42,7 +41,7 @@ export class CommunicateWithFtaPage {
         await webActions.chooseOptionByLabel('#commRequestTopic', requestTopic);
         await webActions.inputField('#commRequestQuestion', `Test details for ${userType}  communication Request`);
         await webActions.clickButton('Continue');
-        await webActions.clickSubmitButton();
+        await webActions.clickNewSubmitButton();
     }
 
     async fillOutReviewFtaReply() {
@@ -51,7 +50,7 @@ export class CommunicateWithFtaPage {
         const tribunalComms = await this.page.locator("//input[@name='tribunalRequestsToReviewDl']/../label//p").textContent();
         await webActions.checkAnCheckBox(tribunalComms);
         await webActions.clickButton('Continue');
-        await webActions.clickSubmitButton();
+        await webActions.clickNewSubmitButton();
     }
 
     async fillOutReviewTribunalReply() {
@@ -60,7 +59,7 @@ export class CommunicateWithFtaPage {
         const tribunalComms = await this.page.locator("//input[@name='ftaRequestsToReviewDl']/../label//p").textContent();
         await webActions.checkAnCheckBox(tribunalComms);
         await webActions.clickButton('Continue');
-        await webActions.clickSubmitButton();
+        await webActions.clickNewSubmitButton();
     }
 
     async deleteRequestOrReply() {
@@ -70,6 +69,6 @@ export class CommunicateWithFtaPage {
         await webActions.clickButton('Continue');
         await webActions.inputField('#deleteCommRequestTextArea', 'Test reason for deleting request/reply');
         await webActions.clickButton('Continue');
-        await webActions.clickSubmitButton();
+        await webActions.clickNewSubmitButton();
     }
 }

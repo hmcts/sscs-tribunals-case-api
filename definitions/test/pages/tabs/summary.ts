@@ -19,6 +19,14 @@ export class Summary {
   async verifyPageContentByKeyValue(fieldLabel: string, fieldValue: string) {
     await expect(
       this.page.locator(
+        `//div[normalize-space()="${fieldLabel}"]/../..//td[normalize-space()="${fieldValue}"]`
+      )
+    ).toBeVisible();
+  }
+
+  async verifyConfidentialityPageContentByKeyValue(fieldLabel: string, fieldValue: string) {
+    await expect(
+      this.page.locator(
         `//*[normalize-space()="${fieldLabel}"]/../..//td[normalize-space()="${fieldValue}"]`
       )
     ).toBeVisible();

@@ -33,7 +33,8 @@ test.describe(
       }
     );
 
-    test('Trigger a new hearing for UC case #executeTearDown', async ({
+    test('Trigger a new hearing for UC case #executeTearDown',
+      async ({
       uploadResponseSteps,
       hearingSteps
     }) => {
@@ -79,7 +80,8 @@ test.describe(
       await hearingSteps.verifyHearingIsTriggeredForUCCase(true);
     });
 
-    test('Trigger a new hearing for PIP case', async ({
+    test('Trigger a new hearing for PIP case',
+      async ({
       uploadResponseSteps,
       hearingSteps,
       voidCaseSteps
@@ -91,7 +93,8 @@ test.describe(
       await hearingSteps.verifyAutoHearingCancellation();
     });
 
-    test('Manually Update an hearing for DLA case #executeTearDown', async ({
+    test('Manually Update an hearing for DLA case #executeTearDown',
+      async ({
       uploadResponseSteps,
       hearingSteps
     }) => {
@@ -102,7 +105,8 @@ test.describe(
       await hearingSteps.verifyUpdatedHearingStatus();
     });
 
-    test('Auto Update an hearing for DLA case #executeTearDown', async ({
+    test('Auto Update an hearing for DLA case #executeTearDown',
+      async ({
       uploadResponseSteps,
       hearingSteps
     }) => {

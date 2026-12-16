@@ -23,7 +23,7 @@ export class SendToInterlocPrevalidPage {
       sendToInterLocPreValidData.sendToInterLocPageHeading
     );
     await webAction.verifyPageLabel(
-      '.form-label',
+      '[for="interlocReferralReason"]',
       sendToInterLocPreValidData.sendToInterLocReasonOptionLabel
     );
   }

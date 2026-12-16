@@ -27,6 +27,6 @@ export class AmendElementPage {
         'GC'
     );
     await webActions.clickButton('Continue');
-    await webActions.clickSubmitButton();
+    await webActions.clickNewSubmitButton();
   }
 }

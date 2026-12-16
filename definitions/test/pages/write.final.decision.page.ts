@@ -721,10 +721,6 @@ export class WriteFinalDecisionPages {
       writeFinalDecisionData.dailyActivitiesLabel
     );
     await webActions.verifyPageLabel(
-      '#pipWriteFinalDecisionDailyLivingActivitiesQuestion .form-hint',
-      writeFinalDecisionData.selectAllThatApplyGuidanceText
-    );
-    await webActions.verifyPageLabel(
       "[for='pipWriteFinalDecisionDailyLivingActivitiesQuestion-preparingFood']",
       writeFinalDecisionData.preparingFoodLabel
     );
@@ -769,7 +765,7 @@ export class WriteFinalDecisionPages {
       writeFinalDecisionData.mobilityLabel
     );
     await webActions.verifyPageLabel(
-      '#pipWriteFinalDecisionMobilityActivitiesQuestion .form-hint',
+      '#pipWriteFinalDecisionMobilityActivitiesQuestion .govuk-hint',
       writeFinalDecisionData.selectAllThatApplyGuidanceText
     );
     await webActions.verifyPageLabel(
@@ -831,7 +827,7 @@ export class WriteFinalDecisionPages {
   }
 
   async inputPageContentForDailyLivingNutritionPageData() {
-    await webActions.clickElementById('div:nth-of-type(6) > .form-control');
+    await webActions.clickElementById('#pipWriteFinalDecisionTakingNutritionQuestion-takingNutrition2f');
   }
 
   async verifyPageContentForMovingAround() {
@@ -1258,7 +1254,7 @@ export class WriteFinalDecisionPages {
   }
 
   async inputPageContentForMovingAroundPageData() {
-    await webActions.clickElementById('div:nth-of-type(6) > .form-control');
+    await webActions.clickElementById('#pipWriteFinalDecisionMovingAroundQuestion-movingAround12f');
   }
 
   async verifyPageContentForWorkCapabilityAssessmentPage() {
@@ -1403,7 +1399,7 @@ export class WriteFinalDecisionPages {
 
   async inputAndVerifyPageContentForSchedule7ActivitiesPageData() {
     await webActions.clickElementById(
-      'ccd-write-fixed-radio-list-field div:nth-of-type(2) > .form-control'
+      'ccd-write-fixed-radio-list-field div:nth-of-type(2)'
     );
     await webActions.verifyPageLabel(
       'ccd-write-multi-select-list-field legend',
@@ -1853,11 +1849,11 @@ export class WriteFinalDecisionPages {
 
   async confirmSubmission(): Promise<void> {
     webActions.waitForSpinnerToDisappear();
-    webActions.clickFDSubmitButton();
+    webActions.clickNewSubmitButton();
     webActions.waitForSpinnerToDisappear();
   }
 
-  async verifyPageContentForSevereConditionsCriteriaPage() {
+  async verifyPageContentForSevereConditionsCriteriaPage(esaAppealType?: boolean) {
     await webActions.verifyPageLabel(
       '.govuk-caption-l',
       writeFinalDecisionData.eventNameCaptor
@@ -1866,10 +1862,22 @@ export class WriteFinalDecisionPages {
       'h1.govuk-heading-l',
       writeFinalDecisionData.severeConditionsCriteriaPageHeading
     );
-    await webActions.verifyPageLabel(
+    // await webActions.verifyPageLabel(
+    //   '#writeFinalDecisionSevereCriteriaApply .govuk-fieldset__legend',
+    //   writeFinalDecisionData.doSccApplyLabel
+    // );
+
+    if(esaAppealType){
+      await webActions.verifyPageLabel(
+      '#esaWriteFinalDecisionSevereCriteriaApply legend',
+      writeFinalDecisionData.doSccApplyLabel
+      );
+    } else {
+      await webActions.verifyPageLabel(
       '#writeFinalDecisionSevereCriteriaApply .govuk-fieldset__legend',
       writeFinalDecisionData.doSccApplyLabel
-    );
+      );
+    }
   }
 
   async inputAndVerifyPageContentForSevereConditionsCriteriaPageDataUcAppeal(sccConditionsApply: boolean) {

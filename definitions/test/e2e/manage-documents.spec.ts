@@ -8,7 +8,8 @@ test.describe(
   'Manage documents tests',
   { tag: '@nightly-pipeline' },
   async () => {
-    test('Upload/remove documents from documents tab', async ({
+    test('Upload/remove documents from documents tab',
+      async ({
       manageDocumentsSteps
     }) => {
       caseId = await createCaseBasedOnCaseType('PIPREPSANDL');
@@ -39,7 +40,8 @@ test.describe(
       );
     });
 
-    test('Upload/remove documents from internal tribunal documents tab', async ({
+    test('Upload/remove documents from internal tribunal documents tab',
+      async ({
       manageDocumentsSteps
     }) => {
       caseId = await createCaseBasedOnCaseType('PIPREPSANDL');
@@ -76,7 +78,8 @@ test.describe(
       await manageDocumentsSteps.verifyInternalDocumentsTabHidden();
     });
 
-    test('Move documents to and from internal tribunal documents', async ({
+    test('Move documents to and from internal tribunal documents', 
+      async ({
       manageDocumentsSteps
     }) => {
       caseId = await createCaseBasedOnCaseType('PIPREPSANDL');
@@ -115,7 +118,8 @@ test.describe(
       await manageDocumentsSteps.verifyInternalDocumentsTabHidden();
     });
 
-    test('Move document from internal tribunal documents to documents with issue', async ({
+    test('Move document from internal tribunal documents to documents with issue', 
+      async ({
       manageDocumentsSteps
     }) => {
       caseId = await createCaseBasedOnCaseType('PIPREPSANDL');
@@ -140,7 +144,8 @@ test.describe(
       );
     });
 
-    test('Move document error message checks', async ({
+    test('Move document error message checks',
+      async ({
       manageDocumentsSteps
     }) => {
       caseId = await createCaseBasedOnCaseType('PIPREPSANDL');

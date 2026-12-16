@@ -93,9 +93,9 @@ export class WriteAdjournmentPages {
   }
 
   async confirmSubmission(): Promise<void> {
-    await this.page.waitForTimeout(3000);
-    await webActions.clickSubmitButton();
-    await this.page.waitForTimeout(3000);
+    webActions.waitForSpinnerToDisappear();
+    webActions.clickNewSubmitButton();
+    webActions.waitForSpinnerToDisappear();
   }
 
   async verifyPageContentForPreviewDecisionNoticePage() {
@@ -108,11 +108,11 @@ export class WriteAdjournmentPages {
       writeAdjournmentDecisionData.previewAdjournmentNotice.heading
     );
     await webActions.verifyPageLabel(
-      '.form-label',
+      '[for="adjournCasePreviewDocument"]',
       writeAdjournmentDecisionData.previewAdjournmentNotice.label
     );
     await webActions.verifyPageLabel(
-      '.form-hint',
+      '.govuk-hint p',
       writeAdjournmentDecisionData.previewAdjournmentNotice.guidanceText
     );
   }

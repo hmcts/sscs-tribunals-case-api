@@ -24,7 +24,8 @@ test.describe(
       }
     );
 
-    test('Issue Direction Notice - Post Hearing - Disability Living Allowance Application - Provide Information', async ({
+    test('Issue Direction Notice - Post Hearing - Disability Living Allowance Application - Provide Information',
+      async ({
       issueDirectionsNoticeSteps
     }) => {
       test.slow();
@@ -33,14 +34,15 @@ test.describe(
 
     test(
       'Issue Direction Notice - Error Messages Test',
-      { tag: '@preview-regression' },
+      { tag: ['@preview-regression'] },
       async ({ issueDirectionsNoticeSteps }) => {
         test.slow();
         await issueDirectionsNoticeSteps.performIssueDirectionErrorMessages();
       }
     );
 
-    test('Issue Direction Notice - Invalid PIP Case - Pre Hearing - Appeal to Proceed', async ({
+    test('Issue Direction Notice - Invalid PIP Case - Pre Hearing - Appeal to Proceed',
+      async ({
       issueDirectionsNoticeSteps
     }) => {
       test.slow();

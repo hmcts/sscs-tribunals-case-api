@@ -88,7 +88,7 @@ export class HomePage {
 
   async signOut(): Promise<void> {
     const pageUrl = this.page.url();
-    await webActions.clickElementById("//a[contains(.,'Sign out')]");
+    await webActions.clickElementById("//li/button[normalize-space()='Sign out']");
     await expect(this.page).not.toHaveURL(pageUrl);
   }
 

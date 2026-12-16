@@ -20,7 +20,7 @@ export class CommunicateWithTribunalPage {
             ? webActions.inputField('#commRequestResponseTextArea', 'Test details for Tribunal communication Reply')
             : webActions.checkAnCheckBox('No reply required'));
         await webActions.clickButton('Continue');
-        await webActions.clickSubmitButton();
+        await webActions.clickNewSubmitButton();
     }
 
     async replyToFTAQuery(replyRequired = true) {
@@ -32,6 +32,6 @@ export class CommunicateWithTribunalPage {
             ? webActions.inputField('#commRequestResponseTextArea', 'Test details for FTA communication Reply')
             : webActions.checkAnCheckBox('No reply required'));
         await webActions.clickButton('Continue');
-        await webActions.clickSubmitButton();
+        await webActions.clickNewSubmitButton();
     }
 }

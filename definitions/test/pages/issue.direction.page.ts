@@ -22,11 +22,11 @@ export class IssueDirectionPage {
       issueDirectionsNoticeData.eventNameHeading
     );
     await webActions.verifyPageLabel(
-      "[for='prePostHearing'] > .form-label",
+      "[for='prePostHearing']",
       issueDirectionsNoticeData.prepostHearingLabel
     );
     await webActions.verifyPageLabel(
-      "[for='directionTypeDl'] > .form-label",
+      "[for='directionTypeDl']",
       issueDirectionsNoticeData.directionTypeLabel
     );
     await webActions.verifyPageLabel(
@@ -38,27 +38,27 @@ export class IssueDirectionPage {
       issueDirectionsNoticeData.selectSpecificRecipientsLabel
     );
     await webActions.verifyPageLabel(
-      '#directionDueDate legend > .form-label',
+      '#directionDueDate legend',
       issueDirectionsNoticeData.dueDateLabel
     );
     await webActions.verifyPageLabel(
-      '#day-label-directionDueDate-day',
+      '[for="directionDueDate-day"]',
       issueDirectionsNoticeData.dayLabel
     );
     await webActions.verifyPageLabel(
-      '#month-label-directionDueDate-month',
+      '[for="directionDueDate-month"]',
       issueDirectionsNoticeData.monthLabel
     );
     await webActions.verifyPageLabel(
-      '#year-label-directionDueDate-year',
+      '[for="directionDueDate-year"]',
       issueDirectionsNoticeData.yearLabel
     );
     await webActions.verifyPageLabel(
-      '[for="reservedToJudgeInterloc"] span',
+      '[for="reservedToJudgeInterloc"]',
       issueDirectionsNoticeData.reservedToInterlocLabel
     );
     await webActions.verifyPageLabel(
-      '#generateNotice legend > .form-label',
+      '#generateNotice legend',
       issueDirectionsNoticeData.generateNoticeLabel
     );
     await webActions.verifyPageLabel(
@@ -70,7 +70,7 @@ export class IssueDirectionPage {
       issueDirectionsNoticeData.noNoticeLabel
     );
     await webActions.verifyPageLabel(
-      '#selectNextHmcHearingType legend > .form-label',
+      '#selectNextHmcHearingType legend',
       issueDirectionsNoticeData.selectNextHearingTypeLabel
     );
     await webActions.verifyPageLabel(
@@ -109,11 +109,11 @@ export class IssueDirectionPage {
 
   async verifySpecificRecipients() {
     await webActions.verifyPageLabel(
-      '#sendDirectionNoticeToFTA legend > .form-label',
+      '#sendDirectionNoticeToFTA legend',
       issueDirectionsNoticeData.ftaLabel
     );
     await webActions.verifyPageLabel(
-      '#sendDirectionNoticeToRepresentative legend > .form-label',
+      '#sendDirectionNoticeToRepresentative legend',
       issueDirectionsNoticeData.representativeLabel
     );
     // await webActions.verifyPageLabel(
@@ -121,7 +121,7 @@ export class IssueDirectionPage {
     //   issueDirectionsNoticeData.otherPartyLabel
     // );
     await webActions.verifyPageLabel(
-      '#sendDirectionNoticeToAppellantOrAppointee legend > .form-label',
+      '#sendDirectionNoticeToAppellantOrAppointee legend',
       issueDirectionsNoticeData.appellantOrAppointee
     );
   }

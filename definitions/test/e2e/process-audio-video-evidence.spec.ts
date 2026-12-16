@@ -12,7 +12,8 @@ test.describe(
       caseId = await createCaseBasedOnCaseType('PIP');
     });
 
-    test('Grant - Audio/video evidence uploaded by DWP', async ({
+    test('Grant - Audio/video evidence uploaded by DWP',
+      async ({
       uploadResponseSteps,
       processAVEvidenceSteps
     }) => {
@@ -37,7 +38,8 @@ test.describe(
       }
     );
 
-    test('Refuse - Audio/video evidence uploaded by DWP', async ({
+    test('Refuse - Audio/video evidence uploaded by DWP',
+      async ({
       uploadResponseSteps,
       processAVEvidenceSteps
     }) => {
@@ -47,7 +49,8 @@ test.describe(
       await processAVEvidenceSteps.excludeEvidenceUploadedByDWP(caseId);
     });
 
-    test('Refuse - Audio/video evidence uploaded by CTSC', async ({
+    test('Refuse - Audio/video evidence uploaded by CTSC',
+      async ({
       uploadDocumentFurtherEvidenceSteps,
       processAVEvidenceSteps
     }) => {

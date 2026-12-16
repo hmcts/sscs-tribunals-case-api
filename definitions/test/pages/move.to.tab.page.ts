@@ -16,7 +16,7 @@ export class MoveToTabPage {
       'h1.govuk-heading-l',
       'Move document to which tab'
     );
-    await webActions.verifyPageLabel('div.multiple-choice', [
+    await webActions.verifyPageLabel('div.govuk-radios__item', [
       'Move document to Tribunal internal documents tab',
       'Move document to Documents tab'
     ]);
@@ -34,14 +34,14 @@ export class MoveToTabPage {
 
   async verifyErrorNoDocuments(): Promise<void> {
     await webActions.verifyPageLabel(
-      'div.error-summary ul li',
+      'ul#errors li',
       'No documents available to move'
     );
   }
 
   async verifyErrorNoInternalDocuments(): Promise<void> {
     await webActions.verifyPageLabel(
-      'div.error-summary ul li',
+      'ul#errors li',
       'No Tribunal Internal documents available to move'
     );
   }

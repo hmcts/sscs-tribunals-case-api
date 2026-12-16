@@ -247,13 +247,13 @@ export class updateOtherPartyDataPage {
         `#otherParties_0_confidentialityRequirement-${isConfidentialityRequired ? 'Yes' : 'No'}`
       )
       .click();
-    await webAction.clickSubmitButton();
+    await webAction.clickNewSubmitButton();
     await webAction.waitForSpinnerToDisappear();
     await webAction.verifyPageLabel(
       '.govuk-heading-l',
       addUpdateOtherPartyData.updateOtherPartyDataHeading
     );
-    await webAction.clickSubmitButton();
+    await webAction.clickNewSubmitButton();
     await webAction.waitForSpinnerToDisappear();
   }
 }

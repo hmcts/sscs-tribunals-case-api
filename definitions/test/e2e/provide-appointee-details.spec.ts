@@ -23,7 +23,6 @@ test.describe(
 
 test.describe(
   'Provide No Appointee Details on a Dormant Case',
-  { tag: '@nightly-pipeline' },
   async () => {
     let caseId: string;
     test.beforeAll('Case has to be Created', async () => {
