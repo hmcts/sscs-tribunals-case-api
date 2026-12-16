@@ -4,6 +4,7 @@ import static java.util.Objects.nonNull;
 import static java.util.Objects.requireNonNull;
 
 import lombok.AllArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import uk.gov.hmcts.reform.sscs.ccd.callback.Callback;
@@ -22,6 +23,7 @@ import uk.gov.hmcts.reform.sscs.service.DecisionNoticeService;
 import uk.gov.hmcts.reform.sscs.util.SscsUtil;
 
 @Service
+@Slf4j
 @AllArgsConstructor
 public class IssueFinalDecisionAboutToStartHandler implements PreSubmitCallbackHandler<SscsCaseData> {
 
@@ -64,8 +66,18 @@ public class IssueFinalDecisionAboutToStartHandler implements PreSubmitCallbackH
 
             WriteFinalDecisionPreviewDecisionServiceBase previewDecisionService = decisionNoticeService.getPreviewService(benefitType);
 
+            log.debug("Issue Final Decision: caseId {}, benefitType {}, docType {}, writeFinalDecisionGenerateNotice {}",
+                    sscsCaseData.getCcdCaseId(), benefitType, docType, sscsCaseData.getSscsFinalDecisionCaseData().getWriteFinalDecisionGenerateNotice());
+
             if (YesNo.isYes(sscsCaseData.getSscsFinalDecisionCaseData().getWriteFinalDecisionGenerateNotice())) {
-                previewDecisionService.preview(callback, docType, userAuthorisation, true, isPostHearingsEnabled, isPostHearingsBEnabled);
+                PreSubmitCallbackResponse<SscsCaseData> previewResponse = previewDecisionService.preview(callback, docType, userAuthorisation, true, isPostHearingsEnabled, isPostHearingsBEnabled);
+
+                if (!previewResponse.getErrors().isEmpty()) {
+                    log.error("Issue Final Decision: caseId {} failed to regenerate final decision notice, errors: {}",
+                            sscsCaseData.getCcdCaseId(), previewResponse.getErrors());
+                } else {
+                    log.debug("Issue Final Decision: caseId {} successfully regenerated final decision notice", sscsCaseData.getCcdCaseId());
+                }
             }
         } else {
             response.addError("No draft final decision notice found on case. Please use 'Write final decision' event before trying to issue.");
