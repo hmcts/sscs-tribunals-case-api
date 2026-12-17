@@ -75,6 +75,7 @@ public class IssueFinalDecisionAboutToStartHandler implements PreSubmitCallbackH
                 if (!previewResponse.getErrors().isEmpty()) {
                     log.error("Issue Final Decision: caseId {} failed to regenerate final decision notice, errors: {}",
                             sscsCaseData.getCcdCaseId(), previewResponse.getErrors());
+                    response.addErrors(previewResponse.getErrors());
                 } else {
                     log.debug("Issue Final Decision: caseId {} successfully regenerated final decision notice", sscsCaseData.getCcdCaseId());
                 }
