@@ -47,7 +47,7 @@ public class CcdMidEventControllerFunctionalTest extends BaseFunctionTest {
         RestAssured.given()
                 .log().method().log().headers().log().uri().log().body(false)
                 .contentType(ContentType.JSON)
-                .header(new Header("ServiceAuthorization", "Invalid Value"))
+                .header(new Header("ServiceAuthorization", "Invalid.Value"))
                 .header(new Header("Authorization", idamService.getIdamOauth2Token()))
                 .body(getJsonCallbackForTest(WRITE_FINAL_DECISION_CALLBACK_JSON))
                 //.useRelaxedHttpsValidation()
