@@ -192,8 +192,8 @@ public class SubmitAppealService extends SubmitAppealServiceBase {
             caseDetails = matchedByNinoCasesCaseDetails.getRight();
             if (caseDetails == null) {
                 if (!matchedByNinoCases.isEmpty()) {
-                    log.info("Found " + matchedByNinoCases.size() + " matching cases for Nino "
-                            + maskNino(nino));
+                    log.info("Found {} matching cases for Nino for {}", matchedByNinoCases.size(),
+                        describeCase(caseData.getCcdCaseId()));
                 }
 
                 log.info("About to attempt creating case or updating draft case in CCD with event {} for benefit type {} and event {} and isScottish {} and languagePreference {}",
@@ -239,18 +239,20 @@ public class SubmitAppealService extends SubmitAppealServiceBase {
             }
         } catch (Exception e) {
             String caseId = caseDetails != null ? caseDetails.getId().toString() : "";
-            String referenceName = caseData.isIbcCase() ? "IBCA Reference" : "Nino";
-            String referenceValue = caseData.isIbcCase() ? ibcaReference : maskNino(nino);
+
+            String ibcaReferenceData = Optional.of(caseData.isIbcCase()).filter(ibcCase -> ibcCase)
+                .map(ibcCase -> " IBCA Reference - " + ibcaReference + " and").orElse("");
+
             throw new CcdException(
                     String.format("Error found in the creating case process for case with Id - %s"
-                                    + " and %s - %s and Benefit type - %s and exception: %s",
-                            caseId, referenceName, referenceValue,
+                                    + " and%s Benefit type - %s and exception: %s",
+                            caseId, ibcaReferenceData,
                             benefitShortName, e.getMessage()), e);
         }
 
-        log.info("Duplicate case {} found for Nino {} and benefit type {}. "
+        log.info("Duplicate case {} found for benefit type {}. "
                         + "No need to continue with post create case processing.",
-                caseDetails.getId(), maskNino(nino),
+                caseDetails.getId(),
                 benefitShortName);
         throw new DuplicateCaseException(
                 String.format("An appeal has already been submitted, for that decision date %s ",

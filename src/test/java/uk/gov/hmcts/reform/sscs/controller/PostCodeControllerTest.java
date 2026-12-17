@@ -2,7 +2,6 @@ package uk.gov.hmcts.reform.sscs.controller;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.when;
-import static uk.gov.hmcts.reform.sscs.util.SscsUtil.getMaskedPostcode;
 
 import ch.qos.logback.classic.Level;
 import ch.qos.logback.classic.Logger;
@@ -20,7 +19,7 @@ import uk.gov.hmcts.reform.sscs.service.AirLookupService;
 import uk.gov.hmcts.reform.sscs.util.LogCaptureExtension;
 
 @ExtendWith(MockitoExtension.class)
-public class PostCodeControllerTest {
+class PostCodeControllerTest {
 
     private static final String POSTCODE = "CM120NS";
 
@@ -34,29 +33,27 @@ public class PostCodeControllerTest {
     private final LogCaptureExtension logCapture = new LogCaptureExtension(PostCodeController.class);
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         ((Logger) LoggerFactory.getLogger(PostCodeController.class)).setLevel(Level.DEBUG);
     }
 
     @Test
-    void shouldMaskPostcodeInLogsWhenRegionalCentreFound() {
+    void shouldNotPrintPostcodeInLogsWhenRegionalCentreFound() {
         when(airLookupService.lookupRegionalCentre(POSTCODE)).thenReturn("Birmingham");
 
         ResponseEntity<String> response = controller.getRegionalCentre(POSTCODE);
 
         assertEquals(HttpStatus.OK, response.getStatusCode());
-        logCapture.assertLogContains("Found regional centre Birmingham for post code " + getMaskedPostcode(POSTCODE), Level.DEBUG)
-            .assertLogDoesNotContain(POSTCODE, Level.DEBUG);
+        logCapture.assertLogContainsExactly("Found regional centre Birmingham", Level.DEBUG);
     }
 
     @Test
-    void shouldMaskPostcodeInLogsWhenRegionalCentreNotFound() {
+    void shouldNotPrintPostcodeInLogsWhenRegionalCentreNotFound() {
         when(airLookupService.lookupRegionalCentre(POSTCODE)).thenReturn(null);
 
         ResponseEntity<String> response = controller.getRegionalCentre(POSTCODE);
 
         assertEquals(HttpStatus.NOT_FOUND, response.getStatusCode());
-        logCapture.assertLogContains("Could not find postcode " + getMaskedPostcode(POSTCODE), Level.WARN)
-            .assertLogDoesNotContain(POSTCODE, Level.WARN);
+        logCapture.assertLogContainsExactly("Could not find postcode", Level.WARN);
     }
 }

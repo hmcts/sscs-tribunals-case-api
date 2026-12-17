@@ -11,7 +11,6 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static uk.gov.hmcts.reform.sscs.ccd.domain.EventType.ASSOCIATE_CASE;
-import static uk.gov.hmcts.reform.sscs.utility.StringUtils.getMaskedNino;
 
 import ch.qos.logback.classic.Level;
 import java.time.LocalDateTime;
@@ -103,8 +102,7 @@ class AssociatedCaseLinkHelperTest {
         assertThat(matchingCase2.getData().getLinkedCasesBoolean()).isEqualTo("Yes");
         assertThat(matchingCase2.getData().getAssociatedCase().getFirst().getValue().getCaseReference()).isEqualTo("33333333");
         logCapture
-                .assertLogContains(getMaskedNino("AB223344B"), Level.INFO)
-                .assertLogDoesNotContain("AB223344B", Level.INFO);
+                .assertLogContainsExactly("Found 2 matching cases for Nino for case id 33333333", Level.INFO);
     }
 
     @Test
