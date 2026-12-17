@@ -1,11 +1,12 @@
 server:
-    error:
-        whitelabel:
-            enabled: false
     port: ${PORT:8008}
 spring:
     application:
         name: TribunalsCaseApi
+    web:
+        error:
+            whitelabel:
+                enabled: false
     config:
         import: optional:configtree:/mnt/secrets/sscs/
     info:

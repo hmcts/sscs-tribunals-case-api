@@ -24,7 +24,8 @@ import org.springframework.boot.autoconfigure.ImportAutoConfiguration;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.flyway.autoconfigure.FlywayMigrationInitializer;
-import org.springframework.boot.restclient.RestTemplateBuilder;
+import org.springframework.boot.http.client.ClientHttpRequestFactoryBuilder;
+import org.springframework.boot.http.client.HttpClientSettings;
 import org.springframework.cloud.openfeign.EnableFeignClients;
 import org.springframework.cloud.openfeign.FeignAutoConfiguration;
 import org.springframework.context.ApplicationContext;
@@ -135,10 +136,10 @@ public class TribunalsCaseApiApplication implements CommandLineRunner {
         DefaultUriBuilderFactory uriFactory = new DefaultUriBuilderFactory();
         uriFactory.setEncodingMode(DefaultUriBuilderFactory.EncodingMode.URI_COMPONENT);
 
-        return new RestTemplateBuilder()
-            .messageConverters(messageConverters)
-            .uriTemplateHandler(uriFactory)
-            .build();
+        final RestTemplate restTemplate = new RestTemplate(messageConverters);
+        restTemplate.setUriTemplateHandler(uriFactory);
+        restTemplate.setRequestFactory(ClientHttpRequestFactoryBuilder.detect().build(HttpClientSettings.defaults()));
+        return restTemplate;
     }
 
     @Bean
