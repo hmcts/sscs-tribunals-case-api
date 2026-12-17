@@ -613,7 +613,7 @@ export class WriteFinalDecision extends BaseStep {
     });
     await this.writeFinalDecisionPage.submitContinueBtn();
 
-    await this.writeFinalDecisionPage.verifyPageContentForSevereConditionsCriteriaPage();
+    await this.writeFinalDecisionPage.verifyPageContentForSevereConditionsCriteriaPage(true);
     await this.writeFinalDecisionPage.inputAndVerifyPageContentForSevereConditionsCriteriaPageDataEsaAppeal(sccApplies);
     await this.writeFinalDecisionPage.submitContinueBtn();
 

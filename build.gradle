@@ -326,7 +326,7 @@ dependencyManagement {
 
         // CVE-2023-36415, CVE-2024-35255
         dependency group: 'com.azure', name: 'azure-identity', version: '1.18.3'
-        dependency group: 'com.microsoft.azure', name: 'msal4j', version: '1.24.1'
+        dependency group: 'com.microsoft.azure', name: 'msal4j', version: '1.26.1'
 
         // CVE-2026-66274, CVE-2026-66273, CVE-2026-63140, CVE-2026-66276, CVE-2026-66275, CVE-2026-66277, CVE-2026-66257
         dependency group: 'org.apache.qpid', name: 'proton-j', version: '0.35.0'
