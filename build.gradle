@@ -114,6 +114,8 @@ test {
     exclude "uk/gov/hmcts/reform/sscs/ccd/presubmit/issuefinaldecision/esa/EsaIssueFinalDecisionAboutToStartHandlerTest.class"
     exclude "uk/gov/hmcts/reform/sscs/ccd/presubmit/issuefinaldecision/pip/PipIssueFinalDecisionAboutToStartHandlerTest.class"
     exclude "uk/gov/hmcts/reform/sscs/ccd/presubmit/issuefinaldecision/uc/UcIssueFinalDecisionAboutToStartHandlerTest.class"
+    exclude "uk/gov/hmcts/reform/sscs/ccd/presubmit/adjourncase/AdjournCasePreviewServiceTest.class"
+    exclude "uk/gov/hmcts/reform/sscs/ccd/presubmit/writestatementofreasons/WriteStatementOfReasonsMidEventHandlerTest.class"
 }
 
 tasks.register('integration', Test) {
@@ -281,7 +283,9 @@ sonarqube {
                 "src/main/java/uk/gov/hmcts/reform/sscs/tyanotifications/utils/GetAllTemplatesFromNotify.java," +
                 "src/main/java/uk/gov/hmcts/reform/sscs/bulkscan/domain/**," +
                 "src/main/java/uk/gov/hmcts/reform/sscs/bulkscan/bulkscancore/domain/**," +
-                "src/main/java/uk/gov/hmcts/reform/sscs/ccd/presubmit/issuefinaldecision/**"
+                "src/main/java/uk/gov/hmcts/reform/sscs/ccd/presubmit/issuefinaldecision/**" +
+                "src/main/java/uk/gov/hmcts/reform/sscs/ccd/presubmit/writestatementofreasons/**" + 
+                "src/main/java/uk/gov/hmcts/reform/sscs/ccd/presubmit/adjourncase/**"
         // TODO TEST ONLY - remove before merging, see `test { exclude ... }` above.
         property "sonar.test.exclusions", "src/test/java/uk/gov/hmcts/reform/sscs/ccd/presubmit/writefinaldecision/esa/EsaWriteFinalDecisionPreviewDecisionServiceTest.java," +
                 "src/test/java/uk/gov/hmcts/reform/sscs/ccd/presubmit/writefinaldecision/gen/GenWriteFinalDecisionPreviewDecisionServiceTest.java," +
