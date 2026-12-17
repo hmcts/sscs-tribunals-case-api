@@ -1,21 +1,24 @@
 package uk.gov.hmcts.reform.sscs.ccd.presubmit.writefinaldecision.esa;
 
-import static org.mockito.MockitoAnnotations.openMocks;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static uk.gov.hmcts.reform.sscs.ccd.domain.YesNo.NO;
 import static uk.gov.hmcts.reform.sscs.ccd.domain.YesNo.YES;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import junitparams.JUnitParamsRunner;
-import junitparams.NamedParameters;
-import junitparams.Parameters;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import java.util.stream.Stream;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.Mock;
 import org.mockito.Mockito;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.junit.jupiter.MockitoSettings;
+import org.mockito.quality.Strictness;
 import uk.gov.hmcts.reform.sscs.ccd.domain.SscsCaseData;
 import uk.gov.hmcts.reform.sscs.ccd.domain.SscsEsaCaseData;
 import uk.gov.hmcts.reform.sscs.ccd.domain.SscsFinalDecisionCaseData;
@@ -23,81 +26,71 @@ import uk.gov.hmcts.reform.sscs.ccd.domain.YesNo;
 import uk.gov.hmcts.reform.sscs.ccd.presubmit.writefinaldecision.esa.scenarios.EsaScenario;
 import uk.gov.hmcts.reform.sscs.service.DecisionNoticeQuestionService;
 
-@RunWith(JUnitParamsRunner.class)
-public class EsaPointsRegulationsAndSchedule3ActivitiesConditionTest {
-
-    @Mock
-    private SscsCaseData sscsCaseData;
+@ExtendWith(MockitoExtension.class)
+@MockitoSettings(strictness = Strictness.LENIENT)
+class EsaPointsRegulationsAndSchedule3ActivitiesConditionTest {
 
     @Mock
     private DecisionNoticeQuestionService questionService;
 
-    @Before
-    public void setUp() {
-        openMocks(this);
-    }
+    private static Stream<Arguments> wcaAppealAndScheduleAndRegulationQuestionCombinations() {
+        return Stream.of(
+            Arguments.of(false, null, null, null),
+            Arguments.of(false, null, null, false),
+            Arguments.of(false, null, null, true),
+            Arguments.of(false, null, false, null),
+            Arguments.of(false, null, false, false),
+            Arguments.of(false, null, false, true),
+            Arguments.of(false, null, true, null),
+            Arguments.of(false, null, true, false),
+            Arguments.of(false, null, true, true),
+            Arguments.of(false, false, null, null),
+            Arguments.of(false, false, null, false),
+            Arguments.of(false, false, null, true),
+            Arguments.of(false, false, false, null),
+            Arguments.of(false, false, false, false),
+            Arguments.of(false, false, false, true),
+            Arguments.of(false, false, true, null),
+            Arguments.of(false, false, true, false),
+            Arguments.of(false, false, true, true),
+            Arguments.of(false, true, null, null),
+            Arguments.of(false, true, null, false),
+            Arguments.of(false, true, null, true),
+            Arguments.of(false, true, false, null),
+            Arguments.of(false, true, false, false),
+            Arguments.of(false, true, false, true),
+            Arguments.of(false, true, true, null),
+            Arguments.of(false, true, true, false),
+            Arguments.of(false, true, true, true),
 
-    @NamedParameters("wcaAppealAndScheduleAndRegulationQuestionCombinations")
-    @SuppressWarnings("unused")
-    private Object[] wcaAppealAndScheduleAndRegulationQuestionCombinations() {
-        return new Object[] {
-            new Boolean[] {false, null, null, null},
-            new Boolean[] {false, null, null, false},
-            new Boolean[] {false, null, null, true},
-            new Boolean[] {false, null, false, null},
-            new Boolean[] {false, null, false, false},
-            new Boolean[] {false, null, false, true},
-            new Boolean[] {false, null, true, null},
-            new Boolean[] {false, null, true, false},
-            new Boolean[] {false, null, true, true},
-            new Boolean[] {false, false, null, null},
-            new Boolean[] {false, false, null, false},
-            new Boolean[] {false, false, null, true},
-            new Boolean[] {false, false, false, null},
-            new Boolean[] {false, false, false, false},
-            new Boolean[] {false, false, false, true},
-            new Boolean[] {false, false, true, null},
-            new Boolean[] {false, false, true, false},
-            new Boolean[] {false, false, true, true},
-            new Boolean[] {false, true, null, null},
-            new Boolean[] {false, true, null, false},
-            new Boolean[] {false, true, null, true},
-            new Boolean[] {false, true, false, null},
-            new Boolean[] {false, true, false, false},
-            new Boolean[] {false, true, false, true},
-            new Boolean[] {false, true, true, null},
-            new Boolean[] {false, true, true, false},
-            new Boolean[] {false, true, true, true},
-
-            new Boolean[] {true, null, null, null},
-            new Boolean[] {true, null, null, false},
-            new Boolean[] {true, null, null, true},
-            new Boolean[] {true, null, false, null},
-            new Boolean[] {true, null, false, false},
-            new Boolean[] {true, null, false, true},
-            new Boolean[] {true, null, true, null},
-            new Boolean[] {true, null, true, false},
-            new Boolean[] {true, null, true, true},
-            new Boolean[] {true, false, null, null},
-            new Boolean[] {true, false, null, false},
-            new Boolean[] {true, false, null, true},
-            new Boolean[] {true, false, false, null},
-            new Boolean[] {true, false, false, false},
-            new Boolean[] {true, false, false, true},
-            new Boolean[] {true, false, true, null},
-            new Boolean[] {true, false, true, false},
-            new Boolean[] {true, false, true, true},
-            new Boolean[] {true, true, null, null},
-            new Boolean[] {true, true, null, false},
-            new Boolean[] {true, true, null, true},
-            new Boolean[] {true, true, false, null},
-            new Boolean[] {true, true, false, false},
-            new Boolean[] {true, true, false, true},
-            new Boolean[] {true, true, true, null},
-            new Boolean[] {true, true, true, false},
-            new Boolean[] {true, true, true, true},
-
-        };
+            Arguments.of(true, null, null, null),
+            Arguments.of(true, null, null, false),
+            Arguments.of(true, null, null, true),
+            Arguments.of(true, null, false, null),
+            Arguments.of(true, null, false, false),
+            Arguments.of(true, null, false, true),
+            Arguments.of(true, null, true, null),
+            Arguments.of(true, null, true, false),
+            Arguments.of(true, null, true, true),
+            Arguments.of(true, false, null, null),
+            Arguments.of(true, false, null, false),
+            Arguments.of(true, false, null, true),
+            Arguments.of(true, false, false, null),
+            Arguments.of(true, false, false, false),
+            Arguments.of(true, false, false, true),
+            Arguments.of(true, false, true, null),
+            Arguments.of(true, false, true, false),
+            Arguments.of(true, false, true, true),
+            Arguments.of(true, true, null, null),
+            Arguments.of(true, true, null, false),
+            Arguments.of(true, true, null, true),
+            Arguments.of(true, true, false, null),
+            Arguments.of(true, true, false, false),
+            Arguments.of(true, true, false, true),
+            Arguments.of(true, true, true, null),
+            Arguments.of(true, true, true, false),
+            Arguments.of(true, true, true, true)
+        );
     }
 
     private boolean isValidCombinationFromSelectSchedule3ActivitiesOnwards(Boolean schedule3ActivitiesSelected,
@@ -105,7 +98,7 @@ public class EsaPointsRegulationsAndSchedule3ActivitiesConditionTest {
         if (schedule3ActivitiesSelected == null) {
             return false;
         } else {
-            return schedule3ActivitiesSelected.booleanValue() || doesRegulation35Apply != null;
+            return schedule3ActivitiesSelected || doesRegulation35Apply != null;
         }
     }
 
@@ -120,7 +113,7 @@ public class EsaPointsRegulationsAndSchedule3ActivitiesConditionTest {
      */
     private boolean isValidAllowedOrRefusedCombinationExpected(int points, Boolean wcaAppeal, Boolean doesRegulation29Apply, Boolean schedule3ActivitiesSelected,
         Boolean doesRegulation35Apply, boolean allowed, Boolean supportGroupOnly) {
-        if (!wcaAppeal.booleanValue()) {
+        if (!wcaAppeal) {
             return true;
         }
         if (supportGroupOnly == null) {
@@ -130,22 +123,23 @@ public class EsaPointsRegulationsAndSchedule3ActivitiesConditionTest {
             if (points >= 15) {
                 return true;
             } else {
-                return doesRegulation29Apply != null && doesRegulation29Apply.booleanValue();
+                return doesRegulation29Apply != null && doesRegulation29Apply;
             }
-        } else if (allowed && supportGroupOnly) {
-            if (schedule3ActivitiesSelected != null && schedule3ActivitiesSelected.booleanValue()) {
+        } else if (allowed) {
+            if (schedule3ActivitiesSelected != null && schedule3ActivitiesSelected) {
                 return true;
             } else {
-                if (schedule3ActivitiesSelected != null && !schedule3ActivitiesSelected.booleanValue()) {
-                    return doesRegulation35Apply != null && doesRegulation35Apply.booleanValue();
+                if (schedule3ActivitiesSelected != null) {
+                    return doesRegulation35Apply != null && doesRegulation35Apply;
                 }
             }
-        } else if (!allowed && !supportGroupOnly) {
-            return points < 15 && doesRegulation29Apply != null && !doesRegulation29Apply.booleanValue();
-        } else if (!allowed && supportGroupOnly) {
-            if (schedule3ActivitiesSelected != null && !schedule3ActivitiesSelected.booleanValue() && doesRegulation35Apply != null && !doesRegulation35Apply.booleanValue()) {
-                return true;
-            }
+        } else if (!supportGroupOnly) {
+            return points < 15 && doesRegulation29Apply != null && !doesRegulation29Apply;
+        } else {
+            return schedule3ActivitiesSelected != null
+                && !schedule3ActivitiesSelected
+                && doesRegulation35Apply != null
+                && !doesRegulation35Apply;
         }
         return false;
     }
@@ -154,7 +148,7 @@ public class EsaPointsRegulationsAndSchedule3ActivitiesConditionTest {
         Boolean doesRegulation35Apply, Boolean supportGroupOnly) {
 
         // If it's not a wca appeal we don't do any points-based validation - always valid
-        if (!wcaAppeal.booleanValue()) {
+        if (!wcaAppeal) {
             return true;
         }
         // For WCA appeals, if points < 15
@@ -169,12 +163,8 @@ public class EsaPointsRegulationsAndSchedule3ActivitiesConditionTest {
                 if (supportGroupOnly != null && supportGroupOnly) {
                     return false;
                 } else {
-                    if (!doesRegulation29Apply.booleanValue()) {
-                        if (schedule3ActivitiesSelected != null) {
-                            return false;
-                        } else {
-                            return true;
-                        }
+                    if (!doesRegulation29Apply) {
+                        return schedule3ActivitiesSelected == null;
                     } else {
                         return isValidCombinationFromSelectSchedule3ActivitiesOnwards(schedule3ActivitiesSelected, doesRegulation35Apply);
                     }
@@ -182,7 +172,7 @@ public class EsaPointsRegulationsAndSchedule3ActivitiesConditionTest {
             }
         } else {
             // For WCA appeals, if points >= 15
-            if (supportGroupOnly != null && supportGroupOnly.booleanValue()) {
+            if (supportGroupOnly != null && supportGroupOnly) {
                 // If points >= 15 there must have been an error, because we skip the points pages and we should be
                 return false;
             }
@@ -194,15 +184,15 @@ public class EsaPointsRegulationsAndSchedule3ActivitiesConditionTest {
     }
 
     private YesNo getYesNoFieldValue(Boolean value) {
-        return value == null ? null : (value.booleanValue() ? YES : YesNo.NO);
+        return value == null ? null : (value ? YES : YesNo.NO);
     }
 
     /**
      * Test the continuity of boundaries between point ranges and regulation and schedule answers. (ie. this test will fail if there are any gaps, or overlap between the boundaries)
      */
-    @Test
-    @Parameters(named = "wcaAppealAndScheduleAndRegulationQuestionCombinations")
-    public void testThatAtExactlyOneConditionIsApplicableForAllPointsAndActivityCombinations(
+    @ParameterizedTest
+    @MethodSource("wcaAppealAndScheduleAndRegulationQuestionCombinations")
+    void testThatAtExactlyOneConditionIsApplicableForAllPointsAndActivityCombinations(
         Boolean wcaAppeal,
         Boolean doesRegulation29Apply, Boolean schedule3ActivitiesSelected,
         Boolean doesRegulation35Apply) {
@@ -210,7 +200,7 @@ public class EsaPointsRegulationsAndSchedule3ActivitiesConditionTest {
         int minPointsValue = 0;
         int maxPointsValue = 0;
 
-        if (wcaAppeal != null && wcaAppeal.booleanValue()) {
+        if (wcaAppeal != null && wcaAppeal) {
             minPointsValue = 14;
             maxPointsValue = 15;
         }
@@ -221,8 +211,6 @@ public class EsaPointsRegulationsAndSchedule3ActivitiesConditionTest {
 
                 for (int points = minPointsValue; points <= maxPointsValue; points++) {
 
-                    int conditionApplicableCount = 0;
-
                     final boolean isValidCombinationExpected =
                         isValidPointsBasedCombinationExpected(points, wcaAppeal, doesRegulation29Apply, schedule3ActivitiesSelected,
                             doesRegulation35Apply, supportGroupOnly);
@@ -230,15 +218,13 @@ public class EsaPointsRegulationsAndSchedule3ActivitiesConditionTest {
                     List<String> schedule3Activities = null;
                     String schedule3ActivitesApply = null;
                     if (schedule3ActivitiesSelected != null) {
-                        schedule3Activities = schedule3ActivitiesSelected.booleanValue() ? Arrays.asList("someActivity") : new ArrayList<>();
-                        schedule3ActivitesApply = schedule3ActivitiesSelected.booleanValue() ? "Yes" : "No";
-                    } else {
-                        schedule3ActivitesApply = null;
+                        schedule3Activities = schedule3ActivitiesSelected ? List.of("someActivity") : new ArrayList<>();
+                        schedule3ActivitesApply = schedule3ActivitiesSelected ? "Yes" : "No";
                     }
 
-                    SscsCaseData caseData = null;
+                    SscsCaseData caseData;
 
-                    if (wcaAppeal.booleanValue()) {
+                    if (Boolean.TRUE.equals(wcaAppeal)) {
 
                         caseData = SscsCaseData.builder()
                             .finalDecisionCaseData(SscsFinalDecisionCaseData.builder()
@@ -270,32 +256,36 @@ public class EsaPointsRegulationsAndSchedule3ActivitiesConditionTest {
 
                     EsaPointsRegulationsAndSchedule3ActivitiesCondition matchingCondition = null;
 
+                    int conditionApplicableCount = 0;
                     for (EsaPointsRegulationsAndSchedule3ActivitiesCondition esaPointsCondition : EsaPointsRegulationsAndSchedule3ActivitiesCondition.values()) {
-
                         if (esaPointsCondition.isApplicable(questionService, caseData)) {
                             conditionApplicableCount++;
                             matchingCondition = esaPointsCondition;
                         }
                     }
 
-                    Assert.assertEquals(
-                        "Expected 1 condition to be satisfied for points:" + points + ":" + wcaAppeal + ":" + doesRegulation29Apply + ":" + schedule3ActivitiesSelected + ":" + doesRegulation35Apply + ":" + supportGroupOnly +  " but "
-                            + conditionApplicableCount + " were satisfied",
-                        1, conditionApplicableCount);
+                    assertThat(conditionApplicableCount)
+                        .as("Expected 1 condition to be satisfied for points:" + points + ":" + wcaAppeal + ":" + doesRegulation29Apply + ":" + schedule3ActivitiesSelected + ":" + doesRegulation35Apply + ":" + supportGroupOnly +  " but "
+                            + conditionApplicableCount + " were satisfied")
+                        .isEqualTo(1);
 
                     if (isValidCombinationExpected) {
 
-                        Assert.assertTrue("Unexpected error for:" + points + ":" + wcaAppeal + ":" + doesRegulation29Apply
-                            + ":" + schedule3ActivitiesSelected + ":" + doesRegulation35Apply + ":" + supportGroupOnly, matchingCondition
-                            .getOptionalErrorMessage(questionService, caseData).isEmpty());
+                        assertNotNull(matchingCondition);
+                        assertThat(matchingCondition.getOptionalErrorMessage(questionService, caseData))
+                            .as("Unexpected error for:" + points + ":" + wcaAppeal + ":" + doesRegulation29Apply
+                                + ":" + schedule3ActivitiesSelected + ":" + doesRegulation35Apply + ":" + supportGroupOnly)
+                            .isEmpty();
                     } else {
-                        Assert.assertTrue("Expected an error for:" + points + ":" + wcaAppeal + ":" + doesRegulation29Apply
-                            + ":" + schedule3ActivitiesSelected + ":" + doesRegulation35Apply + ":" + supportGroupOnly, matchingCondition
-                            .getOptionalErrorMessage(questionService, caseData).isPresent());
+                        assertNotNull(matchingCondition);
+                        assertThat(matchingCondition.getOptionalErrorMessage(questionService, caseData))
+                            .as("Expected an error for:" + points + ":" + wcaAppeal + ":" + doesRegulation29Apply
+                                + ":" + schedule3ActivitiesSelected + ":" + doesRegulation35Apply + ":" + supportGroupOnly)
+                            .isPresent();
                     }
 
-                    if (matchingCondition != null && matchingCondition
-                        .getOptionalErrorMessage(questionService, caseData).isEmpty()) {
+                    if (matchingCondition
+                                            .getOptionalErrorMessage(questionService, caseData).isEmpty()) {
                         // If we have a matching condition and the errors are null, now check the allowed/refused conditions
                         int allowedOrRefusedConditionApplicableCount = 0;
 
@@ -312,29 +302,32 @@ public class EsaPointsRegulationsAndSchedule3ActivitiesConditionTest {
                             }
                         }
 
-                        Assert.assertEquals(
-                            "Expected 1 allowed or refused condition to be satisfied for points:" + points + ":" + wcaAppeal + ":" + doesRegulation29Apply + ":" + schedule3ActivitiesSelected + ":" + doesRegulation35Apply + ":" + allowed
+                        assertThat(allowedOrRefusedConditionApplicableCount)
+                            .as("Expected 1 allowed or refused condition to be satisfied for points:" + points + ":" + wcaAppeal + ":" + doesRegulation29Apply + ":" + schedule3ActivitiesSelected + ":" + doesRegulation35Apply + ":" + allowed
                                 + ":" + supportGroupOnly + " but "
-                                + allowedOrRefusedConditionApplicableCount + " were satisfied",
-                            1, allowedOrRefusedConditionApplicableCount);
+                                + allowedOrRefusedConditionApplicableCount + " were satisfied")
+                            .isEqualTo(1);
 
                         if (isValidAllowedOrRefusedCombinationExpected) {
 
-
-                            Assert.assertTrue("Unexpected error for:" + points + ":" + wcaAppeal + ":" + doesRegulation29Apply
-                                + ":" + schedule3ActivitiesSelected + ":" + doesRegulation35Apply, matchingAllowedOrRefusedCondition
-                                .getOptionalErrorMessage(questionService, caseData).isEmpty());
+                            assertNotNull(matchingAllowedOrRefusedCondition);
+                            assertThat(matchingAllowedOrRefusedCondition.getOptionalErrorMessage(questionService, caseData))
+                                .as("Unexpected error for:" + points + ":" + wcaAppeal + ":" + doesRegulation29Apply
+                                    + ":" + schedule3ActivitiesSelected + ":" + doesRegulation35Apply)
+                                .isEmpty();
 
 
                             // Assert that for a valid allowed/refused condition, we can always retrieve a single scenario
                             // which we will use to generate content
                             EsaScenario scenario = matchingAllowedOrRefusedCondition.getEsaScenario(caseData);
-                            Assert.assertNotNull(scenario);
+                            assertThat(scenario).isNotNull();
 
                         } else {
-                            Assert.assertTrue("Expected an error for:" + points + ":" + wcaAppeal + ":" + doesRegulation29Apply
-                                + ":" + schedule3ActivitiesSelected + ":" + doesRegulation35Apply, matchingAllowedOrRefusedCondition
-                                .getOptionalErrorMessage(questionService, caseData).isPresent());
+                            assertNotNull(matchingAllowedOrRefusedCondition);
+                            assertThat(matchingAllowedOrRefusedCondition.getOptionalErrorMessage(questionService, caseData))
+                                .as("Expected an error for:" + points + ":" + wcaAppeal + ":" + doesRegulation29Apply
+                                    + ":" + schedule3ActivitiesSelected + ":" + doesRegulation35Apply)
+                                .isPresent();
                         }
 
                     }
@@ -346,13 +339,13 @@ public class EsaPointsRegulationsAndSchedule3ActivitiesConditionTest {
     }
 
     @Test
-    public void testAllPointsConditionAttributesAreNotNull() {
+    void testAllPointsConditionAttributesAreNotNull() {
         for (EsaPointsRegulationsAndSchedule3ActivitiesCondition esaPointsCondition : EsaPointsRegulationsAndSchedule3ActivitiesCondition.values()) {
-            Assert.assertNotNull(esaPointsCondition.getAnswersExtractor());
-            Assert.assertSame(esaPointsCondition.getAnswersExtractor(), EsaPointsRegulationsAndSchedule3ActivitiesCondition.getAllAnswersExtractor());
-            Assert.assertNotNull(esaPointsCondition.getEnumClass());
-            Assert.assertEquals(EsaPointsRegulationsAndSchedule3ActivitiesCondition.class, esaPointsCondition.getEnumClass());
-            Assert.assertNotNull(esaPointsCondition.getPointsRequirementCondition());
+            assertThat(esaPointsCondition.getAnswersExtractor()).isNotNull();
+            assertThat(esaPointsCondition.getAnswersExtractor()).isSameAs(EsaPointsRegulationsAndSchedule3ActivitiesCondition.getAllAnswersExtractor());
+            assertThat(esaPointsCondition.getEnumClass()).isNotNull();
+            assertThat(esaPointsCondition.getEnumClass()).isEqualTo(EsaPointsRegulationsAndSchedule3ActivitiesCondition.class);
+            assertThat(esaPointsCondition.getPointsRequirementCondition()).isNotNull();
         }
     }
 }

@@ -1,6 +1,8 @@
 package uk.gov.hmcts.reform.sscs.evidenceshare.callback.handlers;
 
-import static org.junit.Assert.assertEquals;
+import static java.util.Collections.singletonList;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
@@ -15,21 +17,20 @@ import static uk.gov.hmcts.reform.sscs.ccd.domain.EventType.REISSUE_FURTHER_EVID
 import static uk.gov.hmcts.reform.sscs.ccd.domain.State.INTERLOCUTORY_REVIEW_STATE;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.function.Consumer;
-import junitparams.JUnitParamsRunner;
-import junitparams.Parameters;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Captor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.junit.MockitoJUnit;
-import org.mockito.junit.MockitoRule;
-import org.mockito.quality.Strictness;
+import org.mockito.junit.jupiter.MockitoExtension;
+import uk.gov.hmcts.reform.sscs.ccd.callback.Callback;
 import uk.gov.hmcts.reform.sscs.ccd.callback.CallbackType;
 import uk.gov.hmcts.reform.sscs.ccd.callback.DocumentType;
 import uk.gov.hmcts.reform.sscs.ccd.domain.AbstractDocument;
@@ -56,11 +57,8 @@ import uk.gov.hmcts.reform.sscs.evidenceshare.service.FurtherEvidenceService;
 import uk.gov.hmcts.reform.sscs.idam.IdamService;
 import uk.gov.hmcts.reform.sscs.idam.IdamTokens;
 
-@RunWith(JUnitParamsRunner.class)
-public class ReissueFurtherEvidenceHandlerTest {
-
-    @Rule
-    public MockitoRule mockitoRule = MockitoJUnit.rule().strictness(Strictness.STRICT_STUBS);
+@ExtendWith(MockitoExtension.class)
+class ReissueFurtherEvidenceHandlerTest {
 
     @Mock
     private FurtherEvidenceService furtherEvidenceService;
@@ -80,58 +78,67 @@ public class ReissueFurtherEvidenceHandlerTest {
     @Captor
     private ArgumentCaptor<Consumer<SscsCaseDetails>> sscsCaseDetailsCaptor;
 
-    @Test(expected = NullPointerException.class)
-    public void givenCallbackIsNull_whenHandleIsCalled_shouldThrowException() {
-        handler.handle(CallbackType.SUBMITTED, null);
+    @Test
+    void givenCallbackIsNull_whenHandleIsCalled_shouldThrowException() {
+        assertThatThrownBy(() -> handler.handle(CallbackType.SUBMITTED, null))
+            .isInstanceOf(NullPointerException.class);
     }
 
-    @Test(expected = IllegalStateException.class)
-    @Parameters({"ABOUT_TO_START", "MID_EVENT", "ABOUT_TO_SUBMIT"})
-    public void givenCallbackIsNotSubmitted_willThrowAnException(CallbackType callbackType) {
-        handler.handle(callbackType,
-            HandlerHelper.buildTestCallbackForGivenData(SscsCaseData.builder()
-                .reissueArtifactUi(ReissueArtifactUi.builder()
-                    .build()).build(), INTERLOCUTORY_REVIEW_STATE, REISSUE_FURTHER_EVIDENCE));
+    @ParameterizedTest
+    @EnumSource(value = CallbackType.class, names = {"ABOUT_TO_START", "MID_EVENT", "ABOUT_TO_SUBMIT"})
+    void givenCallbackIsNotSubmitted_willThrowAnException(final CallbackType callbackType) {
+        Callback<SscsCaseData> sscsCaseDataCallback = HandlerHelper.buildTestCallbackForGivenData(
+            SscsCaseData.builder().reissueArtifactUi(ReissueArtifactUi.builder().build()).build(),
+            INTERLOCUTORY_REVIEW_STATE, REISSUE_FURTHER_EVIDENCE);
+        assertThatThrownBy(() -> handler.handle(callbackType, sscsCaseDataCallback)).isInstanceOf(
+            IllegalStateException.class);
     }
 
-    @Test(expected = IllegalStateException.class)
-    @Parameters({"ISSUE_FURTHER_EVIDENCE", "EVIDENCE_RECEIVED", "ACTION_FURTHER_EVIDENCE"})
-    public void givenEventTypeIsNotReIssueFurtherEvidence_willThrowAnException(EventType eventType) {
-        handler.handle(CallbackType.SUBMITTED,
-            HandlerHelper.buildTestCallbackForGivenData(SscsCaseData.builder()
-                .reissueArtifactUi(ReissueArtifactUi.builder()
-                    .build()).build(), INTERLOCUTORY_REVIEW_STATE, eventType));
-    }
-
-    @Test(expected = RequiredFieldMissingException.class)
-    public void givenCaseDataInCallbackIsNull_shouldThrowException() {
-        handler.handle(CallbackType.SUBMITTED,
-            HandlerHelper.buildTestCallbackForGivenData(null, INTERLOCUTORY_REVIEW_STATE, REISSUE_FURTHER_EVIDENCE));
-    }
-
-    @Test(expected = NullPointerException.class)
-    public void givenCallbackIsNull_whenCanHandleIsCalled_shouldThrowException() {
-        handler.canHandle(CallbackType.SUBMITTED, null);
-    }
-
-    @Test(expected = RequiredFieldMissingException.class)
-    public void givenCaseDataInCallbackIsNull_whenCanHandleIsCalled_shouldThrowException() {
-        handler.canHandle(CallbackType.SUBMITTED,
-            HandlerHelper.buildTestCallbackForGivenData(null, INTERLOCUTORY_REVIEW_STATE, REISSUE_FURTHER_EVIDENCE));
-    }
-
-    @Test(expected = IllegalStateException.class)
-    public void givenHandleMethodIsCalled_shouldThrowExceptionIfCanNotBeHandled() {
-        given(furtherEvidenceService.canHandleAnyDocument(any())).willReturn(false);
-
-        handler.handle(CallbackType.SUBMITTED,
-            HandlerHelper.buildTestCallbackForGivenData(SscsCaseData.builder().reissueArtifactUi(ReissueArtifactUi.builder()
-                    .reissueFurtherEvidenceDocument(new DynamicList(new DynamicListItem("url", "label"), null)).build())
-                .build(), INTERLOCUTORY_REVIEW_STATE, REISSUE_FURTHER_EVIDENCE));
+    @ParameterizedTest
+    @EnumSource(value = EventType.class, names = {"ISSUE_FURTHER_EVIDENCE", "EVIDENCE_RECEIVED", "ACTION_FURTHER_EVIDENCE"})
+    void givenEventTypeIsNotReIssueFurtherEvidence_willThrowAnException(final EventType eventType) {
+        Callback<SscsCaseData> sscsCaseDataCallback = HandlerHelper.buildTestCallbackForGivenData(
+            SscsCaseData.builder().reissueArtifactUi(ReissueArtifactUi.builder().build()).build(),
+            INTERLOCUTORY_REVIEW_STATE, eventType);
+        assertThatThrownBy(() -> handler.handle(CallbackType.SUBMITTED, sscsCaseDataCallback)).isInstanceOf(
+            IllegalStateException.class);
     }
 
     @Test
-    public void determineResizedDescriptionCorrectly() {
+    void givenCaseDataInCallbackIsNull_shouldThrowException() {
+        Callback<SscsCaseData> sscsCaseDataCallback = HandlerHelper.buildTestCallbackForGivenData(null,
+            INTERLOCUTORY_REVIEW_STATE, REISSUE_FURTHER_EVIDENCE);
+        assertThatThrownBy(() -> handler.handle(CallbackType.SUBMITTED, sscsCaseDataCallback)).isInstanceOf(
+            RequiredFieldMissingException.class);
+    }
+
+    @Test
+    void givenCallbackIsNull_whenCanHandleIsCalled_shouldThrowException() {
+        assertThatThrownBy(() -> handler.canHandle(CallbackType.SUBMITTED, null)).isInstanceOf(
+            NullPointerException.class);
+    }
+
+    @Test
+    void givenCaseDataInCallbackIsNull_whenCanHandleIsCalled_shouldThrowException() {
+        Callback<SscsCaseData> sscsCaseDataCallback = HandlerHelper.buildTestCallbackForGivenData(null,
+            INTERLOCUTORY_REVIEW_STATE, REISSUE_FURTHER_EVIDENCE);
+        assertThatThrownBy(() -> handler.canHandle(CallbackType.SUBMITTED, sscsCaseDataCallback)).isInstanceOf(
+            RequiredFieldMissingException.class);
+    }
+
+    @Test
+    void givenHandleMethodIsCalled_shouldThrowExceptionIfCanNotBeHandled() {
+        given(furtherEvidenceService.canHandleAnyDocument(any())).willReturn(false);
+        Callback<SscsCaseData> sscsCaseDataCallback = HandlerHelper.buildTestCallbackForGivenData(SscsCaseData.builder()
+            .reissueArtifactUi(ReissueArtifactUi.builder()
+                .reissueFurtherEvidenceDocument(new DynamicList(new DynamicListItem("url", "label"), null)).build())
+            .build(), INTERLOCUTORY_REVIEW_STATE, REISSUE_FURTHER_EVIDENCE);
+        assertThatThrownBy(() -> handler.handle(CallbackType.SUBMITTED, sscsCaseDataCallback)).isInstanceOf(
+            IllegalStateException.class);
+    }
+
+    @Test
+    void determineResizedDescriptionCorrectly() {
 
         SscsDocument doc = SscsDocument
             .builder()
@@ -148,11 +155,11 @@ public class ReissueFurtherEvidenceHandlerTest {
 
         String result = handler.determineDescription(doc);
 
-        assertEquals("Update document evidence reissued flags after re-issuing further evidence to DWP and attached resized document(s)", result);
+        assertThat(result).isEqualTo("Update document evidence reissued flags after re-issuing further evidence to DWP and attached resized document(s)");
     }
 
     @Test
-    public void determineNonResizedDescriptionCorrectly() {
+    void determineNonResizedDescriptionCorrectly() {
 
         SscsDocument doc = SscsDocument
             .builder()
@@ -162,11 +169,11 @@ public class ReissueFurtherEvidenceHandlerTest {
 
         String result = handler.determineDescription(doc);
 
-        assertEquals("Update document evidence reissued flags after re-issuing further evidence to DWP", result);
+        assertThat(result).isEqualTo("Update document evidence reissued flags after re-issuing further evidence to DWP");
     }
 
-    @Test
-    @Parameters({"APPELLANT_EVIDENCE, true, true, true",
+    @ParameterizedTest
+    @CsvSource({"APPELLANT_EVIDENCE, true, true, true",
         "REPRESENTATIVE_EVIDENCE, false, false, true",
         "DWP_EVIDENCE, true, true, true",
         "APPELLANT_EVIDENCE, true, false, true",
@@ -175,7 +182,7 @@ public class ReissueFurtherEvidenceHandlerTest {
         "APPELLANT_EVIDENCE, true, false, false",
         "APPELLANT_EVIDENCE, false, true, false"
     })
-    public void givenIssueFurtherEvidenceCallback_shouldReissueEvidenceForAppellantAndRepAndDwpAndV2Enabled(DocumentType documentType,
+    void givenIssueFurtherEvidenceCallback_shouldReissueEvidenceForAppellantAndRepAndDwpAndV2Enabled(DocumentType documentType,
                                                                                                 boolean resendToAppellant,
                                                                                                 boolean resendToRepresentative,
                                                                                                 boolean isEnglish) {
@@ -185,7 +192,7 @@ public class ReissueFurtherEvidenceHandlerTest {
 
         given(furtherEvidenceService.canHandleAnyDocument(any())).willReturn(true);
 
-        AbstractDocument sscsDocumentNotIssued = null;
+        AbstractDocument<?> sscsDocumentNotIssued;
         if (isEnglish) {
             sscsDocumentNotIssued = SscsDocument.builder()
                     .value(SscsDocumentDetails.builder()
@@ -207,7 +214,7 @@ public class ReissueFurtherEvidenceHandlerTest {
 
         DynamicListItem dynamicListItem = new DynamicListItem(
                 sscsDocumentNotIssued.getValue().getDocumentLink().getDocumentUrl(), "a label");
-        DynamicList dynamicList = new DynamicList(dynamicListItem, Collections.singletonList(dynamicListItem));
+        DynamicList dynamicList = new DynamicList(dynamicListItem, singletonList(dynamicListItem));
         SscsCaseData caseData = SscsCaseData.builder()
                 .ccdCaseId("1563382899630221")
                 .appeal(Appeal.builder().rep(Representative.builder().hasRepresentative("YES").build()).build())
@@ -217,18 +224,17 @@ public class ReissueFurtherEvidenceHandlerTest {
                         .resendToRepresentative(resendToRepresentative ? YesNo.YES : YesNo.NO)
                         .build())
                 .build();
-        SscsCaseDetails sscsCaseDetails = SscsCaseDetails.builder().data(caseData).build();
 
         if (isEnglish) {
-            caseData.setSscsDocument(Collections.singletonList((SscsDocument) sscsDocumentNotIssued));
+            caseData.setSscsDocument(singletonList((SscsDocument) sscsDocumentNotIssued));
         } else {
-            caseData.setSscsWelshDocuments(Collections.singletonList((SscsWelshDocument) sscsDocumentNotIssued));
+            caseData.setSscsWelshDocuments(singletonList((SscsWelshDocument) sscsDocumentNotIssued));
         }
 
         handler.handle(CallbackType.SUBMITTED,
                 HandlerHelper.buildTestCallbackForGivenData(caseData, INTERLOCUTORY_REVIEW_STATE, REISSUE_FURTHER_EVIDENCE));
 
-        verify(furtherEvidenceService).canHandleAnyDocument(eq(caseData.getSscsDocument()));
+        verify(furtherEvidenceService).canHandleAnyDocument(caseData.getSscsDocument());
 
         List<FurtherEvidenceLetterType> allowedLetterTypes = new ArrayList<>();
         if (resendToAppellant) {
@@ -238,18 +244,19 @@ public class ReissueFurtherEvidenceHandlerTest {
             allowedLetterTypes.add(FurtherEvidenceLetterType.REPRESENTATIVE_LETTER);
         }
 
-        verify(furtherEvidenceService).issue(eq(Collections.singletonList(sscsDocumentNotIssued)), eq(caseData), eq(documentType), eq(allowedLetterTypes), eq(null));
+        verify(furtherEvidenceService).issue(singletonList(sscsDocumentNotIssued), caseData, documentType, allowedLetterTypes, null);
 
         verifyNoMoreInteractions(furtherEvidenceService);
 
+        SscsCaseDetails sscsCaseDetails = SscsCaseDetails.builder().data(caseData).build();
         if (resendToAppellant || resendToRepresentative) {
             verify(updateCcdCaseService).updateCaseV2(any(Long.class), eq(EventType.UPDATE_CASE_ONLY.getCcdType()),
                     any(), any(), any(IdamTokens.class), sscsCaseDetailsCaptor.capture());
             sscsCaseDetailsCaptor.getValue().accept(sscsCaseDetails);
             if (isEnglish) {
-                assertEquals("Yes", sscsCaseDetails.getData().getSscsDocument().get(0).getValue().getEvidenceIssued());
+                assertThat(sscsCaseDetails.getData().getSscsDocument().getFirst().getValue().getEvidenceIssued()).isEqualTo("Yes");
             } else {
-                assertEquals("Yes", sscsCaseDetails.getData().getSscsWelshDocuments().get(0).getValue().getEvidenceIssued());
+                assertThat(sscsCaseDetails.getData().getSscsWelshDocuments().getFirst().getValue().getEvidenceIssued()).isEqualTo("Yes");
             }
         } else {
             verifyNoInteractions(updateCcdCaseService);
@@ -257,8 +264,8 @@ public class ReissueFurtherEvidenceHandlerTest {
 
     }
 
-    @Test
-    @Parameters({"APPELLANT_EVIDENCE, true, true, true, false, false",
+    @ParameterizedTest
+    @CsvSource({"APPELLANT_EVIDENCE, true, true, true, false, false",
         "REPRESENTATIVE_EVIDENCE, false, false, true, false, false",
         "DWP_EVIDENCE, true, true, true, false, false",
         "APPELLANT_EVIDENCE, true, false, true, false, false",
@@ -285,9 +292,9 @@ public class ReissueFurtherEvidenceHandlerTest {
         "OTHER_PARTY_REPRESENTATIVE_EVIDENCE, false, true, true, true, false",
         "OTHER_PARTY_REPRESENTATIVE_EVIDENCE, true, true, false, true, false",
         "OTHER_PARTY_REPRESENTATIVE_EVIDENCE, true, false, false, true, false",
-        "OTHER_PARTY_REPRESENTATIVE_EVIDENCE, false, true, false, true, false",
+        "OTHER_PARTY_REPRESENTATIVE_EVIDENCE, false, true, false, true, false"
     })
-    public void givenIssueFurtherEvidenceCallback_shouldReissueEvidenceForAppellantAndRepAndDwpAndOtherPartyAndV2Enabled(DocumentType documentType,
+    void givenIssueFurtherEvidenceCallback_shouldReissueEvidenceForAppellantAndRepAndDwpAndOtherPartyAndV2Enabled(DocumentType documentType,
                                                                                                              boolean resendToAppellant,
                                                                                                              boolean resendToRepresentative,
                                                                                                              boolean isEnglish,
@@ -299,7 +306,7 @@ public class ReissueFurtherEvidenceHandlerTest {
 
         given(furtherEvidenceService.canHandleAnyDocument(any())).willReturn(true);
 
-        AbstractDocument sscsDocumentNotIssued = null;
+        AbstractDocument<?> sscsDocumentNotIssued;
         if (isEnglish) {
             sscsDocumentNotIssued = SscsDocument.builder()
                     .value(SscsDocumentDetails.builder()
@@ -321,7 +328,7 @@ public class ReissueFurtherEvidenceHandlerTest {
 
         DynamicListItem dynamicListItem = new DynamicListItem(
                 sscsDocumentNotIssued.getValue().getDocumentLink().getDocumentUrl(), "a label");
-        DynamicList dynamicList = new DynamicList(dynamicListItem, Collections.singletonList(dynamicListItem));
+        DynamicList dynamicList = new DynamicList(dynamicListItem, singletonList(dynamicListItem));
         SscsCaseData caseData = SscsCaseData.builder()
                 .ccdCaseId("1563382899630221")
                 .appeal(Appeal.builder().rep(Representative.builder().hasRepresentative("YES").build()).build())
@@ -333,18 +340,17 @@ public class ReissueFurtherEvidenceHandlerTest {
                                 resendToOtherPartyRep ? YesNo.YES : YesNo.NO))
                         .build())
                 .build();
-        SscsCaseDetails sscsCaseDetails = SscsCaseDetails.builder().data(caseData).build();
 
         if (isEnglish) {
-            caseData.setSscsDocument(Collections.singletonList((SscsDocument) sscsDocumentNotIssued));
+            caseData.setSscsDocument(singletonList((SscsDocument) sscsDocumentNotIssued));
         } else {
-            caseData.setSscsWelshDocuments(Collections.singletonList((SscsWelshDocument) sscsDocumentNotIssued));
+            caseData.setSscsWelshDocuments(singletonList((SscsWelshDocument) sscsDocumentNotIssued));
         }
 
         handler.handle(CallbackType.SUBMITTED,
                 HandlerHelper.buildTestCallbackForGivenData(caseData, INTERLOCUTORY_REVIEW_STATE, REISSUE_FURTHER_EVIDENCE));
 
-        verify(furtherEvidenceService).canHandleAnyDocument(eq(caseData.getSscsDocument()));
+        verify(furtherEvidenceService).canHandleAnyDocument(caseData.getSscsDocument());
 
         List<FurtherEvidenceLetterType> allowedLetterTypes = new ArrayList<>();
         if (resendToAppellant) {
@@ -360,18 +366,19 @@ public class ReissueFurtherEvidenceHandlerTest {
             allowedLetterTypes.add(FurtherEvidenceLetterType.OTHER_PARTY_REP_LETTER);
         }
 
-        verify(furtherEvidenceService).issue(eq(Collections.singletonList(sscsDocumentNotIssued)), eq(caseData), eq(documentType), eq(allowedLetterTypes), eq(resendToOtherParty && isEnglish ? "3" : null));
+        verify(furtherEvidenceService).issue(singletonList(sscsDocumentNotIssued), caseData, documentType, allowedLetterTypes, resendToOtherParty && isEnglish ? "3" : null);
 
         verifyNoMoreInteractions(furtherEvidenceService);
 
+        SscsCaseDetails sscsCaseDetails = SscsCaseDetails.builder().data(caseData).build();
         if (resendToAppellant || resendToRepresentative || resendToOtherParty || resendToOtherPartyRep) {
             verify(updateCcdCaseService).updateCaseV2(any(Long.class), eq(EventType.UPDATE_CASE_ONLY.getCcdType()),
                     any(), any(), any(IdamTokens.class), sscsCaseDetailsCaptor.capture());
             sscsCaseDetailsCaptor.getValue().accept(sscsCaseDetails);
             if (isEnglish) {
-                assertEquals("Yes", sscsCaseDetails.getData().getSscsDocument().get(0).getValue().getEvidenceIssued());
+                assertThat(sscsCaseDetails.getData().getSscsDocument().getFirst().getValue().getEvidenceIssued()).isEqualTo("Yes");
             } else {
-                assertEquals("Yes", sscsCaseDetails.getData().getSscsWelshDocuments().get(0).getValue().getEvidenceIssued());
+                assertThat(sscsCaseDetails.getData().getSscsWelshDocuments().getFirst().getValue().getEvidenceIssued()).isEqualTo("Yes");
             }
         } else {
             verifyNoInteractions(updateCcdCaseService);
@@ -379,9 +386,9 @@ public class ReissueFurtherEvidenceHandlerTest {
 
     }
 
-    @Test
-    @Parameters({"Second.doc", "SecondRedacted.doc",})
-    public void givenIssueFurtherEvidenceCallback_shouldReissueChosenEvidence(String chosenDoc) {
+    @ParameterizedTest
+    @ValueSource(strings = {"Second.doc", "SecondRedacted.doc"})
+    void givenIssueFurtherEvidenceCallback_shouldReissueChosenEvidence(String chosenDoc) {
 
         SscsDocument doc1 = SscsDocument.builder()
             .value(SscsDocumentDetails.builder()
@@ -423,13 +430,13 @@ public class ReissueFurtherEvidenceHandlerTest {
             HandlerHelper.buildTestCallbackForGivenData(caseData, INTERLOCUTORY_REVIEW_STATE, REISSUE_FURTHER_EVIDENCE));
 
         verify(furtherEvidenceService).issue(
-            argThat(argument -> argument.size() == 1 && argument.get(0) == doc2),
+            argThat(argument -> argument.size() == 1 && argument.getFirst() == doc2),
             eq(caseData), eq(APPELLANT_EVIDENCE), eq(List.of()), eq(null)
         );
     }
 
     @Test
-    public void givenIssueFurtherEvidenceCallback_shouldReissueChosenEvidenceWhenSscsDocumentsContainsVideoAudioDocs() {
+    void givenIssueFurtherEvidenceCallback_shouldReissueChosenEvidenceWhenSscsDocumentsContainsVideoAudioDocs() {
         SscsDocument pdfDoc = SscsDocument.builder()
                 .value(SscsDocumentDetails.builder()
                         .documentLink(DocumentLink.builder().documentUrl("pdf.doc").build())

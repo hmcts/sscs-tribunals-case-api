@@ -48,7 +48,6 @@ public class WriteFinalDecisionAboutToSubmitHandler implements PreSubmitCallback
 
         CaseDetails<SscsCaseData> caseDetails = callback.getCaseDetails();
         SscsCaseData sscsCaseData = caseDetails.getCaseData();
-        State state = sscsCaseData.getState();
 
         // Due to a bug with CCD related to hidden fields, this field is not being set
         // on the final submission from CCD, so we need to reset it here
@@ -74,6 +73,7 @@ public class WriteFinalDecisionAboutToSubmitHandler implements PreSubmitCallback
 
             outcomeService.validate(preSubmitCallbackResponse, sscsCaseData);
 
+            State state = sscsCaseData.getState();
             if (!(State.READY_TO_LIST.equals(state) || State.WITH_DWP.equals(sscsCaseData.getState()))) {
                 sscsCaseData.setPreviousState(state);
             }

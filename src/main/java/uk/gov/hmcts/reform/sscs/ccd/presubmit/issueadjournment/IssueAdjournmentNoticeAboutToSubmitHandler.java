@@ -132,13 +132,12 @@ public class IssueAdjournmentNoticeAboutToSubmitHandler extends IssueDocumentHan
             sscsCaseData.setTranslationWorkOutstanding("Yes");
         }
 
-        Adjournment adjournment = sscsCaseData.getAdjournment();
-
         updateHearingOptions(sscsCaseData);
         updateRpc(sscsCaseData);
         updatePanelMembers(sscsCaseData);
         updateOverrideFields(sscsCaseData, oldCaseDetails);
 
+        Adjournment adjournment = sscsCaseData.getAdjournment();
         if (SscsUtil.isSAndLCase(sscsCaseData) && State.READY_TO_LIST.equals(sscsCaseData.getState())) {
             adjournment.setAdjournmentInProgress(YES);
             hearingMessageHelper.sendListAssistCreateAdjournmentHearingMessage(sscsCaseData.getCcdCaseId());

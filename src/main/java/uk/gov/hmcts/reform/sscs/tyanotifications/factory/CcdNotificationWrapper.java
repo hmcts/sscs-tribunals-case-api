@@ -145,8 +145,6 @@ public class CcdNotificationWrapper implements NotificationWrapper {
     }
 
     private List<SubscriptionWithType> filterOtherPartySubscription(SscsCaseData newSscsCaseData, NotificationEventType notificationEventType, OtherParty otherParty) {
-        List<SubscriptionWithType> otherPartySubscription = new ArrayList<>();
-
         log.info("isSendNewOtherPartyNotification {}", otherParty.getSendNewOtherPartyNotification());
         log.info("Notification Type {}", notificationEventType);
         log.info("Other Party id {} isSendNewOtherPartyNotification {}", otherParty.getId(), otherParty.getSendNewOtherPartyNotification());
@@ -154,6 +152,7 @@ public class CcdNotificationWrapper implements NotificationWrapper {
         boolean isSendNewOtherPartyNotification = YesNo.isYes(otherParty.getSendNewOtherPartyNotification());
 
         String appointeeId = otherParty.getAppointee() != null ? otherParty.getAppointee().getId() : null;
+        List<SubscriptionWithType> otherPartySubscription = new ArrayList<>();
         if (hasAppointee(otherParty.getAppointee(), otherParty.getIsAppointee())
             && isNotificationEventValidToSendToOtherPartySubscription(otherParty.getOtherPartyAppointeeSubscription(), isSendNewOtherPartyNotification, newSscsCaseData, notificationEventType, ConfidentialityPartyMembers.OTHER_PARTY_APPOINTEE.getCode())
             && isOtherPartySelectedForDirectionNotice(newSscsCaseData, notificationEventType, otherParty.getAppointee().getId(), otherParty.getId())) {

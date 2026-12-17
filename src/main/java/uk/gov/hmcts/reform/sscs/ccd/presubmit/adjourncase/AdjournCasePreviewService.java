@@ -102,7 +102,7 @@ public class AdjournCasePreviewService extends IssueNoticeHandler {
         adjournCaseBuilder.heldBefore(buildHeldBefore(caseData, userAuthorisation));
 
         setHearings(adjournCaseBuilder, caseData);
-        String venueName = caseData.getProcessingVenue();
+
         adjournCaseBuilder.appellantName(buildName(caseData, false));
 
         if (adjournment.getReasons() != null && !adjournment.getReasons().isEmpty()) {
@@ -126,6 +126,7 @@ public class AdjournCasePreviewService extends IssueNoticeHandler {
         adjournCaseBuilder.hearingType(hearingType);
         HearingType nextHearingType = HearingType.getByKey(String.valueOf(adjournment.getTypeOfNextHearing()));
 
+        String venueName = caseData.getProcessingVenue();
         if (HearingType.FACE_TO_FACE.equals(nextHearingType)) {
             handleFaceToFaceHearing(adjournment, adjournCaseBuilder, venueName, caseData);
         } else {

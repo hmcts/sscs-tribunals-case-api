@@ -2,7 +2,6 @@ package uk.gov.hmcts.reform.sscs.ccd.presubmit.writefinaldecision.uc;
 
 import static org.apache.commons.lang3.BooleanUtils.isTrue;
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.MockitoAnnotations.openMocks;
 import static uk.gov.hmcts.reform.sscs.ccd.domain.YesNo.NO;
 import static uk.gov.hmcts.reform.sscs.ccd.domain.YesNo.YES;
 import static uk.gov.hmcts.reform.sscs.ccd.presubmit.writefinaldecision.uc.UcPointsRegulationsAndSchedule7ActivitiesCondition.HIGH_POINTS_SCHEDULE_9_PARAGRAPH_4_UNSPECIFIED;
@@ -12,15 +11,18 @@ import static uk.gov.hmcts.reform.sscs.ccd.presubmit.writefinaldecision.uc.UcPoi
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import junitparams.JUnitParamsRunner;
-import junitparams.NamedParameters;
-import junitparams.Parameters;
-import org.junit.Assert;
-import org.junit.Before;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import java.util.stream.Stream;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.Mock;
 import org.mockito.Mockito;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.mockito.junit.jupiter.MockitoSettings;
+import org.mockito.quality.Strictness;
 import uk.gov.hmcts.reform.sscs.ccd.domain.ExtendedSscsCaseData;
 import uk.gov.hmcts.reform.sscs.ccd.domain.SscsCaseData;
 import uk.gov.hmcts.reform.sscs.ccd.domain.SscsFinalDecisionCaseData;
@@ -29,20 +31,17 @@ import uk.gov.hmcts.reform.sscs.ccd.domain.YesNo;
 import uk.gov.hmcts.reform.sscs.ccd.presubmit.writefinaldecision.uc.scenarios.UcScenario;
 import uk.gov.hmcts.reform.sscs.service.DecisionNoticeQuestionService;
 
-@RunWith(JUnitParamsRunner.class)
-public class UcPointsRegulationsAndSchedule7ActivitiesConditionTest {
-
-    @Mock
-    private SscsCaseData sscsCaseData;
+@ExtendWith(MockitoExtension.class)
+@MockitoSettings(strictness = Strictness.LENIENT)
+class UcPointsRegulationsAndSchedule7ActivitiesConditionTest {
 
     @Mock
     private DecisionNoticeQuestionService questionService;
 
     private SscsCaseData caseData;
 
-    @Before
-    public void setUp() {
-        openMocks(this);
+    @BeforeEach
+    void setUp() {
         caseData = SscsCaseData.builder()
                 .finalDecisionCaseData(SscsFinalDecisionCaseData.builder()
                         .writeFinalDecisionGenerateNotice(YES)
@@ -60,67 +59,65 @@ public class UcPointsRegulationsAndSchedule7ActivitiesConditionTest {
                                 .build()).build();
     }
 
-    @NamedParameters("wcaAppealAndScheduleAndRegulationQuestionCombinations")
-    @SuppressWarnings("unused")
-    private Object[] wcaAppealAndScheduleAndRegulationQuestionCombinations() {
-        return new Object[] {
-            new Boolean[] {false, null, null, null, false},
-            new Boolean[] {false, null, null, false, false},
-            new Boolean[] {false, null, null, true, false},
-            new Boolean[] {false, null, false, null, false},
-            new Boolean[] {false, null, false, false, false},
-            new Boolean[] {false, null, false, true, false},
-            new Boolean[] {false, null, true, null, false},
-            new Boolean[] {false, null, true, false, false},
-            new Boolean[] {false, null, true, true, false},
-            new Boolean[] {false, false, null, null, false},
-            new Boolean[] {false, false, null, false, false},
-            new Boolean[] {false, false, null, true, false},
-            new Boolean[] {false, false, false, null, false},
-            new Boolean[] {false, false, false, false, false},
-            new Boolean[] {false, false, false, true, false},
-            new Boolean[] {false, false, true, null, false},
-            new Boolean[] {false, false, true, false, false},
-            new Boolean[] {false, false, true, true, false},
-            new Boolean[] {false, true, null, null, false},
-            new Boolean[] {false, true, null, false, false},
-            new Boolean[] {false, true, null, true, false},
-            new Boolean[] {false, true, false, null, false},
-            new Boolean[] {false, true, false, false, false},
-            new Boolean[] {false, true, false, true, false},
-            new Boolean[] {false, true, true, null, false},
-            new Boolean[] {false, true, true, false, false},
-            new Boolean[] {false, true, true, true, false},
+    private static Stream<Arguments> wcaAppealAndScheduleAndRegulationQuestionCombinations() {
+        return Stream.of(
+            Arguments.of(false, null, null, null, false),
+            Arguments.of(false, null, null, false, false),
+            Arguments.of(false, null, null, true, false),
+            Arguments.of(false, null, false, null, false),
+            Arguments.of(false, null, false, false, false),
+            Arguments.of(false, null, false, true, false),
+            Arguments.of(false, null, true, null, false),
+            Arguments.of(false, null, true, false, false),
+            Arguments.of(false, null, true, true, false),
+            Arguments.of(false, false, null, null, false),
+            Arguments.of(false, false, null, false, false),
+            Arguments.of(false, false, null, true, false),
+            Arguments.of(false, false, false, null, false),
+            Arguments.of(false, false, false, false, false),
+            Arguments.of(false, false, false, true, false),
+            Arguments.of(false, false, true, null, false),
+            Arguments.of(false, false, true, false, false),
+            Arguments.of(false, false, true, true, false),
+            Arguments.of(false, true, null, null, false),
+            Arguments.of(false, true, null, false, false),
+            Arguments.of(false, true, null, true, false),
+            Arguments.of(false, true, false, null, false),
+            Arguments.of(false, true, false, false, false),
+            Arguments.of(false, true, false, true, false),
+            Arguments.of(false, true, true, null, false),
+            Arguments.of(false, true, true, false, false),
+            Arguments.of(false, true, true, true, false),
 
-            new Boolean[] {true, null, null, null, false},
-            new Boolean[] {true, null, null, false, false},
-            new Boolean[] {true, null, null, true, false},
-            new Boolean[] {true, null, false, null, false},
-            new Boolean[] {true, null, false, false, false},
-            new Boolean[] {true, null, false, true, false},
-            new Boolean[] {true, null, true, null, false},
-            new Boolean[] {true, null, true, false, false},
-            new Boolean[] {true, null, true, true, false},
-            new Boolean[] {true, false, null, null, false},
-            new Boolean[] {true, false, null, false, false},
-            new Boolean[] {true, false, null, true, false},
-            new Boolean[] {true, false, false, null, false},
-            new Boolean[] {true, false, false, false, false},
-            new Boolean[] {true, false, false, true, false},
-            new Boolean[] {true, false, true, null, false},
-            new Boolean[] {true, false, true, false, false},
-            new Boolean[] {true, false, true, true, false},
-            new Boolean[] {true, true, null, null, false},
-            new Boolean[] {true, true, null, false, false},
-            new Boolean[] {true, true, null, true, false},
-            new Boolean[] {true, true, false, null, false},
-            new Boolean[] {true, true, false, false, false},
-            new Boolean[] {true, true, false, true, false},
-            new Boolean[] {true, true, true, null, false},
-            new Boolean[] {true, true, true, false, false},
-            new Boolean[] {true, true, true, true, false},
-            new Boolean[] {true, null, null, null, true}
-        };
+            Arguments.of(true, null, null, null, false),
+            Arguments.of(true, null, null, false, false),
+            Arguments.of(true, null, null, true, false),
+            Arguments.of(true, null, false, null, false),
+            Arguments.of(true, null, false, false, false),
+            Arguments.of(true, null, false, true, false),
+            Arguments.of(true, null, true, null, false),
+            Arguments.of(true, null, true, false, false),
+            Arguments.of(true, null, true, true, false),
+            Arguments.of(true, false, null, null, false),
+            Arguments.of(true, false, null, false, false),
+            Arguments.of(true, false, null, true, false),
+            Arguments.of(true, false, false, null, false),
+            Arguments.of(true, false, false, false, false),
+            Arguments.of(true, false, false, true, false),
+            Arguments.of(true, false, true, null, false),
+            Arguments.of(true, false, true, false, false),
+            Arguments.of(true, false, true, true, false),
+            Arguments.of(true, true, null, null, false),
+            Arguments.of(true, true, null, false, false),
+            Arguments.of(true, true, null, true, false),
+            Arguments.of(true, true, false, null, false),
+            Arguments.of(true, true, false, false, false),
+            Arguments.of(true, true, false, true, false),
+            Arguments.of(true, true, true, null, false),
+            Arguments.of(true, true, true, false, false),
+            Arguments.of(true, true, true, true, false),
+            Arguments.of(true, null, null, null, true)
+        );
     }
 
     private boolean isValidCombinationFromSelectSchedule7ActivitiesOnwards(Boolean schedule7ActivitiesSelected,
@@ -128,7 +125,7 @@ public class UcPointsRegulationsAndSchedule7ActivitiesConditionTest {
         if (schedule7ActivitiesSelected == null) {
             return false;
         } else {
-            return schedule7ActivitiesSelected.booleanValue() || doesSchedule9Paragraph4Apply != null;
+            return schedule7ActivitiesSelected || doesSchedule9Paragraph4Apply != null;
         }
     }
 
@@ -143,7 +140,7 @@ public class UcPointsRegulationsAndSchedule7ActivitiesConditionTest {
      */
     private boolean isValidAllowedOrRefusedCombinationExpected(int points, Boolean wcaAppeal, Boolean isSevereCondition, Boolean doesSchedule8Paragraph4Apply, Boolean schedule7ActivitiesSelected,
         Boolean doesSchedule9Paragraph4Apply, boolean allowed, Boolean supportGroupOnly) {
-        if (!wcaAppeal.booleanValue()) {
+        if (!wcaAppeal) {
             return true;
         }
         if (supportGroupOnly == null) {
@@ -156,22 +153,21 @@ public class UcPointsRegulationsAndSchedule7ActivitiesConditionTest {
             if (points >= 15) {
                 return true;
             } else {
-                return doesSchedule8Paragraph4Apply != null && doesSchedule8Paragraph4Apply.booleanValue();
+                return doesSchedule8Paragraph4Apply != null && doesSchedule8Paragraph4Apply;
             }
-        } else if (allowed && supportGroupOnly) {
-            if (schedule7ActivitiesSelected != null && schedule7ActivitiesSelected.booleanValue()) {
+        } else if (allowed) {
+            if (schedule7ActivitiesSelected != null && schedule7ActivitiesSelected) {
                 return true;
             } else {
-                if (schedule7ActivitiesSelected != null && !schedule7ActivitiesSelected.booleanValue()) {
-                    return doesSchedule9Paragraph4Apply != null && doesSchedule9Paragraph4Apply.booleanValue();
+                if (schedule7ActivitiesSelected != null) {
+                    return doesSchedule9Paragraph4Apply != null && doesSchedule9Paragraph4Apply;
                 }
             }
-        } else if (!allowed && !supportGroupOnly) {
-            return points < 15 && doesSchedule8Paragraph4Apply != null && !doesSchedule8Paragraph4Apply.booleanValue();
-        } else if (!allowed && supportGroupOnly) {
-            if (schedule7ActivitiesSelected != null && !schedule7ActivitiesSelected.booleanValue() && doesSchedule9Paragraph4Apply != null && !doesSchedule9Paragraph4Apply.booleanValue()) {
-                return true;
-            }
+        } else if (!supportGroupOnly) {
+            return points < 15 && doesSchedule8Paragraph4Apply != null && !doesSchedule8Paragraph4Apply;
+        } else {
+            return schedule7ActivitiesSelected != null && !schedule7ActivitiesSelected
+                && doesSchedule9Paragraph4Apply != null && !doesSchedule9Paragraph4Apply;
         }
         return false;
     }
@@ -180,11 +176,11 @@ public class UcPointsRegulationsAndSchedule7ActivitiesConditionTest {
         Boolean doesSchedule9Paragraph4, Boolean supportGroupOnly) {
 
         // If it's not a wca appeal we don't do any points-based validation - always valid
-        if (!wcaAppeal.booleanValue()) {
+        if (!wcaAppeal) {
             return true;
         }
         // For WCA appeals, if severe condition only appeal, then valid regardless of points or schedule/regulation answers
-        if (wcaAppeal.booleanValue() && isSevereCondition.booleanValue() && !isTrue(supportGroupOnly)) {
+        if (isSevereCondition && !isTrue(supportGroupOnly)) {
             return true;
         }
         // For WCA appeals, if points < 15
@@ -199,12 +195,8 @@ public class UcPointsRegulationsAndSchedule7ActivitiesConditionTest {
                 if (supportGroupOnly != null && supportGroupOnly) {
                     return false;
                 } else {
-                    if (!doesSchedule8Paragraph4Apply.booleanValue()) {
-                        if (schedule7ActivitiesSelected != null) {
-                            return false;
-                        } else {
-                            return true;
-                        }
+                    if (!doesSchedule8Paragraph4Apply) {
+                        return schedule7ActivitiesSelected == null;
                     } else {
                         return isValidCombinationFromSelectSchedule7ActivitiesOnwards(schedule7ActivitiesSelected, doesSchedule9Paragraph4);
                     }
@@ -212,7 +204,7 @@ public class UcPointsRegulationsAndSchedule7ActivitiesConditionTest {
             }
         } else {
             // For WCA appeals, if points >= 15
-            if (supportGroupOnly != null && supportGroupOnly.booleanValue()) {
+            if (supportGroupOnly != null && supportGroupOnly) {
                 // If points >= 15 there must have been an error, because we skip the points pages and we should be
                 return false;
             }
@@ -224,15 +216,15 @@ public class UcPointsRegulationsAndSchedule7ActivitiesConditionTest {
     }
 
     private YesNo getYesNoFieldValue(Boolean value) {
-        return value == null ? null : (value.booleanValue() ? YES : NO);
+        return value == null ? null : (value ? YES : NO);
     }
 
     /**
      * Test the continuity of boundaries between point ranges and regulation and schedule answers. (ie. this test will fail if there are any gaps, or overlap between the boundaries)
      */
-    @Test
-    @Parameters(named = "wcaAppealAndScheduleAndRegulationQuestionCombinations")
-    public void testThatAtExactlyOneConditionIsApplicableForAllPointsAndActivityCombinations(
+    @ParameterizedTest
+    @MethodSource("wcaAppealAndScheduleAndRegulationQuestionCombinations")
+    void testThatAtExactlyOneConditionIsApplicableForAllPointsAndActivityCombinations(
         Boolean wcaAppeal, Boolean doesSchedule8Paragraph4Apply, Boolean schedule7ActivitiesSelected,
         Boolean doesSchedule9Paragraph4Apply, Boolean isSevereCondition) {
 
@@ -255,8 +247,6 @@ public class UcPointsRegulationsAndSchedule7ActivitiesConditionTest {
 
                 for (int points = minPointsValue; points <= maxPointsValue; points++) {
 
-                    int conditionApplicableCount = 0;
-
                     final boolean isValidCombinationExpected =
                         isValidPointsBasedCombinationExpected(points, wcaAppeal, isSevereCondition, doesSchedule8Paragraph4Apply, schedule7ActivitiesSelected,
                             doesSchedule9Paragraph4Apply, supportGroupOnly);
@@ -264,17 +254,15 @@ public class UcPointsRegulationsAndSchedule7ActivitiesConditionTest {
                     List<String> schedule7Activities = null;
                     String schedule7ActivitesApply = null;
                     if (schedule7ActivitiesSelected != null) {
-                        schedule7Activities = schedule7ActivitiesSelected.booleanValue() ? Arrays.asList("someActivity") : new ArrayList<>();
-                        schedule7ActivitesApply = schedule7ActivitiesSelected.booleanValue() ? "Yes" : "No";
-                    } else {
-                        schedule7ActivitesApply = null;
+                        schedule7Activities = schedule7ActivitiesSelected ? List.of("someActivity") : new ArrayList<>();
+                        schedule7ActivitesApply = schedule7ActivitiesSelected ? "Yes" : "No";
                     }
 
-                    SscsCaseData caseData = null;
+                    SscsCaseData data;
 
-                    if (wcaAppeal.booleanValue()) {
+                    if (Boolean.TRUE.equals(wcaAppeal)) {
 
-                        caseData = SscsCaseData.builder()
+                        data = SscsCaseData.builder()
                             .finalDecisionCaseData(SscsFinalDecisionCaseData.builder()
                                 .writeFinalDecisionGenerateNotice(YES)
                                 .writeFinalDecisionAllowedOrRefused(allowed ? "allowed" : "refused")
@@ -289,7 +277,7 @@ public class UcPointsRegulationsAndSchedule7ActivitiesConditionTest {
                                     .doesSchedule8Paragraph4Apply(getYesNoFieldValue(doesSchedule8Paragraph4Apply))
                                     .doesSchedule9Paragraph4Apply(getYesNoFieldValue(doesSchedule9Paragraph4Apply)).build()).build();
                     } else {
-                        caseData = SscsCaseData.builder()
+                        data = SscsCaseData.builder()
                             .finalDecisionCaseData(SscsFinalDecisionCaseData.builder()
                                 .writeFinalDecisionGenerateNotice(YES)
                                 .writeFinalDecisionAllowedOrRefused(allowed ? "allowed" : "refused")
@@ -301,35 +289,38 @@ public class UcPointsRegulationsAndSchedule7ActivitiesConditionTest {
                                     .ucWriteFinalDecisionSchedule7ActivitiesQuestion(schedule7Activities).build()).build();
                     }
 
-                    Mockito.when(questionService.getTotalPoints(Mockito.eq(caseData), Mockito.any())).thenReturn(points);
+                    Mockito.when(questionService.getTotalPoints(Mockito.eq(data), Mockito.any())).thenReturn(points);
 
                     UcPointsRegulationsAndSchedule7ActivitiesCondition matchingCondition = null;
 
+                    int conditionApplicableCount = 0;
                     for (UcPointsRegulationsAndSchedule7ActivitiesCondition ucPointsCondition : UcPointsRegulationsAndSchedule7ActivitiesCondition.values()) {
-
-                        if (ucPointsCondition.isApplicable(questionService, caseData)) {
+                        if (ucPointsCondition.isApplicable(questionService, data)) {
                             conditionApplicableCount++;
                             matchingCondition = ucPointsCondition;
                         }
                     }
 
-                    Assert.assertEquals(
-                        "Expected 1 condition to be satisfied for points:" + points + ":" + wcaAppeal + ":" + doesSchedule8Paragraph4Apply + ":" + schedule7ActivitiesSelected + ":" + doesSchedule9Paragraph4Apply + ":" + supportGroupOnly +  " but "
-                            + conditionApplicableCount + " were satisfied",
-                        1, conditionApplicableCount);
+                    assertThat(conditionApplicableCount)
+                        .as("Expected 1 condition to be satisfied for points:" + points + ":" + wcaAppeal + ":" + doesSchedule8Paragraph4Apply + ":" + schedule7ActivitiesSelected + ":" + doesSchedule9Paragraph4Apply + ":" + supportGroupOnly +  " but "
+                            + conditionApplicableCount + " were satisfied")
+                        .isEqualTo(1);
 
+                    assertThat(matchingCondition).isNotNull();
                     if (isValidCombinationExpected) {
-                        Assert.assertTrue("Unexpected error for:" + points + ":" + wcaAppeal + ":" + doesSchedule8Paragraph4Apply
-                            + ":" + schedule7ActivitiesSelected + ":" + doesSchedule9Paragraph4Apply + ":" + supportGroupOnly, matchingCondition
-                            .getOptionalErrorMessage(questionService, caseData).isEmpty());
+                        assertThat(matchingCondition.getOptionalErrorMessage(questionService, data))
+                            .as("Unexpected error for:" + points + ":" + wcaAppeal + ":" + doesSchedule8Paragraph4Apply
+                                + ":" + schedule7ActivitiesSelected + ":" + doesSchedule9Paragraph4Apply + ":" + supportGroupOnly)
+                            .isEmpty();
                     } else {
-                        Assert.assertTrue("Expected an error for:" + points + ":" + wcaAppeal + ":" + doesSchedule8Paragraph4Apply
-                            + ":" + schedule7ActivitiesSelected + ":" + doesSchedule9Paragraph4Apply + ":" + supportGroupOnly, matchingCondition
-                            .getOptionalErrorMessage(questionService, caseData).isPresent());
+                        assertThat(matchingCondition.getOptionalErrorMessage(questionService, data))
+                            .as("Expected an error for:" + points + ":" + wcaAppeal + ":" + doesSchedule8Paragraph4Apply
+                                + ":" + schedule7ActivitiesSelected + ":" + doesSchedule9Paragraph4Apply + ":" + supportGroupOnly)
+                            .isPresent();
                     }
 
-                    if (matchingCondition != null && matchingCondition
-                        .getOptionalErrorMessage(questionService, caseData).isEmpty()) {
+                    if (matchingCondition
+                                            .getOptionalErrorMessage(questionService, data).isEmpty()) {
                         // If we have a matching condition and the errors are null, now check the allowed/refused conditions
                         int allowedOrRefusedConditionApplicableCount = 0;
 
@@ -340,35 +331,37 @@ public class UcPointsRegulationsAndSchedule7ActivitiesConditionTest {
                         UcAllowedOrRefusedCondition matchingAllowedOrRefusedCondition = null;
                         for (UcAllowedOrRefusedCondition ucPointsCondition : UcAllowedOrRefusedCondition.values()) {
 
-                            if (ucPointsCondition.isApplicable(questionService, caseData)) {
+                            if (ucPointsCondition.isApplicable(questionService, data)) {
                                 allowedOrRefusedConditionApplicableCount++;
                                 matchingAllowedOrRefusedCondition = ucPointsCondition;
                             }
                         }
 
-                        Assert.assertEquals(
-                            "Expected 1 allowed or refused condition to be satisfied for points:" + points + ":" + wcaAppeal + ":" + doesSchedule8Paragraph4Apply + ":" + schedule7ActivitiesSelected + ":" + doesSchedule9Paragraph4Apply + ":" + allowed
+                        assertThat(allowedOrRefusedConditionApplicableCount)
+                            .as("Expected 1 allowed or refused condition to be satisfied for points:" + points + ":" + wcaAppeal + ":" + doesSchedule8Paragraph4Apply + ":" + schedule7ActivitiesSelected + ":" + doesSchedule9Paragraph4Apply + ":" + allowed
                                 + ":" + supportGroupOnly + " but "
-                                + allowedOrRefusedConditionApplicableCount + " were satisfied",
-                            1, allowedOrRefusedConditionApplicableCount);
+                                + allowedOrRefusedConditionApplicableCount + " were satisfied")
+                            .isEqualTo(1);
 
+                        assertThat(matchingAllowedOrRefusedCondition).isNotNull();
                         if (isValidAllowedOrRefusedCombinationExpected) {
 
-
-                            Assert.assertTrue("Unexpected error for:" + points + ":" + wcaAppeal + ":" + doesSchedule8Paragraph4Apply
-                                + ":" + schedule7ActivitiesSelected + ":" + doesSchedule9Paragraph4Apply, matchingAllowedOrRefusedCondition
-                                .getOptionalErrorMessage(questionService, caseData).isEmpty());
+                            assertThat(matchingAllowedOrRefusedCondition.getOptionalErrorMessage(questionService, data))
+                                .as("Unexpected error for:" + points + ":" + wcaAppeal + ":" + doesSchedule8Paragraph4Apply
+                                    + ":" + schedule7ActivitiesSelected + ":" + doesSchedule9Paragraph4Apply)
+                                .isEmpty();
 
 
                             // Assert that for a valid allowed/refused condition, we can always retrieve a single scenario
                             // which we will use to generate content
-                            UcScenario scenario = matchingAllowedOrRefusedCondition.getUcScenario(caseData);
-                            Assert.assertNotNull(scenario);
+                            UcScenario scenario = matchingAllowedOrRefusedCondition.getUcScenario(data);
+                            assertThat(scenario).isNotNull();
 
                         } else {
-                            Assert.assertTrue("Expected an error for:" + points + ":" + wcaAppeal + ":" + doesSchedule8Paragraph4Apply
-                                + ":" + schedule7ActivitiesSelected + ":" + doesSchedule9Paragraph4Apply, matchingAllowedOrRefusedCondition
-                                .getOptionalErrorMessage(questionService, caseData).isPresent());
+                            assertThat(matchingAllowedOrRefusedCondition.getOptionalErrorMessage(questionService, data))
+                                .as("Expected an error for:" + points + ":" + wcaAppeal + ":" + doesSchedule8Paragraph4Apply
+                                    + ":" + schedule7ActivitiesSelected + ":" + doesSchedule9Paragraph4Apply)
+                                .isPresent();
                         }
 
                     }
@@ -380,18 +373,18 @@ public class UcPointsRegulationsAndSchedule7ActivitiesConditionTest {
     }
 
     @Test
-    public void testAllPointsConditionAttributesAreNotNull() {
+    void testAllPointsConditionAttributesAreNotNull() {
         for (UcPointsRegulationsAndSchedule7ActivitiesCondition ucPointsCondition : UcPointsRegulationsAndSchedule7ActivitiesCondition.values()) {
-            Assert.assertNotNull(ucPointsCondition.getAnswersExtractor());
-            Assert.assertSame(ucPointsCondition.getAnswersExtractor(), UcPointsRegulationsAndSchedule7ActivitiesCondition.getAllAnswersExtractor());
-            Assert.assertNotNull(ucPointsCondition.getEnumClass());
-            Assert.assertEquals(UcPointsRegulationsAndSchedule7ActivitiesCondition.class, ucPointsCondition.getEnumClass());
-            Assert.assertNotNull(ucPointsCondition.getPointsRequirementCondition());
+            assertThat(ucPointsCondition.getAnswersExtractor()).isNotNull();
+            assertThat(ucPointsCondition.getAnswersExtractor()).isSameAs(UcPointsRegulationsAndSchedule7ActivitiesCondition.getAllAnswersExtractor());
+            assertThat(ucPointsCondition.getEnumClass()).isNotNull();
+            assertThat(ucPointsCondition.getEnumClass()).isEqualTo(UcPointsRegulationsAndSchedule7ActivitiesCondition.class);
+            assertThat(ucPointsCondition.getPointsRequirementCondition()).isNotNull();
         }
     }
 
     @Test
-    public void testThatWcaAppealSevereConditionsOnlyCasePassesWithoutError() {
+    void testThatWcaAppealSevereConditionsOnlyCasePassesWithoutError() {
 
         caseData.getExtendedSscsCaseData().setWriteFinalDecisionSevereYesNo(YES);
         caseData.setSscsUcCaseData(SscsUcCaseData.builder().build());
@@ -400,39 +393,41 @@ public class UcPointsRegulationsAndSchedule7ActivitiesConditionTest {
 
         List<UcPointsRegulationsAndSchedule7ActivitiesCondition> applicableConditions = getAllApplicableRegulationsAndSchedule7ActivitiesConditionsForCaseData(caseData);
 
-        assertThat(1).isEqualTo(applicableConditions.size());
-        assertThat(SEVERE_CONDITIONS_WITH_SV_ISSUE_CODE).isEqualTo(applicableConditions.getFirst());
+        assertThat(applicableConditions).hasSize(1);
+        assertThat(applicableConditions.getFirst()).isEqualTo(SEVERE_CONDITIONS_WITH_SV_ISSUE_CODE);
         assertThat(applicableConditions.getFirst().getOptionalErrorMessage(questionService, caseData)).isEmpty();
 
         List<UcAllowedOrRefusedCondition> applicableAllowedOrRefusedConditions = getAllApplicableUcAllowedOrRefusedConditionsForCaseData(caseData);
 
-        assertThat(1).isEqualTo(applicableAllowedOrRefusedConditions.size());
-        assertThat(UcAllowedOrRefusedCondition.SEVERE_CONDITIONS_ALLOWED_SV_ISSUE_CODE_CASE).isEqualTo(applicableAllowedOrRefusedConditions.getFirst());
+        assertThat(applicableAllowedOrRefusedConditions).hasSize(1);
+        assertThat(applicableAllowedOrRefusedConditions.getFirst()).isEqualTo(
+            UcAllowedOrRefusedCondition.SEVERE_CONDITIONS_ALLOWED_SV_ISSUE_CODE_CASE);
         assertThat(applicableAllowedOrRefusedConditions.getFirst().getOptionalErrorMessage(questionService, caseData)).isEmpty();
     }
 
 
     @Test
-    public void testThatWcaAppealWithHighPointsSchedule7AndSevereCriteriaApplyPassesWithoutError() {
+    void testThatWcaAppealWithHighPointsSchedule7AndSevereCriteriaApplyPassesWithoutError() {
 
         Mockito.when(questionService.getTotalPoints(Mockito.eq(caseData), Mockito.any())).thenReturn(15);
 
         List<UcPointsRegulationsAndSchedule7ActivitiesCondition> applicableConditions = getAllApplicableRegulationsAndSchedule7ActivitiesConditionsForCaseData(caseData);
 
-        assertThat(1).isEqualTo(applicableConditions.size());
-        assertThat(HIGH_POINTS_SCHEDULE_9_PARAGRAPH_4_UNSPECIFIED).isEqualTo(applicableConditions.getFirst());
+        assertThat(applicableConditions).hasSize(1);
+        assertThat(applicableConditions.getFirst()).isEqualTo(HIGH_POINTS_SCHEDULE_9_PARAGRAPH_4_UNSPECIFIED);
         assertThat(applicableConditions.getFirst().getOptionalErrorMessage(questionService, caseData)).isEmpty();
 
         List<UcAllowedOrRefusedCondition> applicableAllowedOrRefusedConditions = getAllApplicableUcAllowedOrRefusedConditionsForCaseData(caseData);
 
-        assertThat(1).isEqualTo(applicableAllowedOrRefusedConditions.size());
-        assertThat(UcAllowedOrRefusedCondition.SEVERE_CONDITIONS_ALLOWED_HIGH_POINTS_SEVERE_CONDITIONS_CASE).isEqualTo(applicableAllowedOrRefusedConditions.getFirst());
+        assertThat(applicableAllowedOrRefusedConditions).hasSize(1);
+        assertThat(applicableAllowedOrRefusedConditions.getFirst()).isEqualTo(
+            UcAllowedOrRefusedCondition.SEVERE_CONDITIONS_ALLOWED_HIGH_POINTS_SEVERE_CONDITIONS_CASE);
         assertThat(applicableAllowedOrRefusedConditions.getFirst().getOptionalErrorMessage(questionService, caseData)).isEmpty();
     }
 
 
     @Test
-    public void testThatWcaAppealSupportGroupOnlySchedule7AndSevereCriteriaApplyPassesWithoutError() {
+    void testThatWcaAppealSupportGroupOnlySchedule7AndSevereCriteriaApplyPassesWithoutError() {
 
         caseData.setSupportGroupOnlyAppeal("yes");
 
@@ -440,19 +435,21 @@ public class UcPointsRegulationsAndSchedule7ActivitiesConditionTest {
 
         List<UcPointsRegulationsAndSchedule7ActivitiesCondition> applicableConditions = getAllApplicableRegulationsAndSchedule7ActivitiesConditionsForCaseData(caseData);
 
-        assertThat(1).isEqualTo(applicableConditions.size());
-        assertThat(LOW_POINTS_SCHEDULE6_AND_REG_29_SKIPPED_SCHEDULE_9_PARAGRAPH_4_UNSPECIFIED_SUPPORT_GROUP_ONLY).isEqualTo(applicableConditions.getFirst());
+        assertThat(applicableConditions).hasSize(1);
+        assertThat(applicableConditions.getFirst()).isEqualTo(
+            LOW_POINTS_SCHEDULE6_AND_REG_29_SKIPPED_SCHEDULE_9_PARAGRAPH_4_UNSPECIFIED_SUPPORT_GROUP_ONLY);
         assertThat(applicableConditions.getFirst().getOptionalErrorMessage(questionService, caseData)).isEmpty();
 
         List<UcAllowedOrRefusedCondition> applicableAllowedOrRefusedConditions = getAllApplicableUcAllowedOrRefusedConditionsForCaseData(caseData);
 
-        assertThat(1).isEqualTo(applicableAllowedOrRefusedConditions.size());
-        assertThat(UcAllowedOrRefusedCondition.ALLOWED_SUPPORT_GROUP_ONLY_SEVERE_CONDITIONS_CASE).isEqualTo(applicableAllowedOrRefusedConditions.getFirst());
+        assertThat(applicableAllowedOrRefusedConditions).hasSize(1);
+        assertThat(applicableAllowedOrRefusedConditions.getFirst()).isEqualTo(
+            UcAllowedOrRefusedCondition.ALLOWED_SUPPORT_GROUP_ONLY_SEVERE_CONDITIONS_CASE);
         assertThat(applicableAllowedOrRefusedConditions.getFirst().getOptionalErrorMessage(questionService, caseData)).isEmpty();
     }
 
     @Test
-    public void testThatWcaAppealLowPointsSchedule8Paragraph4Schedule7AndSevereCriteriaApplyPassesWithoutError() {
+    void testThatWcaAppealLowPointsSchedule8Paragraph4Schedule7AndSevereCriteriaApplyPassesWithoutError() {
 
         caseData.getSscsUcCaseData().setDoesSchedule8Paragraph4Apply(YES);
 
@@ -460,14 +457,16 @@ public class UcPointsRegulationsAndSchedule7ActivitiesConditionTest {
 
         List<UcPointsRegulationsAndSchedule7ActivitiesCondition> applicableConditions = getAllApplicableRegulationsAndSchedule7ActivitiesConditionsForCaseData(caseData);
 
-        assertThat(1).isEqualTo(applicableConditions.size());
-        assertThat(UcPointsRegulationsAndSchedule7ActivitiesCondition.LOW_POINTS_SCHEDULE_8_PARAGRAPH_4_DOES_APPLY_SCHEDULE_9_PARAGRAPH_4_UNSPECIFIED_NON_SUPPORT_GROUP_ONLY).isEqualTo(applicableConditions.getFirst());
+        assertThat(applicableConditions).hasSize(1);
+        assertThat(applicableConditions.getFirst()).isEqualTo(
+            UcPointsRegulationsAndSchedule7ActivitiesCondition.LOW_POINTS_SCHEDULE_8_PARAGRAPH_4_DOES_APPLY_SCHEDULE_9_PARAGRAPH_4_UNSPECIFIED_NON_SUPPORT_GROUP_ONLY);
         assertThat(applicableConditions.getFirst().getOptionalErrorMessage(questionService, caseData)).isEmpty();
 
         List<UcAllowedOrRefusedCondition> applicableAllowedOrRefusedConditions = getAllApplicableUcAllowedOrRefusedConditionsForCaseData(caseData);
 
-        assertThat(1).isEqualTo(applicableAllowedOrRefusedConditions.size());
-        assertThat(UcAllowedOrRefusedCondition.ALLOWED_NON_SUPPORT_GROUP_ONLY_LOW_POINTS_SEVERE_CONDITIONS_CASE).isEqualTo(applicableAllowedOrRefusedConditions.getFirst());
+        assertThat(applicableAllowedOrRefusedConditions).hasSize(1);
+        assertThat(applicableAllowedOrRefusedConditions.getFirst()).isEqualTo(
+            UcAllowedOrRefusedCondition.ALLOWED_NON_SUPPORT_GROUP_ONLY_LOW_POINTS_SEVERE_CONDITIONS_CASE);
         assertThat(applicableAllowedOrRefusedConditions.getFirst().getOptionalErrorMessage(questionService, caseData)).isEmpty();
     }
 
