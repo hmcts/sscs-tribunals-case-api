@@ -7,7 +7,8 @@ services:
     environment:
       - SERVER_PORT=8080
       - CALLBACK_DOMAIN=rpa-em-ccd-orchestrator
-      - IDAM_API_BASE_URI=${IDAM_STUB_SERVICE_NAME:-http://rse-idam-simulator:5062}
+      - IDAM_API_URL=${IDAM_STUB_SERVICE_NAME:-http://host.docker.internal:5062}
+      - IDAM_SECURITY_ALLOWED_ISSUERS_0=${IDAM_SIMULATOR_BASE_URL:-http://localhost:5062}/o
       - OPEN_ID_API_BASE_URI=${IDAM_STUB_SERVICE_NAME:-http://host.docker.internal:5062}/o
       - S2S_BASE_URI=http://host.docker.internal:4502
       - APPINSIGHTS_INSTRUMENTATIONKEY=test_app
@@ -21,6 +22,8 @@ services:
       - REFORM_SERVICE_NAME=rpa-em-ccd-orchestrator
       - REFORM_TEAM=em-ccd-orchestrator
       - REFORM_ENVIRONMENT=docker
+      - NOTIFICATION_API_KEY=test-key
+      - S2S_KEY=AAAAAAAAAAAAAAAA
     ports:
       - 4623:8080
     networks:
@@ -41,7 +44,8 @@ services:
       - SPRING_DATASOURCE_PASSWORD=postgres
       - S2S_BASE_URI=http://host.docker.internal:4502
       - CDAM_URL=http://host.docker.internal:4455
-      - IDAM_API_BASE_URI=${IDAM_STUB_SERVICE_NAME:-http://rse-idam-simulator:5062}
+      - IDAM_API_URL=${IDAM_STUB_SERVICE_NAME:-http://host.docker.internal:5062}
+      - IDAM_SECURITY_ALLOWED_ISSUERS_0=${IDAM_SIMULATOR_BASE_URL:-http://localhost:5062}/o
       - OPEN_ID_API_BASE_URI=${IDAM_STUB_SERVICE_NAME:-http://host.docker.internal:5062}/o
       - ENABLE_LIQUIBASE=true
       - APPINSIGHTS_INSTRUMENTATIONKEY=test-key

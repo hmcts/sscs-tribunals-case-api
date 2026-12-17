@@ -264,6 +264,8 @@ feature:
         enabled: ${POST_HEARINGS_B_FEATURE:false}
     postponements:
         enabled: ${POSTPONEMENTS_FEATURE:false}
+    secure-doc-generation:
+        enabled: ${SECURE_DOC_GENERATION_FEATURE:false}
     secure-doc-store:
         enabled: ${SECURE_DOC_STORE_FEATURE:false}
     snl:
