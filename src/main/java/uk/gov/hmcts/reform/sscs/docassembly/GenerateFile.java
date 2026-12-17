@@ -45,7 +45,6 @@ public class GenerateFile {
                 .secureDocStoreEnabled(secureDocGenerationEnabled)
                 .caseTypeId(ccdRequestDetails.getCaseTypeId())
                 .jurisdictionId(ccdRequestDetails.getJurisdictionId())
-                //renditionOutputLocation(params.getRenditionOutputLocation()) // currently missing. Needed this to replace the dm store file.
                 .build();
 
         DocAssemblyResponse docAssemblyResponse = docAssemblyClient.generateOrder(
