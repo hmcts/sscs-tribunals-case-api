@@ -50,6 +50,10 @@ public abstract class IssueNoticeHandler extends IssueDocumentHandler {
                 sscsCaseData.getCcdCaseId(), documentType, callback.getEvent(), isPostHearingsEnabled, isPostHearingsBEnabled);
 
         try {
+
+            if (true) {
+                throw new IllegalStateException("TEST-FORCED: Unable to determine hearing date or venue");
+            }
             String templateIdString = templateId.apply(sscsCaseData.getLanguagePreference());
 
             if (isPostHearingsEnabled
