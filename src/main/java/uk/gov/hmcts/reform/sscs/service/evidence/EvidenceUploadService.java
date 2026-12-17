@@ -308,11 +308,16 @@ public class EvidenceUploadService {
 
         String filename = getFilenameForTheNextUploadEvidence(sscsCaseData, ccdCaseId, storePdfContext, idamEmail);
 
-        appendEvidenceUploadsToStatementAndStoreIt(sscsCaseData, storePdfContext,
-                filename, idamEmail);
+        List<SscsDocument> audioVideoMedia =
+                pullAudioVideoFilesFromDraft(storePdfContext.getDocument().getData().getDraftSscsDocument());
+
+        appendEvidenceUploadsToStatementAndStoreIt(sscsCaseData, storePdfContext, filename, idamEmail, audioVideoMedia);
 
         sscsCaseData.setDraftSscsDocument(emptyList());
-        sscsCaseData.setEvidenceHandled("No");
+
+        if (audioVideoMedia.isEmpty()) {
+            sscsCaseData.setEvidenceHandled("No");
+        }
     }
 
     private String getFilenameForTheNextUploadEvidence(SscsCaseData caseData, Long ccdCaseId,
@@ -326,11 +331,11 @@ public class EvidenceUploadService {
     private void appendEvidenceUploadsToStatementAndStoreIt(SscsCaseData sscsCaseData,
                                                             MyaEventActionContext storePdfContext,
                                                             String filename,
-                                                            String idamEmail) {
+                                                            String idamEmail,
+                                                            List<SscsDocument> audioVideoMedia) {
         removeStatementDocFromDocumentTab(sscsCaseData, storePdfContext.getDocument().getData().getSscsDocument());
-        List<SscsDocument> audioVideoMedia = pullAudioVideoFilesFromDraft(storePdfContext.getDocument().getData().getDraftSscsDocument());
 
-        if (audioVideoMedia.size() > 0) {
+        if (!audioVideoMedia.isEmpty()) {
             sscsCaseData.setInterlocReferralReason(InterlocReferralReason.REVIEW_AUDIO_VIDEO_EVIDENCE);
             if (!REVIEW_BY_JUDGE.equals(sscsCaseData.getInterlocReviewState())) {
                 sscsCaseData.setInterlocReviewState(InterlocReviewState.REVIEW_BY_TCW);
