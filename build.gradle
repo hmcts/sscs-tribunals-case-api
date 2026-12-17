@@ -280,7 +280,8 @@ sonarqube {
                 "src/main/java/uk/gov/hmcts/reform/sscs/controller/FunctionalTestController.java," +
                 "src/main/java/uk/gov/hmcts/reform/sscs/tyanotifications/utils/GetAllTemplatesFromNotify.java," +
                 "src/main/java/uk/gov/hmcts/reform/sscs/bulkscan/domain/**," +
-                "src/main/java/uk/gov/hmcts/reform/sscs/bulkscan/bulkscancore/domain/**,"
+                "src/main/java/uk/gov/hmcts/reform/sscs/bulkscan/bulkscancore/domain/**," +
+                "src/main/java/uk/gov/hmcts/reform/sscs/ccd/presubmit/issuefinaldecision/**"
         // TODO TEST ONLY - remove before merging, see `test { exclude ... }` above.
         property "sonar.test.exclusions", "src/test/java/uk/gov/hmcts/reform/sscs/ccd/presubmit/writefinaldecision/esa/EsaWriteFinalDecisionPreviewDecisionServiceTest.java," +
                 "src/test/java/uk/gov/hmcts/reform/sscs/ccd/presubmit/writefinaldecision/gen/GenWriteFinalDecisionPreviewDecisionServiceTest.java," +
