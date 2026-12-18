@@ -11,7 +11,6 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.setup.MockMvcBuilders.standaloneSetup;
-import static uk.gov.hmcts.reform.sscs.utility.StringUtils.getMaskedNino;
 
 import ch.qos.logback.classic.Level;
 import java.io.IOException;
@@ -48,7 +47,7 @@ import uk.gov.hmcts.reform.sscs.util.LogCaptureExtension;
 
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class CreateCaseControllerTest {
+class CreateCaseControllerTest {
 
     private CcdService ccdService;
     private IdamService idamService;
@@ -60,7 +59,7 @@ public class CreateCaseControllerTest {
     private final LogCaptureExtension logCapture = new LogCaptureExtension(CreateCaseController.class);
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         ccdService = mock(CcdService.class);
         submitAppealService = mock(SubmitAppealService.class);
         idamService = mock(IdamService.class);
@@ -70,7 +69,7 @@ public class CreateCaseControllerTest {
     }
 
     @Test
-    public void createTestCase() throws URISyntaxException {
+    void createTestCase() throws URISyntaxException {
         Long caseId = 123L;
         String caseRef = "someCaseRef";
         String someTyaValue = "someTyaValue";
@@ -94,7 +93,7 @@ public class CreateCaseControllerTest {
     }
 
     @Test
-    public void shouldReturnHttpStatusCode201ForTheSubmittedTestAppeal() throws Exception {
+    void shouldReturnHttpStatusCode201ForTheSubmittedTestAppeal() throws Exception {
         when(submitAppealService.submitAppeal(any(SyaCaseWrapper.class), nullable(String.class))).thenReturn(1L);
 
         String json = getSyaCaseWrapperJson("json/sya.json");
@@ -107,7 +106,7 @@ public class CreateCaseControllerTest {
     }
 
     @Test
-    void shouldMaskNinoInCreateAppealsLogs() throws Exception {
+    void shouldNotWriteNinoInCreateAppealsLogs() throws Exception {
         ArgumentCaptor<SyaCaseWrapper> captor = ArgumentCaptor.forClass(SyaCaseWrapper.class);
         when(submitAppealService.submitAppeal(captor.capture(), nullable(String.class))).thenReturn(1L);
 
@@ -119,20 +118,18 @@ public class CreateCaseControllerTest {
                 .content(json))
                 .andExpect(status().isCreated());
 
-        String loggedNino = captor.getValue().getAppellant().getNino();
-        logCapture.assertLogContains("Appeal with (test) Nino - " + getMaskedNino(loggedNino), Level.INFO)
-            .assertLogDoesNotContain(loggedNino, Level.INFO);
+        logCapture.assertLogContainsExactly("Appeal with benefit type PIP received", Level.INFO);
     }
 
     @Test
-    public void twoCallsToRandomNinoAreDifferent() {
+    void twoCallsToRandomNinoAreDifferent() {
         String nino1 = controller.getRandomNino();
         String nino2 = controller.getRandomNino();
         assertThat(nino1, not(nino2));
     }
 
     @Test
-    public void twoCallsToRandomMrnDateHaveAGoodChanceOfBeingDifferent() {
+    void twoCallsToRandomMrnDateHaveAGoodChanceOfBeingDifferent() {
         LocalDate mrnDate1 = controller.getRandomMrnDate();
         LocalDate mrnDate2 = controller.getRandomMrnDate();
         if (mrnDate2.equals(mrnDate1)) {

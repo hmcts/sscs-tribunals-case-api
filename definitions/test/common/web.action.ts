@@ -112,6 +112,11 @@ export class WebAction {
     await this.page.locator("//div[contains(@class, 'govuk-button-group')]/button[@type='submit']").click();
   }
 
+   async clickNewSubmitButton(): Promise<void> {
+    await this.verifyElementVisibility("//div[contains(@class, 'govuk-button-group')]/button[@type='submit']");
+    await this.page.locator("//div[contains(@class, 'govuk-button-group')]/button[@type='submit']").click();
+  }
+
   async clickRadioButton(elementLocator: string): Promise<void> {
     await expect(this.page
       .getByRole('radio', { name: elementLocator })

@@ -16,7 +16,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.setup.MockMvcBuilders.standaloneSetup;
-import static uk.gov.hmcts.reform.sscs.utility.StringUtils.getMaskedNino;
 
 import ch.qos.logback.classic.Level;
 import java.io.IOException;
@@ -80,7 +79,7 @@ import uk.gov.hmcts.reform.sscs.service.v2.SubmitAppealService;
 import uk.gov.hmcts.reform.sscs.util.LogCaptureExtension;
 
 @ExtendWith(MockitoExtension.class)
-public class SyaControllerTestV2 {
+class SyaControllerTestV2 {
 
     private static final String TEST_NINO = "AB877533C";
 
@@ -95,10 +94,6 @@ public class SyaControllerTestV2 {
     private SubmitAppealServiceBase submitAppealServiceBase;
 
     private SyaController controller;
-
-    boolean v2SubmitAppealIsEnable() {
-        return true;
-    }
 
 
     @BeforeEach
@@ -119,8 +114,7 @@ public class SyaControllerTestV2 {
                         .content(json))
                 .andExpect(status().isCreated());
 
-        logCapture.assertLogContains("Appeal with Nino - " + getMaskedNino(TEST_NINO), Level.INFO)
-                .assertLogDoesNotContain(TEST_NINO, Level.INFO);
+        logCapture.assertLogContainsExactly("Appeal with benefit type PIP received", Level.INFO).assertLogContainsExactly("Case 1 with benefit type - PIP processed successfully", Level.INFO);
     }
 
     @Test
@@ -717,8 +711,7 @@ public class SyaControllerTestV2 {
 
         SyaController.logBadRequest(caseWrapper);
 
-        logCapture.assertLogContains("Nino " + getMaskedNino(TEST_NINO), Level.INFO)
-                .assertLogDoesNotContain(TEST_NINO, Level.INFO);
+        logCapture.assertLogContainsExactly("SYA data for bad request:  Benefit code PIP Benefit description Personal Independence Payment", Level.INFO);
     }
 
     @Test
@@ -727,7 +720,7 @@ public class SyaControllerTestV2 {
         caseWithNullNino.setBenefitType(new SyaBenefitType("Universal Credit", "UC"));
         caseWithNullNino.setCcdCaseId("123456");
 
-        assertThrows(NullPointerException.class, () -> controller.createAppeals(null, caseWithNullNino));
+        assertThrows(IllegalStateException.class, () -> controller.createAppeals(null, caseWithNullNino));
     }
 
 

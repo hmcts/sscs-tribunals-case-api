@@ -31,7 +31,6 @@ import static uk.gov.hmcts.reform.sscs.ccd.domain.YesNo.YES;
 import static uk.gov.hmcts.reform.sscs.idam.UserRole.CTSC_CLERK;
 import static uk.gov.hmcts.reform.sscs.idam.UserRole.SUPER_USER;
 import static uk.gov.hmcts.reform.sscs.model.AppConstants.IBCA_BENEFIT_CODE;
-import static uk.gov.hmcts.reform.sscs.util.SscsUtil.getMaskedPostcode;
 
 import ch.qos.logback.classic.Level;
 import java.util.ArrayList;
@@ -40,7 +39,6 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Stream;
-import lombok.extern.slf4j.Slf4j;
 import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Disabled;
@@ -107,7 +105,6 @@ import uk.gov.hmcts.reform.sscs.service.RegionalProcessingCenterService;
 import uk.gov.hmcts.reform.sscs.service.VenueService;
 import uk.gov.hmcts.reform.sscs.util.LogCaptureExtension;
 
-@Slf4j
 @ExtendWith(MockitoExtension.class)
 class CaseUpdatedAboutToSubmitHandlerV2Test {
 
@@ -1000,8 +997,7 @@ class CaseUpdatedAboutToSubmitHandlerV2Test {
         PreSubmitCallbackResponse<SscsCaseData> response = handler.handle(ABOUT_TO_SUBMIT, callback, USER_AUTHORISATION);
 
         assertEquals("AppellantVenue", response.getData().getRegionalProcessingCenter().getName());
-        logCapture.assertLogContains("Checking whether processing venue requires updating for post code " + getMaskedPostcode("AB1200B")
-                + ", case 1234", Level.INFO);
+        logCapture.assertLogContainsExactly("Checking whether processing venue requires updating for case 1234", Level.INFO);
     }
 
     @Disabled("commented out as case loader is failing on this validation checks, we need to do another data exercise to clean the data")
@@ -1370,6 +1366,58 @@ class CaseUpdatedAboutToSubmitHandlerV2Test {
 
         PreSubmitCallbackResponse<SscsCaseData> response = handler.handle(ABOUT_TO_SUBMIT, callback, USER_AUTHORISATION);
         assertThat(response.getErrors().isEmpty(), is(true));
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+        "No,No,No",
+        "No,No,Yes",
+        "No,Yes,No",
+        "No,Yes,Yes",
+        "Yes,No,No",
+        "Yes,No,Yes",
+        "Yes,Yes,No"
+    })
+    void givenHearingOptionsDoesNotWantInterpreterSupport_thenLanguagesAndLanguagesListAndLanguageInterpreterAreCleared(String wantsToAttend, String wantsSupport, String languageInterpreter) {
+        final DynamicList languagesList = new DynamicList(new DynamicListItem("fr", "French"), Collections.emptyList());
+        appeal.setHearingOptions(HearingOptions.builder()
+                .wantsToAttend(wantsToAttend)
+                .wantsSupport(wantsSupport)
+                .languageInterpreter(languageInterpreter)
+                .languagesList(languagesList)
+                .build());
+
+        final PreSubmitCallbackResponse<SscsCaseData> response = handler.handle(ABOUT_TO_SUBMIT, callback, USER_AUTHORISATION);
+
+        Assertions.assertThat(response.getData().getAppeal().getHearingOptions().getLanguages()).isNull();
+        Assertions.assertThat(response.getData().getAppeal().getHearingOptions().getLanguagesList()).isNull();
+        Assertions.assertThat(response.getData().getAppeal().getHearingOptions().getLanguageInterpreter()).isNull();
+    }
+
+    @Test
+    void givenHearingOptionsWantsInterpreterSupport_thenLanguagesAndLanguagesListAndLanguageInterpreterAreKept() {
+        final DynamicList languagesList = new DynamicList(new DynamicListItem("fr", "French"), Collections.emptyList());
+        appeal.setHearingOptions(HearingOptions.builder()
+                .wantsToAttend("Yes")
+                .wantsSupport("Yes")
+                .languageInterpreter("Yes")
+                .languagesList(languagesList)
+                .build());
+
+        final PreSubmitCallbackResponse<SscsCaseData> response = handler.handle(ABOUT_TO_SUBMIT, callback, USER_AUTHORISATION);
+
+        Assertions.assertThat(response.getData().getAppeal().getHearingOptions().getLanguages()).isEqualTo("French");
+        Assertions.assertThat(response.getData().getAppeal().getHearingOptions().getLanguagesList()).isEqualTo(languagesList);
+        Assertions.assertThat(response.getData().getAppeal().getHearingOptions().getLanguageInterpreter()).isEqualTo("Yes");
+    }
+
+    @Test
+    void givenNoHearingOptions_thenValidateHearingOptionsDoesNotThrow() {
+        appeal.setHearingOptions(null);
+
+        final PreSubmitCallbackResponse<SscsCaseData> response = handler.handle(ABOUT_TO_SUBMIT, callback, USER_AUTHORISATION);
+
+        Assertions.assertThat(response.getData().getAppeal().getHearingOptions()).isNull();
     }
 
     private long getNumberOfExpectedError(PreSubmitCallbackResponse<SscsCaseData> response) {
@@ -1901,6 +1949,7 @@ class CaseUpdatedAboutToSubmitHandlerV2Test {
 
         HearingOptions hearingOptions = HearingOptions.builder()
                 .wantsToAttend(YES.getValue())
+                .wantsSupport(YES.getValue())
                 .languageInterpreter(YES.getValue())
                 .languagesList(languagesList)
                 .build();
@@ -1933,7 +1982,7 @@ class CaseUpdatedAboutToSubmitHandlerV2Test {
     @Test
     void shouldUpdateOverrideInterpreterWhenInterpreterUpdated() {
         sscsCaseDataBefore.getAppeal().setHearingOptions(HearingOptions.builder().languageInterpreter("No").build());
-        sscsCaseData.getAppeal().setHearingOptions(HearingOptions.builder().languageInterpreter("Yes").languages("Arabic").build());
+        sscsCaseData.getAppeal().setHearingOptions(HearingOptions.builder().wantsToAttend("Yes").wantsSupport("Yes").languageInterpreter("Yes").languages("Arabic").build());
         sscsCaseData.getAppeal().getHearingOptions().setLanguagesList(new DynamicList(new DynamicListItem("Arabic", "Arabic"), Collections.emptyList()));
         sscsCaseData.getSchedulingAndListingFields().setDefaultListingValues(OverrideFields.builder()
                 .appellantInterpreter(HearingInterpreter.builder().isInterpreterWanted(NO).build()).build());
@@ -1945,7 +1994,7 @@ class CaseUpdatedAboutToSubmitHandlerV2Test {
     @Test
     void shouldUpdateOverrideLanguageAndKeepDuration_WhenOnlyLanguageUpdated() {
         sscsCaseDataBefore.getAppeal().setHearingOptions(HearingOptions.builder().languageInterpreter("Yes").languages("Spanish").build());
-        sscsCaseData.getAppeal().setHearingOptions(HearingOptions.builder().languageInterpreter("Yes").languages("Arabic").build());
+        sscsCaseData.getAppeal().setHearingOptions(HearingOptions.builder().wantsToAttend("Yes").wantsSupport("Yes").languageInterpreter("Yes").languages("Arabic").build());
         sscsCaseData.getAppeal().getHearingOptions().setLanguagesList(new DynamicList(new DynamicListItem("Arabic", "Arabic"), Collections.emptyList()));
         sscsCaseData.getSchedulingAndListingFields().setDefaultListingValues(OverrideFields.builder()
                 .appellantInterpreter(HearingInterpreter.builder().isInterpreterWanted(YES).build()).build());
@@ -1961,13 +2010,14 @@ class CaseUpdatedAboutToSubmitHandlerV2Test {
     }
 
     @Test
-    void shouldNotUpdateOverrideInterpreterWhenInterpreterNotUpdated() {
+    void shouldSetOverrideInterpreterToNotWantedWhenLanguageInterpreterIsClearedByValidation() {
         sscsCaseDataBefore.getAppeal().setHearingOptions(HearingOptions.builder().languageInterpreter("No").build());
         sscsCaseData.getAppeal().setHearingOptions(HearingOptions.builder().languageInterpreter("No").build());
         sscsCaseData.getSchedulingAndListingFields().setDefaultListingValues(OverrideFields.builder().duration(60).build());
         sscsCaseData.getSchedulingAndListingFields().setOverrideFields(OverrideFields.builder().build());
         PreSubmitCallbackResponse<SscsCaseData> response = handler.handle(ABOUT_TO_SUBMIT, callback, USER_AUTHORISATION);
-        assertThat(response.getData().getSchedulingAndListingFields().getOverrideFields().getAppellantInterpreter(), nullValue());
+        assertThat(response.getData().getSchedulingAndListingFields().getOverrideFields().getAppellantInterpreter(),
+            is(HearingInterpreter.builder().isInterpreterWanted(NO).build()));
     }
 
     @Test
