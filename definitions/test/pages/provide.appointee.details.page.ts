@@ -50,56 +50,56 @@ export class ProvideAppointeeDetailsPage {
     );
 
     await webAction.verifyPageLabel(
-      "[for='appeal_appellant_appointee_name_title'] > .form-label",
+      "[for='appeal_appellant_appointee_name_title']",
       appointeeData.titleTextFieldLabel
     );
     await webAction.verifyPageLabel(
-      "[for='appeal_appellant_appointee_name_firstName'] > .form-label",
+      "[for='appeal_appellant_appointee_name_firstName']",
       appointeeData.firstNameTextFieldLabel
     );
     await webAction.verifyPageLabel(
-      "[for='appeal_appellant_appointee_name_lastName'] > .form-label",
+      "[for='appeal_appellant_appointee_name_lastName']",
       appointeeData.lastNameTextFieldLabel
     );
     await webAction.verifyPageLabel(
-      '#appeal_appellant_appointee_identity_identity legend > .form-label',
+      '#appeal_appellant_appointee_identity_identity legend.govuk-fieldset__legend',
       appointeeData.dateOfBirthTextFieldLabel
     );
     await webAction.verifyPageLabel(
-      "[for='appeal_appellant_appointee_identity_nino'] > .form-label",
+      "[for='appeal_appellant_appointee_identity_nino']",
       appointeeData.nationalInsuranceNumberTextFieldLabel
     );
     await webAction.verifyPageLabel(
-      "[for='appeal_appellant_appointee_address_line1'] > .form-label",
+      "[for='appeal_appellant_appointee_address_line1']",
       appointeeData.addressLine1TextFieldLabel
     );
     await webAction.verifyPageLabel(
-      "[for='appeal_appellant_appointee_address_line2'] > .form-label",
+      "[for='appeal_appellant_appointee_address_line2']",
       appointeeData.addressLine2TextFieldLabel
     );
     await webAction.verifyPageLabel(
-      "[for='appeal_appellant_appointee_address_town'] > .form-label",
+      "[for='appeal_appellant_appointee_address_town']",
       appointeeData.townTextFieldLabel
     );
     await webAction.verifyPageLabel(
-      "[for='appeal_appellant_appointee_address_county'] > .form-label",
+      "[for='appeal_appellant_appointee_address_county']",
       appointeeData.countyTextFieldLabel
     );
     await webAction.verifyPageLabel(
-      "[for='appeal_appellant_appointee_address_postcode'] > .form-label",
+      "[for='appeal_appellant_appointee_address_postcode']",
       appointeeData.postcodeTextFieldLabel
     );
 
     await webAction.verifyPageLabel(
-      "[for='appeal_appellant_appointee_contact_phone'] > .form-label",
+      "[for='appeal_appellant_appointee_contact_phone']",
       appointeeData.contactNumberTextFieldLabel
     );
     await webAction.verifyPageLabel(
-      "[for='appeal_appellant_appointee_contact_mobile'] > .form-label",
+      "[for='appeal_appellant_appointee_contact_mobile']",
       appointeeData.mobileNumberTextFieldLabel
     );
     await webAction.verifyPageLabel(
-      "[for='appeal_appellant_appointee_contact_email'] > .form-label",
+      "[for='appeal_appellant_appointee_contact_email']",
       appointeeData.contactEmailTextFieldLabel
     );
 
@@ -133,11 +133,11 @@ export class ProvideAppointeeDetailsPage {
     );
 
     await webAction.inputField(
-      '#appeal_appellant_appointee_address_address ccd-field-write:nth-of-type(1) .form-control',
+      '#appeal_appellant_appointee_address_line1',
       appointeeData.streetAddressValue1
     );
     await webAction.inputField(
-      '#appeal_appellant_appointee_address_address ccd-field-write:nth-of-type(2) .form-control',
+      '#appeal_appellant_appointee_address_line2',
       appointeeData.streetAddressValue2
     );
     await webAction.inputField(
