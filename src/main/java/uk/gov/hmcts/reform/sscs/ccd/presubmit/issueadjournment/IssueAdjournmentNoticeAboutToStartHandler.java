@@ -2,6 +2,7 @@ package uk.gov.hmcts.reform.sscs.ccd.presubmit.issueadjournment;
 
 import static java.util.Objects.requireNonNull;
 
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import uk.gov.hmcts.reform.sscs.ccd.callback.Callback;
@@ -16,6 +17,7 @@ import uk.gov.hmcts.reform.sscs.ccd.presubmit.PreSubmitCallbackHandler;
 import uk.gov.hmcts.reform.sscs.ccd.presubmit.adjourncase.AdjournCasePreviewService;
 
 @Service
+@Slf4j
 public class IssueAdjournmentNoticeAboutToStartHandler implements PreSubmitCallbackHandler<SscsCaseData> {
 
     private final AdjournCasePreviewService previewService;
@@ -51,7 +53,13 @@ public class IssueAdjournmentNoticeAboutToStartHandler implements PreSubmitCallb
             if (sscsCaseData.getAdjournment().getGeneratedDate() == null) {
                 response.addError("Adjourn case generated date not found. Please use 'Adjourn case' event or upload your adjourn case document.");
             } else {
-                previewService.preview(callback, DocumentType.ADJOURNMENT_NOTICE, userAuthorisation, true);
+                PreSubmitCallbackResponse<SscsCaseData> previewResponse = previewService.preview(callback, DocumentType.ADJOURNMENT_NOTICE, userAuthorisation, true);
+
+                if (!previewResponse.getErrors().isEmpty()) {
+                    log.error("Issue Adjournment Notice: caseId {} failed to regenerate adjournment notice, errors: {}",
+                            sscsCaseData.getCcdCaseId(), previewResponse.getErrors());
+                    response.addError("Unable to generate the adjournment notice. Please try again. If this continues to fail, please contact support.");
+                }
             }
         } else if (sscsCaseData.getAdjournment().getPreviewDocument() == null) {
             response.addError("No draft adjournment notice found on case. Please use 'Adjourn case' event or upload your adjourn case document.");

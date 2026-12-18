@@ -46,6 +46,9 @@ public abstract class IssueNoticeHandler extends IssueDocumentHandler {
         setGeneratedDateIfRequired(sscsCaseData, callback.getEvent());
         sanitizeData(sscsCaseData, callback.getEvent());
 
+        log.info("IssueNoticeHandler.preview: caseId {}, documentType {}, event {}",
+                sscsCaseData.getCcdCaseId(), documentType, callback.getEvent());
+
         try {
             String templateIdString = templateId.apply(sscsCaseData.getLanguagePreference());
 
@@ -58,7 +61,7 @@ public abstract class IssueNoticeHandler extends IssueDocumentHandler {
 
             return issueDocument(callback, documentType, templateIdString, generateFile, userAuthorisation, isPostHearingsEnabled, isPostHearingsBEnabled);
         } catch (IllegalStateException e) {
-            log.error(e.getMessage() + ". Something has gone wrong for caseId: ", sscsCaseData.getCcdCaseId());
+            log.error("{}. Something has gone wrong for caseId: {}", e.getMessage(), sscsCaseData.getCcdCaseId(), e);
             preSubmitCallbackResponse.addError(e.getMessage());
         }
         return preSubmitCallbackResponse;
