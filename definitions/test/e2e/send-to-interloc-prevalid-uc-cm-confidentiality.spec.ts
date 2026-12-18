@@ -5,7 +5,7 @@ import { credentials } from '../config/config';
 
 test.describe('CM confidentiality send to interloc pre-valid UC', () => {
     test(
-      `Send to interloc - pre-valid shows confidentiality reasons for UC appeal as caseworker}`,
+      `Send to interloc - pre-valid shows confidentiality reasons for UC appeal as caseworker`,
       { tag: ['@nightly-pipeline', '@confidentiality'] },
       async ({ sendToInterlocSteps }) => {
         test.slow();

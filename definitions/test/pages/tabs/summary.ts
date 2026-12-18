@@ -110,7 +110,7 @@ export class Summary {
     }
 
     logger.debug(`New formatted date is ####### ${formattedDueDate}`);
-    await this.verifyPageContentByKeyValue(reqField, formattedDueDate);
+    await this.verifyConfidentialityPageContentByKeyValue(reqField, formattedDueDate);
   }
 
 

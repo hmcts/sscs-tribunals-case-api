@@ -98,7 +98,7 @@ export class EnhancedConfidentiality extends BaseStep {
 
   async verifyConfidentialityFlag() {
     await this.summaryTab.verifyAttributeValue('Is case confidential? Yes');
-    await this.summaryTab.verifyPageContentByKeyValue(
+    await this.summaryTab.verifyConfidentialityPageContentByKeyValue(
       'Request outcome',
       'Granted'
     );

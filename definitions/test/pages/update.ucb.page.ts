@@ -17,7 +17,7 @@ export class UpdateUCBPage {
 
   async updateUCBToNo() {
     await webActions.clickElementById('#dwpUCB_No');
-    await webActions.clickSubmitButton();
+    await webActions.clickNewSubmitButton();
   }
 
   async confirmSubmission(): Promise<void> {

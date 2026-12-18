@@ -14,7 +14,8 @@ test.describe(
       await ucConfidentialitySteps.issueHef(caseId);
     });
 
-    test('UC - add other party - confirm confidentiality', async ({
+    test('UC - add other party - confirm confidentiality', 
+      async ({
       ucConfidentialitySteps
     }) => {
       await ucConfidentialitySteps.setConfidentialityForAppellant(true);
@@ -23,7 +24,8 @@ test.describe(
       await ucConfidentialitySteps.submitConfidentialityConfirmedEvent(caseId);
     });
 
-    test('UC - appellant confidentiality refused via interloc', async ({
+    test('UC - appellant confidentiality refused via interloc',
+      async ({
       ucConfidentialitySteps,
       sendToInterlocSteps
     }) => {
