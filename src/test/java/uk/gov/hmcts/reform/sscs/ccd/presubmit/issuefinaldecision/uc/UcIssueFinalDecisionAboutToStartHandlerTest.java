@@ -165,6 +165,21 @@ public class UcIssueFinalDecisionAboutToStartHandlerTest {
     }
 
     @Test
+    public void givenRegenerationFails_thenErrorIsSurfacedAndDoesNotSilentlyIssueStaleDraft() {
+        PreSubmitCallbackResponse<SscsCaseData> failedPreviewResponse = new PreSubmitCallbackResponse<>(sscsCaseData);
+        failedPreviewResponse.addError("Unable to determine hearing date or venue");
+        when(ucDecisionNoticeOutcomeService.getBenefitType()).thenReturn("UC");
+        when(previewDecisionService.preview(callback, DocumentType.FINAL_DECISION_NOTICE, USER_AUTHORISATION, true, true, true))
+            .thenReturn(failedPreviewResponse);
+
+        PreSubmitCallbackResponse<SscsCaseData> response = handler.handle(ABOUT_TO_START, callback, USER_AUTHORISATION);
+
+        assertEquals(1, response.getErrors().size());
+        Assert.assertTrue(response.getErrors().contains(
+            "Unable to generate the final decision notice. Please try again. If this continues to fail, please contact support."));
+    }
+
+    @Test
     public void givenAboutToStartRequestDescriptorFlow_willGeneratePreviewFileWithoutUpdatingGeneratedDate() throws IOException {
         when(ucDecisionNoticeOutcomeService.getBenefitType()).thenReturn("UC");
         UcDecisionNoticeQuestionService esaDecisionNoticeQuestionService = new UcDecisionNoticeQuestionService();

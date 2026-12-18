@@ -186,7 +186,8 @@ public class EsaIssueFinalDecisionAboutToStartHandlerTest {
         PreSubmitCallbackResponse<SscsCaseData> response = handler.handle(ABOUT_TO_START, callback, USER_AUTHORISATION);
 
         assertEquals(1, response.getErrors().size());
-        Assert.assertTrue(response.getErrors().contains("Unable to determine hearing date or venue"));
+        Assert.assertTrue(response.getErrors().contains(
+            "Unable to generate the final decision notice. Please try again. If this continues to fail, please contact support."));
     }
 
     @Test

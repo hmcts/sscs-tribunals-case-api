@@ -77,7 +77,7 @@ public class IssueFinalDecisionAboutToStartHandler implements PreSubmitCallbackH
                             sscsCaseData.getCcdCaseId(), previewResponse.getErrors());
                     response.addError("Unable to generate the final decision notice. Please try again. If this continues to fail, please contact support.");
                 } else {
-                    log.debug("Issue Final Decision: caseId {} successfully regenerated final decision notice", sscsCaseData.getCcdCaseId());
+                    log.info("Issue Final Decision: caseId {} successfully regenerated final decision notice", sscsCaseData.getCcdCaseId());
                 }
             }
         } else {

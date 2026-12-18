@@ -85,12 +85,13 @@ class IssueAdjournmentNoticeAboutToStartHandlerTest {
 
         PreSubmitCallbackResponse<SscsCaseData> failedPreviewResponse = new PreSubmitCallbackResponse<>(sscsCaseData);
         failedPreviewResponse.addError("Connection pool shut down");
-        when(previewService.preview(callback, DocumentType.ADJOURNMENT_NOTICE, USER_AUTHORISATION, true))
+        when(previewService.preview(callback, DocumentType.ADJOURNMENT_NOTICE, USER_AUTHORISATION, true, true, true))
             .thenReturn(failedPreviewResponse);
 
         PreSubmitCallbackResponse<SscsCaseData> response = handler.handle(ABOUT_TO_START, callback, USER_AUTHORISATION);
 
-        assertThat(response.getErrors()).containsExactly("Connection pool shut down");
+        assertThat(response.getErrors()).containsExactly(
+            "Unable to generate the adjournment notice. Please try again. If this continues to fail, please contact support.");
     }
 
     @Test
