@@ -103,21 +103,6 @@ tasks.withType(Test).configureEach {
     }
 }
 
-// TODO TEST ONLY - remove before merging. WriteFinalDecisionPreviewDecisionServiceBase.validateRequiredProperties()
-// is temporarily forced to always throw (to reproduce the silent-swallow draft/final decision bug in preview),
-// which breaks these tests. Excluded here so the pipeline's unit test stage stays green while that's in place.
-test {
-    exclude "uk/gov/hmcts/reform/sscs/ccd/presubmit/writefinaldecision/esa/EsaWriteFinalDecisionPreviewDecisionServiceTest.class"
-    exclude "uk/gov/hmcts/reform/sscs/ccd/presubmit/writefinaldecision/gen/GenWriteFinalDecisionPreviewDecisionServiceTest.class"
-    exclude "uk/gov/hmcts/reform/sscs/ccd/presubmit/writefinaldecision/pip/PipWriteFinalDecisionPreviewDecisionServiceTest.class"
-    exclude "uk/gov/hmcts/reform/sscs/ccd/presubmit/writefinaldecision/uc/UcWriteFinalDecisionPreviewDecisionServiceTest.class"
-    exclude "uk/gov/hmcts/reform/sscs/ccd/presubmit/issuefinaldecision/esa/EsaIssueFinalDecisionAboutToStartHandlerTest.class"
-    exclude "uk/gov/hmcts/reform/sscs/ccd/presubmit/issuefinaldecision/pip/PipIssueFinalDecisionAboutToStartHandlerTest.class"
-    exclude "uk/gov/hmcts/reform/sscs/ccd/presubmit/issuefinaldecision/uc/UcIssueFinalDecisionAboutToStartHandlerTest.class"
-    exclude "uk/gov/hmcts/reform/sscs/ccd/presubmit/adjourncase/AdjournCasePreviewServiceTest.class"
-    exclude "uk/gov/hmcts/reform/sscs/ccd/presubmit/writestatementofreasons/WriteStatementOfReasonsMidEventHandlerTest.class"
-}
-
 tasks.register('integration', Test) {
     jvmArgs = ['-Xms1024m', '-Xmx2048m']
     maxParallelForks = Runtime.runtime.availableProcessors().intdiv(2) ?: 1
@@ -282,21 +267,7 @@ sonarqube {
                 "src/main/java/uk/gov/hmcts/reform/sscs/controller/FunctionalTestController.java," +
                 "src/main/java/uk/gov/hmcts/reform/sscs/tyanotifications/utils/GetAllTemplatesFromNotify.java," +
                 "src/main/java/uk/gov/hmcts/reform/sscs/bulkscan/domain/**," +
-                "src/main/java/uk/gov/hmcts/reform/sscs/bulkscan/bulkscancore/domain/**," +
-                "src/main/java/uk/gov/hmcts/reform/sscs/ccd/presubmit/issuefinaldecision/**," +
-                "src/main/java/uk/gov/hmcts/reform/sscs/ccd/presubmit/writestatementofreasons/**," +
-                "src/main/java/uk/gov/hmcts/reform/sscs/ccd/presubmit/adjourncase/**," +
-                "src/main/java/uk/gov/hmcts/reform/sscs/ccd/presubmit/writefinaldecision/**," +
-                "src/main/java/uk/gov/hmcts/reform/sscs/ccd/presubmit/IssueNoticeHandler.java"
-            
-        // TODO TEST ONLY - remove before merging, see `test { exclude ... }` above.
-        property "sonar.test.exclusions", "src/test/java/uk/gov/hmcts/reform/sscs/ccd/presubmit/writefinaldecision/esa/EsaWriteFinalDecisionPreviewDecisionServiceTest.java," +
-                "src/test/java/uk/gov/hmcts/reform/sscs/ccd/presubmit/writefinaldecision/gen/GenWriteFinalDecisionPreviewDecisionServiceTest.java," +
-                "src/test/java/uk/gov/hmcts/reform/sscs/ccd/presubmit/writefinaldecision/pip/PipWriteFinalDecisionPreviewDecisionServiceTest.java," +
-                "src/test/java/uk/gov/hmcts/reform/sscs/ccd/presubmit/writefinaldecision/uc/UcWriteFinalDecisionPreviewDecisionServiceTest.java," +
-                "src/test/java/uk/gov/hmcts/reform/sscs/ccd/presubmit/issuefinaldecision/esa/EsaIssueFinalDecisionAboutToStartHandlerTest.java," +
-                "src/test/java/uk/gov/hmcts/reform/sscs/ccd/presubmit/issuefinaldecision/pip/PipIssueFinalDecisionAboutToStartHandlerTest.java," +
-                "src/test/java/uk/gov/hmcts/reform/sscs/ccd/presubmit/issuefinaldecision/uc/UcIssueFinalDecisionAboutToStartHandlerTest.java"
+                "src/main/java/uk/gov/hmcts/reform/sscs/bulkscan/bulkscancore/domain/**,"
         property "sonar.host.url", "https://sonar.reform.hmcts.net/"
     }
 }

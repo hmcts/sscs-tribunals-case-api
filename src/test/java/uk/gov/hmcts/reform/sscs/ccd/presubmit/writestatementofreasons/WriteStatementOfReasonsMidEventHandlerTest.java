@@ -99,7 +99,7 @@ class WriteStatementOfReasonsMidEventHandlerTest {
     void setUp() {
         service = new WriteStatementOfReasonsPreviewService(generateFile, userDetailsService, TEMPLATE_ID,
                 documentConfiguration, venueDataLoader, judicialRefDataService);
-        handler = new WriteStatementOfReasonsMidEventHandler(service, true, true);
+        handler = new WriteStatementOfReasonsMidEventHandler(service);
 
         caseData = SscsCaseData.builder()
             .ccdCaseId(CASE_ID)
@@ -139,13 +139,6 @@ class WriteStatementOfReasonsMidEventHandlerTest {
     @Test
     void givenAInvalidCallbackType_thenReturnFalse() {
         assertThat(handler.canHandle(SUBMITTED, callback)).isFalse();
-    }
-
-    @Test
-    void givenPostHearingsEnabledFalse_thenReturnFalse() {
-        handler = new WriteStatementOfReasonsMidEventHandler(service, false, false);
-        when(callback.getEvent()).thenReturn(SOR_WRITE);
-        assertThat(handler.canHandle(MID_EVENT, callback)).isFalse();
     }
 
     @ParameterizedTest

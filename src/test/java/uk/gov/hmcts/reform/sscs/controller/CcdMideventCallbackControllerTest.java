@@ -139,7 +139,7 @@ public class CcdMideventCallbackControllerTest {
 
         PreSubmitCallbackResponse<SscsCaseData> response =
             new PreSubmitCallbackResponse<>(SscsCaseData.builder().interlocReviewState(InterlocReviewState.WELSH_TRANSLATION).build());
-        when(writeFinalDecisionPreviewDecisionService.preview(any(),eq(DocumentType.DRAFT_DECISION_NOTICE), anyString(), eq(false), eq(false), eq(false)))
+        when(writeFinalDecisionPreviewDecisionService.preview(any(),eq(DocumentType.DRAFT_DECISION_NOTICE), anyString(), eq(false)))
                 .thenReturn(response);
 
         mockMvc.perform(post("/ccdMidEventPreviewFinalDecision")
@@ -163,7 +163,7 @@ public class CcdMideventCallbackControllerTest {
 
         PreSubmitCallbackResponse<SscsCaseData> response =
                 new PreSubmitCallbackResponse<>(SscsCaseData.builder().interlocReviewState(InterlocReviewState.WELSH_TRANSLATION).build());
-        when(writeFinalDecisionPreviewDecisionService.preview(any(),eq(DocumentType.DRAFT_DECISION_NOTICE), anyString(), eq(false), eq(false), eq(false)))
+        when(writeFinalDecisionPreviewDecisionService.preview(any(),eq(DocumentType.DRAFT_DECISION_NOTICE), anyString(), eq(false)))
                 .thenReturn(response);
 
         String expectedErrorsString = List.of("\"Unexpected error - benefit type is null\"").toString();

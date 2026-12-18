@@ -75,6 +75,25 @@ class IssueAdjournmentNoticeAboutToStartHandlerTest {
     }
 
     @Test
+    void givenRegenerationFails_thenErrorIsSurfacedAndDoesNotSilentlyIssueStaleDraft() {
+        when(callback.getEvent()).thenReturn(EventType.ISSUE_ADJOURNMENT_NOTICE);
+        when(callback.getCaseDetails()).thenReturn(caseDetails);
+        when(caseDetails.getCaseData()).thenReturn(sscsCaseData);
+
+        sscsCaseData.getAdjournment().setGenerateNotice(YES);
+        sscsCaseData.getAdjournment().setGeneratedDate(LocalDate.now());
+
+        PreSubmitCallbackResponse<SscsCaseData> failedPreviewResponse = new PreSubmitCallbackResponse<>(sscsCaseData);
+        failedPreviewResponse.addError("Connection pool shut down");
+        when(previewService.preview(callback, DocumentType.ADJOURNMENT_NOTICE, USER_AUTHORISATION, true))
+            .thenReturn(failedPreviewResponse);
+
+        PreSubmitCallbackResponse<SscsCaseData> response = handler.handle(ABOUT_TO_START, callback, USER_AUTHORISATION);
+
+        assertThat(response.getErrors()).containsExactly("Connection pool shut down");
+    }
+
+    @Test
     void givenGenerateNoticeIsNo_andPreviewDocumentExists_thenPreviewServiceIsNotUsedAndNoError() {
         when(callback.getEvent()).thenReturn(EventType.ISSUE_ADJOURNMENT_NOTICE);
         when(callback.getCaseDetails()).thenReturn(caseDetails);

@@ -30,8 +30,6 @@ public class IssueFinalDecisionAboutToStartHandler implements PreSubmitCallbackH
     private final DecisionNoticeService decisionNoticeService;
     @Value("${feature.postHearings.enabled}")
     private boolean isPostHearingsEnabled;
-    @Value("${feature.postHearingsB.enabled}")
-    private boolean isPostHearingsBEnabled;
 
     @Override
     public boolean canHandle(CallbackType callbackType, Callback<SscsCaseData> callback) {
@@ -70,7 +68,7 @@ public class IssueFinalDecisionAboutToStartHandler implements PreSubmitCallbackH
                     sscsCaseData.getCcdCaseId(), benefitType, docType, sscsCaseData.getSscsFinalDecisionCaseData().getWriteFinalDecisionGenerateNotice());
 
             if (YesNo.isYes(sscsCaseData.getSscsFinalDecisionCaseData().getWriteFinalDecisionGenerateNotice())) {
-                PreSubmitCallbackResponse<SscsCaseData> previewResponse = previewDecisionService.preview(callback, docType, userAuthorisation, true, isPostHearingsEnabled, isPostHearingsBEnabled);
+                PreSubmitCallbackResponse<SscsCaseData> previewResponse = previewDecisionService.preview(callback, docType, userAuthorisation, true);
 
                 if (!previewResponse.getErrors().isEmpty()) {
                     log.error("Issue Final Decision: caseId {} failed to regenerate final decision notice, errors: {}",

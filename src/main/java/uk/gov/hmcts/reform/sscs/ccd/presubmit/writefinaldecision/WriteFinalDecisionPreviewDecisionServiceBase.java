@@ -301,11 +301,6 @@ public abstract class WriteFinalDecisionPreviewDecisionServiceBase extends Issue
         log.debug("validateRequiredProperties: heldAt [{}], heldOn [{}], dateOfDecision [{}]",
                 payload.getHeldAt(), payload.getHeldOn(), payload.getDateOfDecision());
 
-        // TODO TEST ONLY - remove before merging. Forces this to always fail so the
-        // silent-swallow bug in IssueFinalDecisionAboutToStartHandler can be reproduced in preview.
-        //throw new IllegalStateException("TEST-FORCED: Unable to determine hearing date or venue");
-
-        
         if (payload.getHeldAt() == null && payload.getHeldOn() == null) {
             throw new IllegalStateException("Unable to determine hearing date or venue");
         } else if (payload.getHeldOn() == null) {
@@ -316,7 +311,6 @@ public abstract class WriteFinalDecisionPreviewDecisionServiceBase extends Issue
         if (payload.getDateOfDecision() == null) {
             throw new IllegalStateException("Unable to determine date of decision");
         }
-        
     }
 
     protected String buildHeldBefore(SscsCaseData caseData, String userAuthorisation, boolean isPostHearingsEnabled) {

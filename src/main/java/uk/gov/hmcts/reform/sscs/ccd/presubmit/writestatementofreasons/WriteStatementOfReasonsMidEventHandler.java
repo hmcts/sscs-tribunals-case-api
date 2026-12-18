@@ -22,12 +22,6 @@ import uk.gov.hmcts.reform.sscs.ccd.presubmit.PreSubmitCallbackHandler;
 public class WriteStatementOfReasonsMidEventHandler extends IssueDocumentHandler implements PreSubmitCallbackHandler<SscsCaseData> {
     public static final String PAGE_ID_GENERATE_DOCUMENT = "generateDocument";
     private final WriteStatementOfReasonsPreviewService writeStatementOfReasonsPreviewService;
-    @Value("${feature.postHearings.enabled}")
-    private final boolean isPostHearingsEnabled;
-
-    @Value("${feature.postHearingsB.enabled}")
-    private final boolean isPostHearingsBEnabled;
-
 
     @Override
     public boolean canHandle(CallbackType callbackType, Callback<SscsCaseData> callback) {
@@ -35,8 +29,7 @@ public class WriteStatementOfReasonsMidEventHandler extends IssueDocumentHandler
         requireNonNull(callbackType, "callbackType must not be null");
 
         return callbackType.equals(CallbackType.MID_EVENT)
-            && callback.getEvent() == EventType.SOR_WRITE
-            && isPostHearingsEnabled;
+            && callback.getEvent() == EventType.SOR_WRITE;
     }
 
     @Override
@@ -54,7 +47,7 @@ public class WriteStatementOfReasonsMidEventHandler extends IssueDocumentHandler
             log.info("Write Statement of Reasons: Generating notice for caseId {}", caseId);
 
             caseData.getPostHearing().setReviewType(null);
-            response = writeStatementOfReasonsPreviewService.preview(callback, STATEMENT_OF_REASONS, userAuthorisation, false, isPostHearingsEnabled, isPostHearingsBEnabled);
+            response = writeStatementOfReasonsPreviewService.preview(callback, STATEMENT_OF_REASONS, userAuthorisation, false);
         }
 
         return response;

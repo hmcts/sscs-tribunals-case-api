@@ -130,7 +130,7 @@ public class CcdMideventCallbackController {
 
         boolean showIssueDate = ADMIN_ACTION_CORRECTION.equals(event);
 
-        return ok(writeFinalDecisionPreviewDecisionService.preview(callback, docType, userAuthorisation, showIssueDate, isPostHearingsEnabled, isPostHearingsBEnabled));
+        return ok(writeFinalDecisionPreviewDecisionService.preview(callback, docType, userAuthorisation, showIssueDate));
     }
 
     @PostMapping(path = "/ccdMidEventPreviewAdjournCase", produces = MediaType.APPLICATION_JSON_VALUE)
