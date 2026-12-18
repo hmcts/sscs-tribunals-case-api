@@ -1,7 +1,6 @@
 package uk.gov.hmcts.reform.sscs.ccd.presubmit.writefinaldecision.esa;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static uk.gov.hmcts.reform.sscs.ccd.domain.YesNo.NO;
 import static uk.gov.hmcts.reform.sscs.ccd.domain.YesNo.YES;
 
@@ -270,14 +269,13 @@ class EsaPointsRegulationsAndSchedule3ActivitiesConditionTest {
                         .isEqualTo(1);
 
                     if (isValidCombinationExpected) {
-
-                        assertNotNull(matchingCondition);
+                        assertThat(matchingCondition).isNotNull();
                         assertThat(matchingCondition.getOptionalErrorMessage(questionService, caseData))
                             .as("Unexpected error for:" + points + ":" + wcaAppeal + ":" + doesRegulation29Apply
                                 + ":" + schedule3ActivitiesSelected + ":" + doesRegulation35Apply + ":" + supportGroupOnly)
                             .isEmpty();
                     } else {
-                        assertNotNull(matchingCondition);
+                        assertThat(matchingCondition).isNotNull();
                         assertThat(matchingCondition.getOptionalErrorMessage(questionService, caseData))
                             .as("Expected an error for:" + points + ":" + wcaAppeal + ":" + doesRegulation29Apply
                                 + ":" + schedule3ActivitiesSelected + ":" + doesRegulation35Apply + ":" + supportGroupOnly)
@@ -310,7 +308,7 @@ class EsaPointsRegulationsAndSchedule3ActivitiesConditionTest {
 
                         if (isValidAllowedOrRefusedCombinationExpected) {
 
-                            assertNotNull(matchingAllowedOrRefusedCondition);
+                            assertThat(matchingAllowedOrRefusedCondition).isNotNull();
                             assertThat(matchingAllowedOrRefusedCondition.getOptionalErrorMessage(questionService, caseData))
                                 .as("Unexpected error for:" + points + ":" + wcaAppeal + ":" + doesRegulation29Apply
                                     + ":" + schedule3ActivitiesSelected + ":" + doesRegulation35Apply)
@@ -323,7 +321,7 @@ class EsaPointsRegulationsAndSchedule3ActivitiesConditionTest {
                             assertThat(scenario).isNotNull();
 
                         } else {
-                            assertNotNull(matchingAllowedOrRefusedCondition);
+                            assertThat(matchingAllowedOrRefusedCondition).isNotNull();
                             assertThat(matchingAllowedOrRefusedCondition.getOptionalErrorMessage(questionService, caseData))
                                 .as("Expected an error for:" + points + ":" + wcaAppeal + ":" + doesRegulation29Apply
                                     + ":" + schedule3ActivitiesSelected + ":" + doesRegulation35Apply)
