@@ -5,7 +5,8 @@ test.describe(
   { tag: '@nightly-pipeline' },
   async () => {
     //Happy Path Test
-    test('Not listable test - Set case to Not listable', async ({
+    test('Not listable test - Set case to Not listable',
+      async ({
       updateNotListableSteps
     }) => {
       test.slow();
@@ -13,7 +14,8 @@ test.describe(
     });
 
     //Test for Error Messages
-    test('Not listable test - Not listable error message test', async ({
+    test('Not listable test - Not listable error message test',
+      async ({
       updateNotListableSteps
     }) => {
       test.slow();

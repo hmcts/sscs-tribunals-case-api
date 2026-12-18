@@ -16,7 +16,7 @@ export class IssueHearingEnquiryFormPage {
   async verifyAndCompleteAddOtherPartyPage() {
     await webActions.verifyPageLabel('h1.govuk-heading-l', issueHef.EventName);
     await webActions.verifyPageLabel(
-      '#otherPartySelection_0_0 span',
+      '[for="otherPartySelection_0_otherPartiesList"]',
       issueHef.SelectPartyDropdownLabel
     );
     await webActions.verifyElementVisibility(
@@ -34,7 +34,7 @@ export class IssueHearingEnquiryFormPage {
   async verifyAndCompleteAddAnyDocsPage() {
     await webActions.verifyPageLabel('h1.govuk-heading-l', issueHef.EventName);
     await webActions.verifyPageLabel(
-      '#addDocuments span',
+      '#addDocuments legend',
       issueHef.AddDocumentsRadioLabel
     );
     await webActions.verifyElementVisibility('#addDocuments_Yes');
@@ -50,14 +50,14 @@ export class IssueHearingEnquiryFormPage {
 
     await webActions.clickElementById('#addDocuments_Yes');
     await webActions.verifyPageLabel(
-      'label[for=documentSelection_0_documentsList] span',
+      '[for="documentSelection_0_documentsList"]',
       issueHef.SelectDocumentDropdownLabel
     );
     await webActions.chooseOptionByIndex(
       '#documentSelection_0_documentsList',
       1
     );
-    await webActions.clickSubmitButton();
+    await webActions.clickNewSubmitButton();
     await webActions.waitForSpinnerToDisappear();
   }
 
@@ -95,7 +95,7 @@ export class IssueHearingEnquiryFormPage {
       'Other party 1 - Test User',
       true
     );
-    await webActions.clickSubmitButton();
+    await webActions.clickNewSubmitButton();
     await webActions.waitForSpinnerToDisappear();
   }
 }

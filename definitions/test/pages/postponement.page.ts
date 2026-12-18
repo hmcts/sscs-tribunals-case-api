@@ -31,7 +31,7 @@ export class PostponementPages {
       postponementData.venueLabel
     );
     await webActions.verifyPageLabel(
-      '.form-label',
+      '[for="postponementRequestDetails"]',
       postponementData.postponementDetailsLabel
     );
   }
@@ -51,11 +51,11 @@ export class PostponementPages {
     if (actionPostponementRequest === 'Send to Judge') {
     } else {
       await webActions.verifyPageLabel(
-        "[for='actionPostponementRequestSelected'] > .form-label",
+        "[for='actionPostponementRequestSelected']",
         postponementData.actionPostponementRequestFieldLabel
       );
       await webActions.verifyPageLabel(
-        '.inline > legend > .form-label',
+        '#tribunalDirectPoToAttend legend',
         postponementData.tribunalDirectPOToAttendLabel
       );
       await webActions.verifyPageLabel(
@@ -85,23 +85,23 @@ export class PostponementPages {
     );
     if (actionPostponementRequest === 'Grant Postponement') {
       await webActions.verifyPageLabel(
-        "[for='bodyContent'] > .form-label",
+        "[for='bodyContent']",
         postponementData.bodyContentLabel
       );
       await webActions.verifyPageLabel(
-        '[for="reservedToJudgeInterloc"] span',
+        '[for="reservedToJudgeInterloc"]',
         postponementData.reservedToInterLocLabel
       );
       await webActions.verifyPageLabel(
-        "[for='signedBy'] > .form-label",
+        "[for='signedBy']",
         postponementData.signedByLabel
       );
       await webActions.verifyPageLabel(
-        "[for='signedRole'] > .form-label",
+        "[for='signedRole']",
         postponementData.signedRoleLabel
       );
       await webActions.verifyPageLabel(
-        "[for='listingOption'] > .form-label",
+        "[for='listingOption']",
         postponementData.listingOptionLabel
       );
       await webActions.inputField(
@@ -126,19 +126,19 @@ export class PostponementPages {
       );
     } else if (actionPostponementRequest === 'Refuse Postponement') {
       await webActions.verifyPageLabel(
-        "[for='bodyContent'] > .form-label",
+        "[for='bodyContent']",
         postponementData.bodyContentLabel
       );
       await webActions.verifyPageLabel(
-        '[for="reservedToJudgeInterloc"] span',
+        '[for="reservedToJudgeInterloc"]',
         postponementData.reservedToInterLocLabel
       );
       await webActions.verifyPageLabel(
-        "[for='signedBy'] > .form-label",
+        "[for='signedBy']",
         postponementData.signedByLabel
       );
       await webActions.verifyPageLabel(
-        "[for='signedRole'] > .form-label",
+        "[for='signedRole']",
         postponementData.signedRoleLabel
       );
       await webActions.inputField(
@@ -159,11 +159,11 @@ export class PostponementPages {
       );
     } else if (actionPostponementRequest === 'Send to Judge') {
       await webActions.verifyPageLabel(
-        "[for='postponementRequestDetails'] > .form-label",
+        "[for='postponementRequestDetails']",
         postponementData.postponementDetailsLabel
       );
       await webActions.verifyPageLabel(
-        '[for="reservedToJudgeInterloc"] span',
+        '[for="reservedToJudgeInterloc"]',
         postponementData.reservedToInterLocLabel
       );
       await webActions.inputField(
@@ -176,7 +176,7 @@ export class PostponementPages {
       );
     }
     await webActions.verifyPageLabel(
-      '.inline > legend > .form-label',
+      '#tribunalDirectPoToAttend legend',
       postponementData.tribunalDirectPOToAttendLabel
     );
     await webActions.clickElementById('#tribunalDirectPoToAttend_Yes');
@@ -193,20 +193,16 @@ export class PostponementPages {
     );
 
     await webActions.verifyPageLabel(
-      '.form-label',
+      'label.govuk-label',
       postponementData.postponementPreviewLabel
     );
     await webActions.verifyPageLabel(
-      '.form-hint',
+      'div.govuk-hint',
       postponementData.postponementPreviewGuidanceText
     );
   }
 
   async verifyPageContentActionPostponementRequestDocumentPage() {
-    await webActions.verifyPageLabel(
-      '.govuk-caption-l',
-      postponementData.actionPostponementRequestEventNameCaptor
-    );
     await webActions.verifyPageLabel(
       'h1.govuk-heading-l',
       postponementData.actionPostponementRequestPageHeading
@@ -219,12 +215,12 @@ export class PostponementPages {
   }
 
   async submitBtn(): Promise<void> {
-    await webActions.clickSubmitButton();
+    await webActions.clickNewSubmitButton();
   }
 
   async confirmSubmission(): Promise<void> {
     await this.page.waitForTimeout(3000);
-    await webActions.clickSubmitButton();
+    await webActions.clickNewSubmitButton();
     await this.page.waitForTimeout(3000);
   }
 }

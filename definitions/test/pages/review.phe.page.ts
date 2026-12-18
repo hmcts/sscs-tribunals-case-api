@@ -14,7 +14,7 @@ export class ReviewPHEPage {
   async verifyPageContent() {
     await webAction.verifyPageLabel('h1.govuk-heading-l', 'Review PHE request'); //Heading Text
     await webAction.verifyPageLabel(
-      'span.form-label',
+      '#phmeGranted legend',
       'Should the potentially harmful evidence be excluded?'
     ); //Field Label
   }

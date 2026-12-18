@@ -1,6 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 import { urls } from './config/config';
 
+const reportDir = process.env.PW_HTML_REPORT_DIR || 'playwright-report';
+
 export default defineConfig({
   testDir: './e2e/',
   /* Run tests in files in parallel */
@@ -23,7 +25,7 @@ export default defineConfig({
       'html',
       {
         open: 'never',
-        outputDir: 'playwright-report',
+        outputFolder: reportDir,
         host: '0.0.0.0',
         port: 9223,
         printSteps: true

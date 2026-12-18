@@ -90,6 +90,6 @@ export class AddHearingPage {
       'Face To Face'
     );
 
-    await webActions.clickSubmitButton();
+    await webActions.clickNewSubmitButton();
   }
 }

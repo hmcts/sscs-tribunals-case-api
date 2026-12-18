@@ -70,7 +70,7 @@ export class ActionFurtherEvidencePage {
   }
 
   async selectbundle() {
-    const numberofDocs = await this.page.locator("//span[normalize-space()='Include in bundle? (Optional)']").count();
+    const numberofDocs = await this.page.locator("#scannedDocuments_0_includeInBundle legend").count();
     for (let i = 0; i < numberofDocs; i++) {
       await webActions.clickElementById(
         `label[for='scannedDocuments_${i}_includeInBundle_Yes']`
@@ -108,7 +108,7 @@ export class ActionFurtherEvidencePage {
     const pageUrl = this.page.url();
     await this.confirmSubmission();
     await expect(this.page).not.toHaveURL(pageUrl);
-    await webActions.clickElementById('li a.hmcts-header__navigation-link');
+    await webActions.clickElementById('li button.exui-header__account-link');
     await expect(this.page.locator('#username')).toBeVisible();
   }
 
@@ -148,7 +148,7 @@ export class ActionFurtherEvidencePage {
 
   async verifyEncryptedFileErrorMsg(): Promise<void> {
     await webActions.verifyElementVisibility('#error-summary-title');
-    await webActions.verifyElementVisibility('span.error-message')
+    await webActions.verifyElementVisibility('span.govuk-error-message')
     await webActions.verifyTextVisibility('Your upload file is password protected.');
   }
 

@@ -26,7 +26,7 @@ export class AddOtherPartyDataPage {
       addOtherPartyData.otherPartiesHeading
     );
     await webActions.verifyPageLabel(
-      '#awareOfAnyAdditionalOtherParties span',
+      '#awareOfAnyAdditionalOtherParties legend',
       addOtherPartyData.areYouAwareOtherPartiesQuestion
     );
     await webActions.verifyPageLabel(
@@ -79,7 +79,7 @@ export class AddOtherPartyDataPage {
     );
     await webActions.clickElementById('#otherParties_0_domesticViolenceMarker-No');
     await webActions.clickElementById('#awareOfAnyAdditionalOtherParties_No');
-    await webActions.clickSubmitButton();
+    await webActions.clickNewSubmitButton();
     await webActions.waitForSpinnerToDisappear();
     
   }

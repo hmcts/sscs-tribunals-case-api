@@ -30,7 +30,7 @@ export class UploadDocumentPage {
       'testfile1.pdf'
     );
     await webActions.delay(3000);
-    await webActions.clickSubmitButton();
+    await webActions.clickNewSubmitButton();
 
     await webActions.verifyPageLabel(
       'h1.govuk-heading-l',
@@ -46,8 +46,6 @@ export class UploadDocumentPage {
       '#requestableHearingDetails',
       'Fox court 13:00 20 Feb 2024'
     );
-    await webActions.clickSubmitButton();
-
-    // await webActions.clickSubmitButton();
+    await webActions.clickNewSubmitButton();
   }
 }

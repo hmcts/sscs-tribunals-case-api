@@ -301,15 +301,15 @@ export class WriteFinalDecisionPages {
       writeFinalDecisionData.dateOfFTADecisionLabel
     );
     await webActions.verifyPageLabel(
-      '#day-label-writeFinalDecisionDateOfDecision-day',
+      '[for="writeFinalDecisionDateOfDecision-day"]',
       writeFinalDecisionData.dayLabel
     );
     await webActions.verifyPageLabel(
-      '#month-label-writeFinalDecisionDateOfDecision-month',
+      '[for="writeFinalDecisionDateOfDecision-month"]',
       writeFinalDecisionData.monthLabel
     );
     await webActions.verifyPageLabel(
-      '#year-label-writeFinalDecisionDateOfDecision-year',
+      '[for="writeFinalDecisionDateOfDecision-year"]',
       writeFinalDecisionData.yearLabel
     );
   }
@@ -342,7 +342,7 @@ export class WriteFinalDecisionPages {
       writeFinalDecisionData.whatIsTheLastPageInTheTribunalBundleLabel
     );
     await webActions.verifyPageLabel(
-      'span.form-hint',
+      '#writeFinalDecisionPageSectionReference-hint',
       writeFinalDecisionData.whatIsTheLastPageInTheTribunalBundleGuidanceText
     );
   }
@@ -442,7 +442,7 @@ export class WriteFinalDecisionPages {
       writeFinalDecisionData.previewDecisionNoticeLabel
     );
     await webActions.verifyPageLabel(
-      'span.form-hint p',
+      'div.govuk-hint',
       writeFinalDecisionData.previewDecisionNoticeGuidanceText
     );
   }
@@ -648,15 +648,15 @@ export class WriteFinalDecisionPages {
       writeFinalDecisionData.startDateLabel
     );
     await webActions.verifyPageLabel(
-      '#day-label-writeFinalDecisionStartDate-day',
+      '[for="writeFinalDecisionStartDate-day"]',
       writeFinalDecisionData.dayLabel
     );
     await webActions.verifyPageLabel(
-      '#month-label-writeFinalDecisionStartDate-month',
+      '[for="writeFinalDecisionStartDate-month"]',
       writeFinalDecisionData.monthLabel
     );
     await webActions.verifyPageLabel(
-      '#year-label-writeFinalDecisionStartDate-year',
+      '[for="writeFinalDecisionStartDate-year"]',
       writeFinalDecisionData.yearLabel
     );
     await webActions.verifyPageLabel(
@@ -683,15 +683,15 @@ export class WriteFinalDecisionPages {
       writeFinalDecisionData.endDateLabel
     );
     await webActions.verifyPageLabel(
-      "#day-label-writeFinalDecisionEndDate-day",
+      "[for='writeFinalDecisionStartDate-day']",
       writeFinalDecisionData.dayLabel
     );
     await webActions.verifyPageLabel(
-      "#month-label-writeFinalDecisionEndDate-month",
+      "[for='writeFinalDecisionStartDate-month']",
       writeFinalDecisionData.monthLabel
     );
     await webActions.verifyPageLabel(
-      "#year-label-writeFinalDecisionEndDate-year",
+      "[for='writeFinalDecisionStartDate-year']",
       writeFinalDecisionData.yearLabel
     );
   }
@@ -765,7 +765,7 @@ export class WriteFinalDecisionPages {
       writeFinalDecisionData.mobilityLabel
     );
     await webActions.verifyPageLabel(
-      '#pipWriteFinalDecisionMobilityActivitiesQuestion .form-hint',
+      '#pipWriteFinalDecisionMobilityActivitiesQuestion .govuk-hint',
       writeFinalDecisionData.selectAllThatApplyGuidanceText
     );
     await webActions.verifyPageLabel(
@@ -797,7 +797,7 @@ export class WriteFinalDecisionPages {
       writeFinalDecisionData.dailyLivingTakingNutritionPageHeading
     );
     await webActions.verifyPageLabel(
-      'span.form-label',
+      '#pipWriteFinalDecisionTakingNutritionQuestion legend',
       writeFinalDecisionData.takingNutritionLabel
     );
     await webActions.verifyPageLabel(
@@ -1483,8 +1483,8 @@ export class WriteFinalDecisionPages {
       writeFinalDecisionData.whenShouldDWPReassessPageHeading
     );
     await webActions.verifyPageLabel(
-      'span.form-label',
-      writeFinalDecisionData.whenShouldFTAReAssessTheAwardLabel
+      "[for='dwpReassessTheAward-noRecommendation']",
+      writeFinalDecisionData.noRecommendationLabel
     );
     await webActions.verifyPageLabel(
       "[for='dwpReassessTheAward-reassess3']",
@@ -1849,7 +1849,7 @@ export class WriteFinalDecisionPages {
 
   async confirmSubmission(): Promise<void> {
     webActions.waitForSpinnerToDisappear();
-    webActions.clickSubmitButton();
+    webActions.clickNewSubmitButton();
     webActions.waitForSpinnerToDisappear();
   }
 
@@ -1862,6 +1862,10 @@ export class WriteFinalDecisionPages {
       'h1.govuk-heading-l',
       writeFinalDecisionData.severeConditionsCriteriaPageHeading
     );
+    // await webActions.verifyPageLabel(
+    //   '#writeFinalDecisionSevereCriteriaApply .govuk-fieldset__legend',
+    //   writeFinalDecisionData.doSccApplyLabel
+    // );
 
     if(esaAppealType){
       await webActions.verifyPageLabel(

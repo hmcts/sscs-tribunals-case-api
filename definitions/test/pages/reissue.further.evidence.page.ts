@@ -53,7 +53,6 @@ export class ReissueFurtherEvidencePage {
     await this.page.locator('#resendToDwp_No').click();
 
     await webAction.clickButton('Submit');
-    await webAction.clickButton('Submit'); //second Submit to complete the event
   }
 
   async cancelEvent(): Promise<void> {

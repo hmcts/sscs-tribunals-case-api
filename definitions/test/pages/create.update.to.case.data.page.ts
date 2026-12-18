@@ -161,13 +161,13 @@ export class CreateUpdateToCaseDataPage {
         `input[id=appeal_appellant_confidentialityRequirement-${isConfidentialityRequired ? 'Yes' : 'No'}]`
       )
       .click();
-    await webAction.clickSubmitButton();
+    await webAction.clickNewSubmitButton();
     await webAction.waitForSpinnerToDisappear();
     await webAction.verifyPageLabel(
       '.govuk-heading-l',
       updateCaseData.Name
     );
-    await webAction.clickSubmitButton();
+    await webAction.clickNewSubmitButton();
     await webAction.waitForSpinnerToDisappear();
   }
 

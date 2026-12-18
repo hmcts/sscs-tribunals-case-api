@@ -21,7 +21,7 @@ export class LoginPage {
     this.page = page;
     this.pageTitle = page.locator('h3');
     this.mainPageTitle = page.locator('h1');
-    this.signOutBtn = page.locator("//li/a[normalize-space()='Sign out']");
+    this.signOutBtn = page.locator("//li/button[normalize-space()='Sign out']");
     this.crownCopyrightLink = page.locator('a', { hasText: '© Crown copyright' });
     this.oldUsernameField = page.locator('#username');
     this.oldPasswordField = page.locator('#password');

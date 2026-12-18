@@ -17,21 +17,21 @@ export class MoveDocumentsPage {
 
   async verifyMoveToInternalDocumentsChoices(filename: string): Promise<void> {
     let locator = this.page
-      .locator('#moveDocumentToInternalDocumentsTabDL div.multiple-choice')
+      .locator('#moveDocumentToInternalDocumentsTabDL div.govuk-checkboxes__item')
       .filter({ hasText: filename });
     await expect(locator).toBeVisible();
   }
 
   async selectDocumentToMove(filename: string): Promise<void> {
     let locator = this.page
-      .locator('#moveDocumentToInternalDocumentsTabDL div.multiple-choice')
+      .locator('#moveDocumentToInternalDocumentsTabDL div.govuk-checkboxes__item')
       .filter({ hasText: filename });
     await locator.locator('input').first().check();
   }
 
   async verifyIssuedQuestion() {
     await webActions.verifyPageLabel(
-      '#shouldBeIssued span',
+      '#shouldBeIssued legend',
       'Should this document be issued out to parties?'
     );
     await webActions.verifyPageLabel('label[for="shouldBeIssued_Yes"]', 'Yes');
@@ -40,14 +40,14 @@ export class MoveDocumentsPage {
 
   async verifyMoveToDocumentsChoices(filename: string): Promise<void> {
     let locator = this.page
-      .locator('#moveDocumentToDocumentsTabDL div.multiple-choice')
+      .locator('#moveDocumentToDocumentsTabDL div.govuk-checkboxes__item')
       .filter({ hasText: filename });
     await expect(locator).toBeVisible();
   }
 
   async selectInternalDocumentToMove(filename: string): Promise<void> {
     let locator = this.page
-      .locator('#moveDocumentToDocumentsTabDL div.multiple-choice')
+      .locator('#moveDocumentToDocumentsTabDL div.govuk-checkboxes__item')
       .filter({ hasText: filename });
     await locator.locator('input').first().check();
   }
@@ -55,7 +55,7 @@ export class MoveDocumentsPage {
   async verifyNoDocumentsError(): Promise<void> {
     await webActions.clickButton('Submit');
     await webActions.verifyPageLabel(
-      'div.error-summary ul li',
+      'ul#errors li',
       'Please select at least one document to move'
     );
   }

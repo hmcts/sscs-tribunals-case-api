@@ -29,8 +29,7 @@ export class LinkCasePage {
     await this.page
       .locator('input#linkedCase_0_0')
       .pressSequentially(caseNumber);
-    await this.page.locator('div#linkedCase.form-group').click();
-    await webAction.clickButton('Submit');
+    await webAction.clickNewSubmitButton();
   }
 
   async removeLink() {
@@ -48,10 +47,10 @@ export class LinkCasePage {
 
   async verifyCannotLinkFakeCase(caseNumber: string) {
     let errorMessageText = (
-      await this.page.locator('div span.error-message').textContent()
+      await this.page.locator('div span.govuk-error-message').textContent()
     ).trim();
     expect(errorMessageText).toEqual(
-      `${caseNumber} does not correspond to an existing CCD case.`
+      `Error: ${caseNumber} does not correspond to an existing CCD case.`
     );
   }
 

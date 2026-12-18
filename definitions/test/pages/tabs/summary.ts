@@ -19,6 +19,14 @@ export class Summary {
   async verifyPageContentByKeyValue(fieldLabel: string, fieldValue: string) {
     await expect(
       this.page.locator(
+        `//div[normalize-space()="${fieldLabel}"]/../..//td[normalize-space()="${fieldValue}"]`
+      )
+    ).toBeVisible();
+  }
+
+  async verifyConfidentialityPageContentByKeyValue(fieldLabel: string, fieldValue: string) {
+    await expect(
+      this.page.locator(
         `//*[normalize-space()="${fieldLabel}"]/../..//td[normalize-space()="${fieldValue}"]`
       )
     ).toBeVisible();
@@ -102,7 +110,7 @@ export class Summary {
     }
 
     logger.debug(`New formatted date is ####### ${formattedDueDate}`);
-    await this.verifyPageContentByKeyValue(reqField, formattedDueDate);
+    await this.verifyConfidentialityPageContentByKeyValue(reqField, formattedDueDate);
   }
 
 

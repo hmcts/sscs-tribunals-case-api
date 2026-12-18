@@ -21,7 +21,7 @@ export class ConfidentialityConfirmed {
       '#confidentialityConfirmedLabel p',
       confidentialityConfirmedContent.eventNameLabel
     );
-    await webActions.clickSubmitButton();
+    await webActions.clickNewSubmitButton();
     await webActions.waitForSpinnerToDisappear();
   }
 }

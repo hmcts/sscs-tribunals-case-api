@@ -48,6 +48,6 @@ export class ActionRecordingPage {
       '#processHearingRecordingRequest_appellant',
       'Refused'
     );
-    await webActions.clickSubmitButton();
+    await webActions.clickNewSubmitButton();
   }
 }

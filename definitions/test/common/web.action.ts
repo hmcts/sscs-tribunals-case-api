@@ -102,9 +102,14 @@ export class WebAction {
   }
 
   async clickSubmitButton(): Promise<void> {
-    await this.verifyElementVisibility('//*[@class=\'button\']');
-    await expect(this.page.locator('//*[@class=\'button\']').first()).toBeEnabled();
-    await this.page.locator('//*[@class=\'button\']').first().click();
+    await this.verifyElementVisibility("//form[contains(@class,'event-trigger')]/button");
+    await expect(this.page.locator("//form[contains(@class,'event-trigger')]/button").first()).toBeEnabled();
+    await this.page.locator("//form[contains(@class,'event-trigger')]/button").first().click();
+  }
+
+  async clickNewSubmitButton(): Promise<void> {
+    await this.verifyElementVisibility("//div[contains(@class, 'govuk-button-group')]/button[@type='submit']");
+    await this.page.locator("//div[contains(@class, 'govuk-button-group')]/button[@type='submit']").click();
   }
 
    async clickNewSubmitButton(): Promise<void> {

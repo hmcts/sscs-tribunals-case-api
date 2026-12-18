@@ -88,7 +88,7 @@ export class HomePage {
 
   async signOut(): Promise<void> {
     const pageUrl = this.page.url();
-    await webActions.clickElementById("//a[contains(.,'Sign out')]");
+    await webActions.clickElementById("//li/button[normalize-space()='Sign out']");
     await expect(this.page).not.toHaveURL(pageUrl);
   }
 
@@ -192,7 +192,7 @@ export class HomePage {
   }
 
   async clickSignOut() {
-    await webActions.clickElementById('li a.hmcts-header__navigation-link');
+    await webActions.clickElementById('li button.exui-header__account-link');
   }
 
   async selectToViewTasksAndCasesIfRequired() {

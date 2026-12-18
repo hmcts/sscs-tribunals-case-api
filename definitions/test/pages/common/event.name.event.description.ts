@@ -88,17 +88,17 @@ export class EventNameEventDescriptionPage {
 
   async confirmSubmission(): Promise<void> {
     const pageUrl = this.page.url();
-    await webActions.clickSubmitButton();
+    await webActions.clickNewSubmitButton();
     try {
       await expect(this.page).not.toHaveURL(pageUrl);
     } catch {
-      await webActions.clickSubmitButton();
+      await webActions.clickNewSubmitButton();
       await expect(this.page).not.toHaveURL(pageUrl);
     }
   }
 
   async confirmWithoutNavigation(): Promise<void> {
-    await webActions.clickSubmitButton();
+    await webActions.clickNewSubmitButton();
   }
 
   async confirmAndSignOut(): Promise<void> {
@@ -106,7 +106,7 @@ export class EventNameEventDescriptionPage {
     await this.confirmSubmission();
     await expect(this.page).not.toHaveURL(pageUrl);
     pageUrl = this.page.url();
-    await webActions.clickElementById('li a.hmcts-header__navigation-link');
+    await webActions.clickElementById('li button.exui-header__account-link');
     await expect(this.page).not.toHaveURL(pageUrl);
   }
 

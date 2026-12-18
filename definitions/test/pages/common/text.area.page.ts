@@ -19,7 +19,7 @@ export class TextAreaPage {
     //.govuk-caption-l
     await webActions.verifyPageLabel('.govuk-caption-l', captionValue); //Caption Text
     await webActions.verifyPageLabel('.govuk-heading-l', headingValue); //Heading Text
-    await webActions.verifyPageLabel('.form-label', textAreaLabel); //Field Label
+    await webActions.verifyPageLabel('[for="tempNoteDetail"]', textAreaLabel); //Field Label
   }
 
   async inputData(enterNoteText: string): Promise<void> {

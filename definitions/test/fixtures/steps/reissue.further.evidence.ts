@@ -57,7 +57,7 @@ export class ReissueFurtherEvidence extends BaseStep {
 
   async performActionEvidence(caseId: string) {
     //selecting the event "Action further evidence"
-    await this.homePage.signOut();
+    // await this.homePage.signOut();
     await this.goToActionFurtherEvidence(this.page, caseId);
     await this.reissueFurtherEvidencePage.verifyPageContentActionEvent();
     //completing the action further evidence

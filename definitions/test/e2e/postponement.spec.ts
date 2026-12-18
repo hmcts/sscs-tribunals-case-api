@@ -4,7 +4,8 @@ test.describe(
   'Postponement Request test',
   { tag: ['@preview-regression', '@nightly-pipeline'] },
   async () => {
-    test('Hearing Route as LA with a Grant Option', async ({
+    test('Hearing Route as LA with a Grant Option',
+      async ({
       postponementSteps
     }) => {
       test.slow();
@@ -13,7 +14,8 @@ test.describe(
       );
     });
 
-    test('Hearing Route as LA with a Refuse Option', async ({
+    test('Hearing Route as LA with a Refuse Option',
+      async ({
       postponementSteps
     }) => {
       test.slow();
@@ -22,7 +24,8 @@ test.describe(
       );
     });
 
-    test('Hearing Route as LA with a Send to Judge Option', async ({
+    test('Hearing Route as LA with a Send to Judge Option',
+      async ({
       postponementSteps
     }) => {
       test.slow();

@@ -75,9 +75,9 @@ export class ProcessAVPage {
   async continueOnPreviewDoc(): Promise<void> {
     await webActions.delay(3000);
     await webActions.verifyTextVisibility('Preview Document');
-    await webActions.clickSubmitButton();
+    await webActions.clickNewSubmitButton();
     await webActions.delay(2000);
-    await webActions.clickSubmitButton();
+    await webActions.clickNewSubmitButton();
     await webActions.delay(3000);
   }
 }
