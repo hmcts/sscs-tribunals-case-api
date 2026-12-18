@@ -13,7 +13,7 @@ import org.springframework.stereotype.Service;
 import uk.gov.hmcts.reform.sscs.model.InputStreamWrapper;
 
 /**
- * Copied from https://github.com/keefmarshall/pdfpoc
+ * Copied from https://github.com/keefmarshall/pdfpoc.
  */
 @Service
 @Slf4j

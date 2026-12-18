@@ -351,7 +351,6 @@ public class Personalisation<E extends NotificationWrapper> {
     protected Map<String, Object> create(final NotificationSscsCaseDataWrapper responseWrapper, final SubscriptionWithType subscriptionWithType) {
 
         SscsCaseData ccdResponse = responseWrapper.getNewSscsCaseData();
-        SscsCaseData ccdResponsePrevious = responseWrapper.getOldSscsCaseData();
 
         Map<String, Object> personalisation = new HashMap<>();
         Benefit benefit = null;
@@ -481,6 +480,7 @@ public class Personalisation<E extends NotificationWrapper> {
         }
 
         setConfidentialFields(ccdResponse, subscriptionWithType, personalisation, responseWrapper.getState());
+        SscsCaseData ccdResponsePrevious = responseWrapper.getOldSscsCaseData();
         if ((isBenefitTypeChildSupportOrUc(ccdResponse))
             && OTHER_PARTY_ADDED_TO_APPEAL.equals(responseWrapper.getNotificationEventType())) {
             setOtherPartyConfidentialityFields(ccdResponse, ccdResponsePrevious, personalisation);

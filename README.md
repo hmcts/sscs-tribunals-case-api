@@ -19,7 +19,7 @@ The SSCS Tribunals Case API is part of the SSCS ecosystem, enabling appellants t
 
 ## Prerequisites
 
-- **Java 21** - Required for running the application
+- **Java 25** - Required for running the application
 - **Spring Boot** - Framework for building the application
 - **Gradle** - Build tool for managing dependencies and tasks
 - **Docker** - Used for containerizing the application and running dependencies such as CCD and Pact Broker locally. Ensure Docker is installed and running on your machine. [Download Docker](https://www.docker.com/products/docker-desktop)
@@ -57,12 +57,6 @@ JUDICIAL_REF_API_URL="http://localhost:8084"
 SEND_LETTER_SERVICE_BASEURL="http://localhost:8084"
 JOB_SCHEDULER_DB_PORT="6432"
 EOF
-```
-
-Add the following property to the .aat-env file
-
-```text
-JAVA_TOOL_OPTIONS="-Djava.locale.providers=COMPAT,CLDR"
 ```
 
 1. **Build the application:**

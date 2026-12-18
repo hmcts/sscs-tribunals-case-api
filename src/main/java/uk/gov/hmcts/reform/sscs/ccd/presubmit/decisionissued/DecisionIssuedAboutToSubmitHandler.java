@@ -99,11 +99,11 @@ public class DecisionIssuedAboutToSubmitHandler extends IssueDocumentHandler imp
         }
 
         if (!SscsDocumentTranslationStatus.TRANSLATION_REQUIRED.equals(documentTranslationStatus)) {
-            State beforeState = callback.getCaseDetailsBefore().map(CaseDetails::getState).orElse(null);
             clearTransientFields(caseData);
             caseData.setDwpState(DwpState.STRUCK_OUT);
             caseData.setDirectionDueDate(null);
 
+            State beforeState = callback.getCaseDetailsBefore().map(CaseDetails::getState).orElse(null);
             if (STRIKE_OUT.getValue().equals(caseData.getDecisionType())) {
                 if (State.INTERLOCUTORY_REVIEW_STATE.equals(beforeState)) {
                     caseData.setOutcome("nonCompliantAppealStruckout");

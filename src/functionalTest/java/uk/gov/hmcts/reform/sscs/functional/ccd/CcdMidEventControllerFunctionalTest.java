@@ -3,6 +3,7 @@ package uk.gov.hmcts.reform.sscs.functional.ccd;
 import static io.restassured.RestAssured.baseURI;
 import static io.restassured.RestAssured.useRelaxedHTTPSValidation;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assumptions.assumeFalse;
 import static uk.gov.hmcts.reform.sscs.functional.handlers.BaseHandler.getJsonCallbackForTest;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -10,7 +11,6 @@ import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
 import io.restassured.http.Header;
 import java.io.IOException;
-import lombok.extern.slf4j.Slf4j;
 import org.apache.http.HttpResponse;
 import org.apache.http.HttpStatus;
 import org.apache.http.entity.StringEntity;
@@ -21,29 +21,29 @@ import org.springframework.beans.factory.annotation.Autowired;
 import uk.gov.hmcts.reform.sscs.ccd.domain.DynamicList;
 import uk.gov.hmcts.reform.sscs.functional.mya.BaseFunctionTest;
 
-@Slf4j
-public class CcdMidEventControllerFunctionalTest extends BaseFunctionTest {
+class CcdMidEventControllerFunctionalTest extends BaseFunctionTest {
 
-    public static final String ADJOURN_CASE_GAPS_CALLBACK_JSON = "handlers/adjourncase/adjournCaseGapsCallback.json";
-    public static final String WRITE_FINAL_DECISION_CALLBACK_JSON = "handlers/writefinaldecision/writeFinalDecisionCallback.json";
+    private static final String ADJOURN_CASE_GAPS_CALLBACK_JSON = "handlers/adjourncase/adjournCaseGapsCallback.json";
+    private static final String WRITE_FINAL_DECISION_CALLBACK_JSON = "handlers/writefinaldecision/writeFinalDecisionCallback.json";
     @Autowired
     protected ObjectMapper objectMapper;
 
-    public CcdMidEventControllerFunctionalTest() {
+    CcdMidEventControllerFunctionalTest() {
         baseURI = baseUrl;
         useRelaxedHTTPSValidation();
     }
 
     @DisplayName("Should return 400 for no body")
     @Test
-    public void shouldReturn400ForNoBody() throws IOException {
+    void shouldReturn400ForNoBody() throws IOException {
         HttpResponse httpResponse = sscsMyaBackendRequests.midEvent(new StringEntity(""), "");
         assertThat(httpResponse.getStatusLine().getStatusCode()).isEqualTo(400);
     }
 
     @DisplayName("Should return 500 for unauthorised")
     @Test
-    public void testUnauthorised() throws IOException {
+    void testUnauthorised() throws IOException {
+        assumeFalse(baseUrl.contains("localhost"), "Local S2S stub accepts any service token");
         RestAssured.given()
                 .log().method().log().headers().log().uri().log().body(false)
                 .contentType(ContentType.JSON)
@@ -58,7 +58,7 @@ public class CcdMidEventControllerFunctionalTest extends BaseFunctionTest {
 
     @DisplayName("Should return HttpStatus.SC_OK with valid request")
     @Test
-    public void shouldReturnStatusOkForValidRequest() throws IOException {
+    void shouldReturnStatusOkForValidRequest() throws IOException {
         HttpResponse httpResponse = sscsMyaBackendRequests.midEvent(new StringEntity(
             getJsonCallbackForTest(WRITE_FINAL_DECISION_CALLBACK_JSON)), "");
         assertThat(httpResponse.getStatusLine().getStatusCode()).isEqualTo(HttpStatus.SC_OK);
@@ -66,7 +66,7 @@ public class CcdMidEventControllerFunctionalTest extends BaseFunctionTest {
 
     @DisplayName("Adjourn case populate venue dropdown should populate next hearing venue dropdown")
     @Test
-    public void testAdjournCasePopulateVenueDropdown() throws IOException {
+    void testAdjournCasePopulateVenueDropdown() throws IOException {
         HttpResponse httpResponse = sscsMyaBackendRequests.midEvent(new StringEntity(
             getJsonCallbackForTest(WRITE_FINAL_DECISION_CALLBACK_JSON)), "AdjournCasePopulateVenueDropdown");
         CcdEventResponse ccdEventResponse = getCcdEventResponse(httpResponse);
@@ -79,7 +79,7 @@ public class CcdMidEventControllerFunctionalTest extends BaseFunctionTest {
 
     @DisplayName("Preview final decision should populate final decision preview document")
     @Test
-    public void testPreviewFinalDecision() throws IOException {
+    void testPreviewFinalDecision() throws IOException {
         HttpResponse httpResponse = sscsMyaBackendRequests.midEvent(new StringEntity(
             getJsonCallbackForTest(WRITE_FINAL_DECISION_CALLBACK_JSON)), "PreviewFinalDecision");
         CcdEventResponse ccdEventResponse = getCcdEventResponse(httpResponse);
@@ -89,7 +89,7 @@ public class CcdMidEventControllerFunctionalTest extends BaseFunctionTest {
 
     @DisplayName("Preview adjourn case should populate adjourn case preview document")
     @Test
-    public void testPreviewAdjournCaseGaps() throws IOException {
+    void testPreviewAdjournCaseGaps() throws IOException {
         HttpResponse httpResponse = sscsMyaBackendRequests.midEvent(new StringEntity(getJsonCallbackForTest(
             ADJOURN_CASE_GAPS_CALLBACK_JSON)), "PreviewAdjournCase");
         CcdEventResponse ccdEventResponse = getCcdEventResponse(httpResponse);
@@ -99,7 +99,7 @@ public class CcdMidEventControllerFunctionalTest extends BaseFunctionTest {
 
     @DisplayName("Admin restore cases should return an error for data without restore cases date")
     @Test
-    public void testAdminRestoreCasesGaps() throws IOException {
+    void testAdminRestoreCasesGaps() throws IOException {
         HttpResponse httpResponse = sscsMyaBackendRequests.midEvent(new StringEntity(getJsonCallbackForTest(
             ADJOURN_CASE_GAPS_CALLBACK_JSON)), "AdminRestoreCases");
         CcdEventResponse ccdEventResponse = getCcdEventResponse(httpResponse);

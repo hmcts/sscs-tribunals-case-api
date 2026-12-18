@@ -441,7 +441,7 @@ public class TrackYourAppealJsonBuilder {
                 }
             }
             case DWP_RESPOND_OVERDUE ->
-                    eventNode.put(DWP_RESPONSE_DATE_LITERAL, getCalculatedDate(event, calculateMaxDwpResponseDays(benefitCode), true));
+                eventNode.put(DWP_RESPONSE_DATE_LITERAL, getCalculatedDate(event, calculateMaxDwpResponseDays(benefitCode), true));
             case EVIDENCE_RECEIVED -> {
                 Document document = eventDocumentMap.get(event);
                 if (document != null) {
@@ -450,8 +450,8 @@ public class TrackYourAppealJsonBuilder {
                 }
             }
             case DWP_RESPOND, PAST_HEARING_BOOKED, POSTPONED ->
-                    eventNode.put(HEARING_CONTACT_DATE_LITERAL, getCalculatedDate(event,
-                            DWP_RESPONSE_HEARING_CONTACT_DATE_IN_WEEKS, false));
+                eventNode.put(HEARING_CONTACT_DATE_LITERAL, getCalculatedDate(event,
+                    DWP_RESPONSE_HEARING_CONTACT_DATE_IN_WEEKS, false));
             case HEARING_BOOKED, NEW_HEARING_BOOKED -> {
                 Hearing hearing = eventHearingMap.get(event);
                 if (hearing != null) {
