@@ -298,9 +298,6 @@ public abstract class WriteFinalDecisionPreviewDecisionServiceBase extends Issue
     }
 
     private void validateRequiredProperties(WriteFinalDecisionTemplateBody payload) {
-        log.info("validateRequiredProperties: heldAt [{}], heldOn [{}], dateOfDecision [{}]",
-                payload.getHeldAt(), payload.getHeldOn(), payload.getDateOfDecision());
-
         if (payload.getHeldAt() == null && payload.getHeldOn() == null) {
             throw new IllegalStateException("Unable to determine hearing date or venue");
         } else if (payload.getHeldOn() == null) {

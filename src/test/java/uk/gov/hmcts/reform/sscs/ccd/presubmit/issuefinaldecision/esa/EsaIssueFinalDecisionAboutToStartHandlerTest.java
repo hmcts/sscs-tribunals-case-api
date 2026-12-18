@@ -112,7 +112,7 @@ public class EsaIssueFinalDecisionAboutToStartHandlerTest {
         DecisionNoticeService decisionNoticeService =
             new DecisionNoticeService(List.of(), List.of(esaDecisionNoticeOutcomeService), List.of(previewDecisionService));
 
-        handler = new IssueFinalDecisionAboutToStartHandler(decisionNoticeService, false, false);
+        handler = new IssueFinalDecisionAboutToStartHandler(decisionNoticeService, true, true);
 
         when(callback.getEvent()).thenReturn(EventType.ISSUE_FINAL_DECISION);
         when(callback.getCaseDetails()).thenReturn(caseDetails);
@@ -169,10 +169,10 @@ public class EsaIssueFinalDecisionAboutToStartHandlerTest {
     public void givenAboutToStartRequest_willGeneratePreviewFile() {
         PreSubmitCallbackResponse<SscsCaseData> response = new PreSubmitCallbackResponse<>(sscsCaseData);
         when(esaDecisionNoticeOutcomeService.getBenefitType()).thenReturn("ESA");
-        when(previewDecisionService.preview(callback, DocumentType.FINAL_DECISION_NOTICE, USER_AUTHORISATION, true)).thenReturn(response);
+        when(previewDecisionService.preview(callback, DocumentType.FINAL_DECISION_NOTICE, USER_AUTHORISATION, true, true, true)).thenReturn(response);
 
         handler.handle(ABOUT_TO_START, callback, USER_AUTHORISATION);
-        verify(previewDecisionService).preview(callback, DocumentType.FINAL_DECISION_NOTICE, USER_AUTHORISATION, true, false, false);
+        verify(previewDecisionService).preview(callback, DocumentType.FINAL_DECISION_NOTICE, USER_AUTHORISATION, true, true, true);
     }
 
     @Test
