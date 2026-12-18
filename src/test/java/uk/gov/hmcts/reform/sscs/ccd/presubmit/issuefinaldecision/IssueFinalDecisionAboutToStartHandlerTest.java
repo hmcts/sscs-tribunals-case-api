@@ -37,7 +37,7 @@ public class IssueFinalDecisionAboutToStartHandlerTest {
 
     @BeforeEach
     void setup() {
-        handler = new IssueFinalDecisionAboutToStartHandler(decisionNoticeService, true);
+        handler = new IssueFinalDecisionAboutToStartHandler(decisionNoticeService, true, true);
 
         sscsCaseData = SscsCaseData.builder()
             .ccdCaseId("ccdId")

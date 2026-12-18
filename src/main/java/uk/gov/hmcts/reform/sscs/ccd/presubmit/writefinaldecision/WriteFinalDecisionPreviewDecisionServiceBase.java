@@ -298,7 +298,7 @@ public abstract class WriteFinalDecisionPreviewDecisionServiceBase extends Issue
     }
 
     private void validateRequiredProperties(WriteFinalDecisionTemplateBody payload) {
-        log.debug("validateRequiredProperties: heldAt [{}], heldOn [{}], dateOfDecision [{}]",
+        log.info("validateRequiredProperties: heldAt [{}], heldOn [{}], dateOfDecision [{}]",
                 payload.getHeldAt(), payload.getHeldOn(), payload.getDateOfDecision());
 
         if (payload.getHeldAt() == null && payload.getHeldOn() == null) {

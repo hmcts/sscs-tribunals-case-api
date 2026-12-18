@@ -30,6 +30,8 @@ public class IssueFinalDecisionAboutToStartHandler implements PreSubmitCallbackH
     private final DecisionNoticeService decisionNoticeService;
     @Value("${feature.postHearings.enabled}")
     private boolean isPostHearingsEnabled;
+    @Value("${feature.postHearingsB.enabled}")
+    private boolean isPostHearingsBEnabled;
 
     @Override
     public boolean canHandle(CallbackType callbackType, Callback<SscsCaseData> callback) {
@@ -64,16 +66,16 @@ public class IssueFinalDecisionAboutToStartHandler implements PreSubmitCallbackH
 
             WriteFinalDecisionPreviewDecisionServiceBase previewDecisionService = decisionNoticeService.getPreviewService(benefitType);
 
-            log.debug("Issue Final Decision: caseId {}, benefitType {}, docType {}, writeFinalDecisionGenerateNotice {}",
+            log.info("Issue Final Decision: caseId {}, benefitType {}, docType {}, writeFinalDecisionGenerateNotice {}",
                     sscsCaseData.getCcdCaseId(), benefitType, docType, sscsCaseData.getSscsFinalDecisionCaseData().getWriteFinalDecisionGenerateNotice());
 
             if (YesNo.isYes(sscsCaseData.getSscsFinalDecisionCaseData().getWriteFinalDecisionGenerateNotice())) {
-                PreSubmitCallbackResponse<SscsCaseData> previewResponse = previewDecisionService.preview(callback, docType, userAuthorisation, true);
+                PreSubmitCallbackResponse<SscsCaseData> previewResponse = previewDecisionService.preview(callback, docType, userAuthorisation, true, isPostHearingsEnabled, isPostHearingsBEnabled);
 
                 if (!previewResponse.getErrors().isEmpty()) {
                     log.error("Issue Final Decision: caseId {} failed to regenerate final decision notice, errors: {}",
                             sscsCaseData.getCcdCaseId(), previewResponse.getErrors());
-                    response.addErrors(previewResponse.getErrors());
+                    response.addError("Unable to generate the final decision notice. Please try again. If this continues to fail, please contact support.");
                 } else {
                     log.debug("Issue Final Decision: caseId {} successfully regenerated final decision notice", sscsCaseData.getCcdCaseId());
                 }

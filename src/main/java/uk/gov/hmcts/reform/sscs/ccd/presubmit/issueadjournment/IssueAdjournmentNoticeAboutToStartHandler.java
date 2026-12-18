@@ -58,7 +58,7 @@ public class IssueAdjournmentNoticeAboutToStartHandler implements PreSubmitCallb
                 if (!previewResponse.getErrors().isEmpty()) {
                     log.error("Issue Adjournment Notice: caseId {} failed to regenerate adjournment notice, errors: {}",
                             sscsCaseData.getCcdCaseId(), previewResponse.getErrors());
-                    response.addErrors(previewResponse.getErrors());
+                    response.addError("Unable to generate the adjournment notice. Please try again. If this continues to fail, please contact support.");
                 }
             }
         } else if (sscsCaseData.getAdjournment().getPreviewDocument() == null) {

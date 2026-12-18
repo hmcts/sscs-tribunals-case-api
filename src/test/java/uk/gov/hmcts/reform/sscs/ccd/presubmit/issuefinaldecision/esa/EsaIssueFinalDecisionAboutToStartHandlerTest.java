@@ -112,7 +112,7 @@ public class EsaIssueFinalDecisionAboutToStartHandlerTest {
         DecisionNoticeService decisionNoticeService =
             new DecisionNoticeService(List.of(), List.of(esaDecisionNoticeOutcomeService), List.of(previewDecisionService));
 
-        handler = new IssueFinalDecisionAboutToStartHandler(decisionNoticeService, true);
+        handler = new IssueFinalDecisionAboutToStartHandler(decisionNoticeService, false, false);
 
         when(callback.getEvent()).thenReturn(EventType.ISSUE_FINAL_DECISION);
         when(callback.getCaseDetails()).thenReturn(caseDetails);
@@ -172,7 +172,7 @@ public class EsaIssueFinalDecisionAboutToStartHandlerTest {
         when(previewDecisionService.preview(callback, DocumentType.FINAL_DECISION_NOTICE, USER_AUTHORISATION, true)).thenReturn(response);
 
         handler.handle(ABOUT_TO_START, callback, USER_AUTHORISATION);
-        verify(previewDecisionService).preview(callback, DocumentType.FINAL_DECISION_NOTICE, USER_AUTHORISATION, true);
+        verify(previewDecisionService).preview(callback, DocumentType.FINAL_DECISION_NOTICE, USER_AUTHORISATION, true, false, false);
     }
 
     @Test
@@ -180,7 +180,7 @@ public class EsaIssueFinalDecisionAboutToStartHandlerTest {
         PreSubmitCallbackResponse<SscsCaseData> failedPreviewResponse = new PreSubmitCallbackResponse<>(sscsCaseData);
         failedPreviewResponse.addError("Unable to determine hearing date or venue");
         when(esaDecisionNoticeOutcomeService.getBenefitType()).thenReturn("ESA");
-        when(previewDecisionService.preview(callback, DocumentType.FINAL_DECISION_NOTICE, USER_AUTHORISATION, true))
+        when(previewDecisionService.preview(callback, DocumentType.FINAL_DECISION_NOTICE, USER_AUTHORISATION, true, true, true))
             .thenReturn(failedPreviewResponse);
 
         PreSubmitCallbackResponse<SscsCaseData> response = handler.handle(ABOUT_TO_START, callback, USER_AUTHORISATION);

@@ -104,7 +104,7 @@ public class UcIssueFinalDecisionAboutToStartHandlerTest {
         when(ucDecisionNoticeOutcomeService.getBenefitType()).thenReturn("UC");
         decisionNoticeService =
             new DecisionNoticeService(List.of(), List.of(ucDecisionNoticeOutcomeService), List.of(previewDecisionService));
-        handler = new IssueFinalDecisionAboutToStartHandler(decisionNoticeService, true);
+        handler = new IssueFinalDecisionAboutToStartHandler(decisionNoticeService, false, false);
         when(callback.getEvent()).thenReturn(EventType.ISSUE_FINAL_DECISION);
         when(callback.getCaseDetails()).thenReturn(caseDetails);
         when(userDetailsService.buildLoggedInUserName("Bearer token")).thenReturn("Judge Full Name");
@@ -161,7 +161,7 @@ public class UcIssueFinalDecisionAboutToStartHandlerTest {
         when(previewDecisionService.preview(callback, DocumentType.FINAL_DECISION_NOTICE, USER_AUTHORISATION, true)).thenReturn(response);
 
         handler.handle(ABOUT_TO_START, callback, USER_AUTHORISATION);
-        verify(previewDecisionService).preview(callback, DocumentType.FINAL_DECISION_NOTICE, USER_AUTHORISATION, true);
+        verify(previewDecisionService).preview(callback, DocumentType.FINAL_DECISION_NOTICE, USER_AUTHORISATION, true, false, false);
     }
 
     @Test

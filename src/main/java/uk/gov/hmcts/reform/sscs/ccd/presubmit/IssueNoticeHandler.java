@@ -33,8 +33,13 @@ public abstract class IssueNoticeHandler extends IssueDocumentHandler {
 
     protected abstract void sanitizeData(SscsCaseData caseData, EventType eventType);
 
+    public PreSubmitCallbackResponse<SscsCaseData> preview(Callback<SscsCaseData> callback, DocumentType documentType, String userAuthorisation, boolean showIssueDate) {
+        return preview(callback, documentType, userAuthorisation, showIssueDate, false, false);
+    }
+
     public PreSubmitCallbackResponse<SscsCaseData> preview(Callback<SscsCaseData> callback, DocumentType documentType,
-                                                           String userAuthorisation, boolean showIssueDate) {
+                                                           String userAuthorisation, boolean showIssueDate,
+                                                           boolean isPostHearingsEnabled, boolean isPostHearingsBEnabled) {
         this.showIssueDate = showIssueDate;
         SscsCaseData sscsCaseData = callback.getCaseDetails().getCaseData();
         PreSubmitCallbackResponse<SscsCaseData> preSubmitCallbackResponse = new PreSubmitCallbackResponse<>(sscsCaseData);
@@ -47,13 +52,14 @@ public abstract class IssueNoticeHandler extends IssueDocumentHandler {
         try {
             String templateIdString = templateId.apply(sscsCaseData.getLanguagePreference());
 
-            if ((DocumentType.CORRECTION_GRANTED.equals(documentType)
+            if (isPostHearingsEnabled
+                    && (DocumentType.CORRECTION_GRANTED.equals(documentType)
                     || DocumentType.DRAFT_CORRECTED_NOTICE.equals(documentType)
                     || DocumentType.CORRECTED_DECISION_NOTICE.equals(documentType))) {
                 templateIdString = documentConfiguration.getDocuments().get(sscsCaseData.getLanguagePreference()).get(EventType.CORRECTION_GRANTED);
             }
 
-            return issueDocument(callback, documentType, templateIdString, generateFile, userAuthorisation, true, true);
+            return issueDocument(callback, documentType, templateIdString, generateFile, userAuthorisation, isPostHearingsEnabled, isPostHearingsBEnabled);
         } catch (IllegalStateException e) {
             log.error("{}. Something has gone wrong for caseId: {}", e.getMessage(), sscsCaseData.getCcdCaseId(), e);
             preSubmitCallbackResponse.addError(e.getMessage());
